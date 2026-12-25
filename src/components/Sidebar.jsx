@@ -40,7 +40,6 @@ export default function Sidebar({ current, onNav, isMobile, open, onClose }) {
         </div>
         <div style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 14 }}>
           {[
-            ["https://twitter.com/AhmadTakaHCI", "𝕏"],
             ["https://www.linkedin.com/in/ahmad-taka-33920018b/", "in"],
             ["https://github.com/ahmadtak-3212", "gh"],
           ].map(([href, label]) => (
