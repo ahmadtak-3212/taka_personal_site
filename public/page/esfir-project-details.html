@@ -29,6 +29,16 @@
   <!-- Template Main CSS File -->
   <link href="../assets/css/style.css" rel="stylesheet">
 
+  <style>
+    .project-docs { padding-top: 10px; }
+    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
+    .project-docs p, .project-docs li { line-height: 1.75; }
+    .project-docs ul { padding-left: 20px; }
+    .project-docs table { width: 100%; margin: 10px 0 0; }
+    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
+    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
+    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
+  </style>
 </head>
 
 <body>
@@ -76,14 +86,31 @@
               </ul>
             </div>
             <div class="portfolio-description">
-              <h2>Esfir: A Smart Light Embed System Design</h2>
+              <h2>Esfir: A Web-Controlled Smart Lamp</h2>
               <p>
-                This was a small project made during my junior year at MIT. I built a smart light system. Go to the
-                project url for more information.
+                An ESP32 RGB lamp whose colour is set from a web page. I built it during my junior year at MIT.
               </p>
             </div>
           </div>
 
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+            <h3>How it works</h3>
+            <ul>
+              <li>A web page with colour inputs posts the chosen red, green and blue values to a server, which stores them in a database.</li>
+              <li>The ESP32 asks the server for the latest colour every five seconds.</li>
+              <li>The ESP32 drives each channel of an RGB LED with 8-bit PWM. Green is scaled down slightly to balance the mix.</li>
+            </ul>
+            <h3>Status</h3>
+            <p>Finished. It was a design exercise for MIT 6.08 (Interconnected Embedded Systems), spring 2022.</p>
+            <h3>My role</h3>
+            <p>I wrote the web page, the server scripts and the ESP32 firmware.</p>
+            <h3>Credits</h3>
+            <p>The HTTP request helper in the firmware comes from the 6.08 course exercises.</p>
+          </div>
         </div>
 
       </div>

@@ -25,7 +25,7 @@ export default function PageContact({ isMobile }) {
               </div>
             ))}
             <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
-              {[ ["𝕏","https://twitter.com/AhmadTakaHCI"],["in","https://www.linkedin.com/in/ahmad-taka-33920018b/"],["gh","https://github.com/nmondal417"] ].map(([l,h]) => (
+              {[ ["𝕏","https://twitter.com/AhmadTakaHCI"],["in","https://www.linkedin.com/in/ahmad-taka-33920018b/"],["gh","https://github.com/ahmadtak-3212"] ].map(([l,h]) => (
                 <a key={l} href={h} target="_blank" rel="noreferrer"
                   style={{ width: 36, height: 36, borderRadius: "50%", border: `1px solid #d4dfea`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.72rem", fontFamily: "'Raleway',sans-serif", fontWeight: 700, color: T.text, transition: "all 0.2s" }}
                   onMouseEnter={e => { e.currentTarget.style.background = T.accent; e.currentTarget.style.color = "#fff"; e.currentTarget.style.borderColor = T.accent; }}

@@ -29,6 +29,16 @@
   <!-- Template Main CSS File -->
   <link href="../assets/css/style.css" rel="stylesheet">
 
+  <style>
+    .project-docs { padding-top: 10px; }
+    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
+    .project-docs p, .project-docs li { line-height: 1.75; }
+    .project-docs ul { padding-left: 20px; }
+    .project-docs table { width: 100%; margin: 10px 0 0; }
+    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
+    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
+    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
+  </style>
 </head>
 
 <body>
@@ -77,6 +87,20 @@
             </div>
           </div>
 
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+            <h3>How it works</h3>
+            <ul>
+              <li>The same Flask and Socket.IO server as the IR scanner captures camera frames.</li>
+              <li>A small neural network cleans up each frame, and OpenCV then finds the ArUco marker and estimates its pose.</li>
+              <li>The marker's angle is sent to the browser, where it steers the racing game.</li>
+            </ul>
+            <h3>Credits</h3>
+            <p>The racing game itself is Jake Gordon's open-source JavaScript racer; this project adds the camera steering.</p>
+          </div>
         </div>
 
       </div>

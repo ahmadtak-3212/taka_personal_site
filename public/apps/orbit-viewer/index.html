@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sun, Earth and Moon</title>
+<meta name="description" content="Pick a place, a day and a time and see where the Sun and Moon are: from the ground in 3D, from above the solar system, and from above the Earth.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+/* Apply the saved theme before first paint; with nothing saved, the page follows the system setting. */
+try { var t = localStorage.getItem("orbit-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<!--BODY-->
+<div class="wrap">
+  <header class="top">
+    <button class="btn ghost theme-toggle" id="themeToggle" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+    <h1>Sun, Earth and Moon</h1>
+    <p class="lede">Pick a place, a day and a time. You are standing on the ground looking at the sky; the two diagrams show the same moment from far above.</p>
+  </header>
+
+  <p class="fatal" id="fatal" hidden>This page needs WebAssembly, and it did not start in this browser or viewer. Opening the site in a current version of Chrome, Firefox, Safari or Edge should work.</p>
+
+  <section class="controls" aria-label="Controls">
+    <div class="group">
+      <span class="eyebrow">Place on Earth</span>
+      <select id="place" aria-label="Place"></select>
+      <div class="row">
+        <label class="field"><span>Latitude °N</span><input id="lat" type="number" min="-90" max="90" step="0.01"></label>
+        <label class="field"><span>Longitude °E</span><input id="lon" type="number" min="-180" max="180" step="0.01"></label>
+        <label class="field"><span>UTC offset h</span><input id="tz" type="number" min="-12" max="14" step="0.5"></label>
+      </div>
+    </div>
+    <div class="group">
+      <label class="eyebrow" for="doy">Day of the year <b id="dateOut"></b></label>
+      <input id="doy" type="range" min="0" max="364" step="1">
+      <div class="row">
+        <label class="field"><span>Date</span><input id="date" type="date"></label>
+        <button class="btn ghost" id="now" type="button">Now</button>
+      </div>
+    </div>
+    <div class="group">
+      <label class="eyebrow" for="tod">Clock time at this place <b id="todOut"></b></label>
+      <input id="tod" type="range" min="0" max="1439" step="1">
+      <span class="hint">Standard time for the offset on the left (no daylight saving).</span>
+    </div>
+    <div class="group">
+      <span class="eyebrow">Play through</span>
+      <div class="seg" role="group" aria-label="Animation span">
+        <button type="button" data-mode="day" aria-pressed="true">a day</button>
+        <button type="button" data-mode="month" aria-pressed="false">a month</button>
+        <button type="button" data-mode="year" aria-pressed="false">a year</button>
+      </div>
+      <div class="row"><button class="btn" id="play" type="button">Play</button></div>
+      <span class="hint" id="modeHint"></span>
+    </div>
+  </section>
+
+  <main class="stage">
+    <div class="col">
+      <figure>
+        <header><span class="eyebrow">From the ground</span><h2>The sky from where you stand</h2></header>
+        <div class="viewport" id="viewport">
+          <canvas id="sky" tabindex="0" aria-label="First-person view of the sky. Drag or use the arrow keys to look around."></canvas>
+          <div class="hud" id="hud" aria-hidden="true"></div>
+          <div class="readout" id="readout"></div>
+        </div>
+        <div class="viewbar">
+          <button class="btn ghost" id="faceSun" type="button">Face the Sun</button>
+          <button class="btn ghost" id="faceMoon" type="button">Face the Moon</button>
+          <label class="check"><input type="checkbox" id="xray"> See through the ground</label>
+          <label class="check"><input type="checkbox" id="paths" checked> Today's paths</label>
+        </div>
+        <figcaption><p id="cap3"></p><p class="fine" id="fine3"></p></figcaption>
+      </figure>
+
+      <section class="notes" aria-label="How the views connect">
+        <div><h3>Three motions, three clocks</h3><p><b>Earth spins</b> once in 24 hours: that is day and night, and why the whole sky wheels overhead. <b>The Moon orbits</b> Earth, lining up with the Sun again every 29.5 days: the phases. <b>Earth orbits</b> the Sun in 365.25 days: the seasons.</p></div>
+        <div><h3>Why there are seasons</h3><p>Earth's axis is tilted 23.4° and keeps pointing the same way all year (the arrow on the orbit diagram never turns). In June the north leans toward the Sun, in December away. Distance is not the cause: Earth is closest to the Sun in early January.</p></div>
+        <div><h3>Why the Moon has phases</h3><p>Half of the Moon is always sunlit. As it circles us we see that lit half from different angles: none of it at new moon, all of it at full moon. Earth's shadow is not involved, except in an eclipse.</p></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <figure>
+        <header><span class="eyebrow">From above the solar system</span><h2>Earth's year around the Sun</h2></header>
+        <svg viewBox="0 0 360 360" role="img" aria-label="Earth's position on its orbit around the Sun">
+          <defs><radialGradient id="glow"><stop offset="0" stop-color="#f6b721" stop-opacity=".55"/><stop offset="1" stop-color="#f6b721" stop-opacity="0"/></radialGradient></defs>
+          <circle class="orbit" cx="180" cy="180" r="130"/>
+          <g id="months"></g>
+          <text x="180" y="90" text-anchor="middle">Dec solstice</text>
+          <text x="180" y="278" text-anchor="middle">Jun solstice</text>
+          <text x="62" y="183">Mar equinox</text>
+          <text x="298" y="183" text-anchor="end">Sep equinox</text>
+          <path id="travel" fill="none" stroke="#4a93ff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+          <line id="sunline" class="faint dash" x1="180" y1="180"/>
+          <circle cx="180" cy="180" r="34" fill="url(#glow)"/>
+          <circle cx="180" cy="180" r="13" fill="#f6b721"/>
+          <g id="earth1">
+            <line x1="0" y1="0" x2="0" y2="-19" stroke="#e3e8ff" stroke-width="1.4"/>
+            <path d="M-3 -16L0 -22L3 -16Z" fill="#e3e8ff"/>
+            <text class="lbl" x="6" y="-15">N</text>
+            <circle r="8" fill="#4a93ff"/>
+            <path id="night1" d="M0 -8A8 8 0 0 1 0 8Z" fill="#16306b"/>
+          </g>
+          <circle id="moon1" r="3" fill="#dfe1ea"/>
+          <text x="180" y="352" text-anchor="middle">Blue arc: distance travelled since 1 January. Not to scale.</text>
+        </svg>
+        <figcaption><p id="cap1"></p><p class="fine" id="fine1"></p></figcaption>
+      </figure>
+
+      <figure>
+        <header><span class="eyebrow">From above the Earth</span><h2>The Moon's month around the Earth</h2></header>
+        <svg viewBox="0 0 360 360" role="img" aria-label="The Moon's position on its orbit around the Earth">
+          <circle class="orbit dash" cx="172" cy="188" r="110"/>
+          <g id="phaseTicks"></g>
+          <text x="172" y="62" text-anchor="middle">First quarter</text>
+          <text x="172" y="324" text-anchor="middle">Last quarter</text>
+          <text x="48" y="191" text-anchor="end">Full</text>
+          <text x="296" y="191">New</text>
+          <g stroke="#f6b721" stroke-width="1.6" fill="#f6b721">
+            <path d="M356 140H338M356 188H338M356 236H338" fill="none"/>
+            <path d="M338 136l-7 4 7 4zM338 184l-7 4 7 4zM338 232l-7 4 7 4z" stroke="none"/>
+          </g>
+          <text x="356" y="126" text-anchor="end" style="fill:#f6b721">sunlight</text>
+          <line id="moonline" class="faint" x1="172" y1="188"/>
+          <circle cx="172" cy="188" r="24" fill="#4a93ff"/>
+          <path d="M172 164A24 24 0 0 0 172 212Z" fill="#16306b"/>
+          <g id="you2"><line x1="24" y1="-22" x2="24" y2="22" stroke="#e3e8ff" stroke-width="1.2"/><circle cx="24" r="3.4" fill="#ff5d5d" stroke="#0b1024" stroke-width="1"/></g>
+          <text id="you2lbl" class="lbl" text-anchor="middle">you</text>
+          <g id="moon2"><circle r="9" fill="#3a3f55"/><path d="M0 -9A9 9 0 0 1 0 9Z" fill="#dfe1ea"/></g>
+          <g transform="translate(38 40)"><circle r="22" fill="#3a3f55"/><path id="phaseBig" fill="#dfe1ea"/></g>
+          <text x="12" y="80">how it looks</text>
+          <text x="12" y="92">from your spot</text>
+        </svg>
+        <figcaption><p id="cap2"></p><p class="fine" id="fine2"></p></figcaption>
+      </figure>
+    </div>
+  </main>
+
+  <footer>The astronomy and the 3D sky are written in C and run in your browser as WebAssembly.</footer>
+</div>
+<!--/BODY-->
+<script src="wasm.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById("themeToggle");
+  function isDark() { return root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+  function label() { btn.textContent = isDark() ? "Light mode" : "Dark mode"; btn.setAttribute("aria-pressed", isDark()); }
+  btn.addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("orbit-theme", next); } catch (e) {}
+    label();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", label);
+  label();
+})();
+</script>
+</body>
+</html>

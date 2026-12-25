@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Orbit Viewer Project Details</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="../assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="../assets/css/style.css" rel="stylesheet">
+
+  <style>
+    .project-docs { padding-top: 10px; }
+    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
+    .project-docs p, .project-docs li { line-height: 1.75; }
+    .project-docs ul { padding-left: 20px; }
+    .project-docs table { width: 100%; margin: 10px 0 0; }
+    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
+    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
+    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
+  </style>
+  <style>
+    .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
+    .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  </style>
+</head>
+
+<body>
+
+  <main id="main">
+
+    <!-- ======= Portfolio Details Section ======= -->
+    <section id="portfolio-details" class="portfolio-details">
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-8">
+            <div class="portfolio-details-slider swiper">
+              <div class="swiper-wrapper align-items-center">
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/orbit/orbit_viewer.png" alt="The orbit viewer" style="max-width:100%;height:auto">
+                </div>
+              </div>
+              <div class="swiper-pagination"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="portfolio-info">
+              <h3>Project information</h3>
+              <ul>
+                <li><strong>Category</strong>: Web</li>
+                <li><strong>Try it</strong>: <a href="../apps/orbit-viewer/index.html">Open the viewer</a></li>
+              </ul>
+            </div>
+            <div class="portfolio-description">
+              <h2>Orbit Viewer: Sun, Earth and Moon</h2>
+              <p>
+                Pick a place, a day and a time and see where the Sun and Moon are: from the ground, from above the solar system, and from above the Earth.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+            <h3>Use it</h3>
+            <p><a class="btn-open" href="../apps/orbit-viewer/index.html">Open the viewer</a></p>
+            <h3>What it is</h3>
+            <p>A small web app with three views of the same moment: a first-person sky you can drag around, Earth's position on its yearly orbit, and the Moon's position on its monthly orbit with its phase.</p>
+            <h3>How it works</h3>
+            <ul>
+              <li>The astronomy (Sun and Moon positions, phase, rise and set times, sidereal time) is written in C.</li>
+              <li>The sky view is a software ray caster, also in C: sky, flat ground, Sun, phase-lit Moon, stars and daily paths.</li>
+              <li>The C has its own sin, cos, atan2 and asin, so it needs no C library and compiles to a single WebAssembly module of about 15 KB that imports nothing.</li>
+              <li>JavaScript handles the controls and draws the two flat diagrams as SVG from numbers the C code returns.</li>
+            </ul>
+            <h3>Status</h3>
+            <p>Working. Positions are good to a fraction of a degree, and rise and set times to a minute or two, for dates within a few decades of now. Clock time is standard time for the UTC offset you enter, with no daylight saving. In the sky view the Sun and Moon are drawn about six times their real size so the Moon's phase is visible.</p>
+            <h3>My role</h3>
+            <p>A personal project.</p>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- End Portfolio Details Section -->
+
+  </main><!-- End #main -->
+
+  <div id="preloader"></div>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="../assets/vendor/purecounter/purecounter.js"></script>
+  <script src="../assets/vendor/aos/aos.js"></script>
+  <script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="../assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="../assets/vendor/typed.js/typed.min.js"></script>
+  <script src="../assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="../assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="../assets/js/main.js"></script>
+
+</body>
+
+</html>

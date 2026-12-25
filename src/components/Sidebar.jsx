@@ -42,7 +42,7 @@ export default function Sidebar({ current, onNav, isMobile, open, onClose }) {
           {[
             ["https://twitter.com/AhmadTakaHCI", "𝕏"],
             ["https://www.linkedin.com/in/ahmad-taka-33920018b/", "in"],
-            ["https://github.com/nmondal417", "gh"],
+            ["https://github.com/ahmadtak-3212", "gh"],
           ].map(([href, label]) => (
             <a key={label} href={href} target="_blank" rel="noreferrer" style={{
               width: 32, height: 32, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.15)",
@@ -81,7 +81,7 @@ export default function Sidebar({ current, onNav, isMobile, open, onClose }) {
               onMouseLeave={e => { if (!active) { e.currentTarget.style.color = "rgba(255,255,255,0.65)"; e.currentTarget.style.borderLeftColor = "transparent"; } }}
             >
               <span style={{ fontSize: "0.95rem", opacity: active ? 1 : 0.6 }}>
-                {{"Home":"⌂","About":"◉","Resume":"📄","Projects":"⊞","Research":"📖","Chat":"💬","Contact":"✉"}[p]}
+                {{"Home":"⌂","About":"◉","Resume":"📄","Projects":"⊞","Ventures":"🚀","Research":"📖","Chat":"💬","Contact":"✉"}[p]}
               </span>
               {p}
             </button>

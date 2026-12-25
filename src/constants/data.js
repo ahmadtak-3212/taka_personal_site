@@ -1,10 +1,11 @@
-export const PAGES = ["Home", "About", "Resume", "Projects", "Research", "Contact"];
+export const PAGES = ["Home", "About", "Resume", "Projects", "Ventures", "Research", "Contact"];
 
 export const PAGE_ICONS = {
   Home: "bi-house",
   About: "bi-person",
   Resume: "bi-file-text",
   Projects: "bi-grid",
+  Ventures: "bi-rocket-takeoff",
   Research: "bi-journal-text",
   Contact: "bi-envelope",
 };
@@ -42,19 +43,31 @@ export const EXP = [
 ];
 
 export const PROJECTS = [
-  { name: "GameMan", cat: "Hardware", img: "/assets/img/projects/gameman/nintendo_logo.jpg", desc: "A cycle-accurate FPGA implementation of the original DMG GameBoy.", link: "/page/gameman-project-details.html" },
-  { name: "Nikolai V1", cat: "Build", img: "/assets/img/projects/nikolai/nikolai-photo.jpg", desc: "An electromagnetically attractive embedded system gauntlet.", link: "/page/nikolai-project-details.html" },
-  { name: "Galina", cat: "Hardware", img: "/assets/img/projects/galina/galina_photo.gif", desc: "An FPGA-driven 3D RGB LED driver with real-time rendering pipeline.", link: "/page/galina-project-details.html" },
-  { name: "Rasputin", cat: "Build", img: "/assets/img/projects/rasputin/rasputin_photo_1.jpeg", desc: "A low-cost custom 3D printer, fully designed and built from scratch.", link: "/page/rasputin-project-details.html" },
+  { name: "GameMan", cat: "Hardware", img: "/assets/img/projects/gameman/nintendo_logo.jpg", desc: "A near-cycle-accurate FPGA implementation of the original DMG Game Boy, built as a team; I wrote the graphics unit (PPU).", link: "/page/gameman-project-details.html" },
+  { name: "Neanderthal 2170XR", cat: "Hardware", img: "/assets/img/projects/neanderthal2170xr/neanderthal2170xr.jpg", desc: "A two-wide, in-order superscalar RV32I processor with caches, written in Bluespec SystemVerilog with Neel Mondal.", link: "/page/neanderthal-project-details.html" },
+  { name: "Flashlight LED Driver", cat: "Electronics", img: "/assets/img/projects/flashlight/flashlight_running.jpg", desc: "A discrete analog constant-current boost converter that drives a Cree XHP50.3 LED at about 1 A from a 3 V input.", link: "/page/flashlight-project-details.html" },
+  { name: "Two-Stage Op Amp", cat: "Electronics", img: "/assets/img/projects/opamp/bode_phase_margin.png", desc: "A two-stage CMOS op amp designed and simulated in Cadence at a 1 V supply, with 139.6 MHz unity-gain bandwidth and 63.4° phase margin.", link: "/page/opamp-project-details.html" },
+  { name: "Music Box", cat: "Electronics", img: "/assets/img/projects/music_box/music_box_render_3d.jpg", desc: "A heart-shaped 4-layer RP2040 board with charger, fuel gauge and amplifier that plays random MP3s from a microSD card.", link: "/page/music-box-project-details.html" },
+  { name: "Apeflight Drone", cat: "Hardware", img: "/assets/img/projects/apeflight/apeflight_built.jpg", desc: "A quadcopter whose frame is its circuit board, with the flight controller and four motor drivers on one PCB; built with Raiphy Jerez.", link: "/page/apeflight-project-details.html" },
+  { name: "Metamaterial Node Network", cat: "Electronics", img: "/assets/img/projects/metamaterial/node_network_bench.jpg", desc: "RP2040 node boards for a shape-changing metamaterial, with firmware that lets a root node discover how the nodes are connected.", link: "/page/metamaterial-project-details.html" },
+  { name: "Orbit Viewer", cat: "Web", img: "/assets/img/projects/orbit/orbit_viewer.png", desc: "A Sun, Earth and Moon viewer: C compiled to a WebAssembly module of about 15 KB, with a software ray-cast sky.", link: "/apps/orbit-viewer/index.html", linkLabel: "Open the Viewer", docs: "/page/orbit-viewer-project-details.html" },
+  { name: "Nikolai V1", cat: "Build", img: "/assets/img/projects/nikolai/nikolai-photo.jpg", desc: "A 3D-printed gauntlet with a hand-wound electromagnet in the palm, built by a team of five for MIT 6.08.", link: "/page/nikolai-project-details.html" },
+  { name: "Galina", cat: "Hardware", img: "/assets/img/projects/galina/galina_photo.gif", desc: "A 4×4×4 RGB LED cube, first scanned one LED at a time from an FPGA, then rebuilt on a custom PCB with an Arduino Nano.", link: "/page/galina-project-details.html" },
+  { name: "Electric ATV", cat: "Build", img: "/assets/img/progress/final_project/project_image.jpg", desc: "A full-size electric ATV built with Raiphy for HTMAA 2022; I did the mechanical design, the welding and the dashboard audio.", link: "/page/final-project-details.html" },
+  { name: "Rasputin", cat: "Build", img: "/assets/img/projects/rasputin/rasputin_photo_1.jpeg", desc: "A Prusa i3 MK2 clone 3D printer with my own frame and heated-bed build, running Marlin 2.0.", link: "/page/rasputin-project-details.html" },
   { name: "Web-based IR Scanner", cat: "Web", img: "/assets/img/projects/irscanner/irscanner_photo_1.jpg", desc: "Browser app for capturing and decoding near-infrared tags in 3D-printed objects.", link: "/page/irscanner-project-details.html" },
   { name: "Volya", cat: "Build", img: "/assets/img/projects/volya/volya_photo_1.jpg", desc: "A custom 3D-printed brushless motor wound from bare laminations.", link: "/page/volya-project-details.html" },
-  { name: "Ruka", cat: "Hardware", img: "/assets/img/projects/ruka/ruka_photo_1.jpg", desc: "A custom 3D-printed mechanical arm stand.", link: "/page/ruka-project-details.html" },
-  { name: "Esfir", cat: "Build", img: "/assets/img/projects/esfir/esfir_photo_1.png", desc: "A smart light embedded system with custom MCU board and wireless control.", link: "/page/esfir-project-details.html" },
+  { name: "Ruka", cat: "Build", img: "/assets/img/projects/ruka/ruka_photo_1.jpg", desc: "A 3D-printed articulated stand for a Raspberry Pi camera.", link: "/page/ruka-project-details.html" },
+  { name: "Esfir", cat: "Build", img: "/assets/img/projects/esfir/esfir_photo_1.png", desc: "An ESP32 RGB lamp whose colour is set from a web page through a server.", link: "/page/esfir-project-details.html" },
   { name: "IR Camera Racing Game", cat: "Web", img: "/assets/img/projects/irwebgame/irwebgame_photo_1.gif", desc: "A browser racing game controlled by IR camera input.", link: "/page/irwebgame-project-details.html" },
   { name: "Taka Spectrum Analyzer", cat: "Electronics", img: "/assets/img/progress/week-7/result.jpg", desc: "Real-time embedded audio spectrum analyzer with FFT visualization.", link: "/page/week-7-details.html" },
   { name: "PCB with OLED Display", cat: "Electronics", img: "/assets/img/progress/week-5/final-board.jpg", desc: "Custom KiCAD PCB with OLED display, fabricated from scratch.", link: "/page/week-5-details.html" },
-  { name: "Neanderthal 2170XR", cat: "Hardware", img: "/assets/img/projects/neanderthal2170xr/neanderthal2170xr.jpg", desc: "Superscalar 2-way custom FPGA CPU with full pipeline and branch prediction.", link: "https://github.com/nmondal417/Neanderthal2170XR" },
-  { name: "Electric ATV", cat: "Build", img: "/assets/img/progress/final_project/project_image.jpg", desc: "Fully custom electric ATV with bespoke motor controller and chassis.", link: "/page/final-project-details.html" },
+];
+
+export const VENTURES = [
+  { name: "RoomSnack", url: "https://roomsnack.io/", img: "/assets/img/ventures/roomsnack.png", role: "Co-founder, with Travis Ziegler", desc: "Custom-branded smart fridges and unattended retail for apartment complexes in the greater Boston area. We create, stock and maintain the machines. Operated by Ziegler And Taka Holdings LLC." },
+  { name: "Tealstone Consulting Group", url: "https://teal-stone.com/", img: "/assets/img/ventures/tealstone.png", role: "Hardware engineer, with Travis Ziegler and Ahmed Katary", desc: "Hardware and software product development for clients: PCB design, embedded systems, robotics and server infrastructure." },
+  { name: "kicloud", url: "https://preview.kicloud.io/", img: "/assets/img/ventures/kicloud.png", role: "Creator", desc: "An electronics design editor based on KiCad that runs in the browser: open a project, draw the schematic, lay out the board and make the fabrication files. Invite-only free beta with a waitlist. Not affiliated with the KiCad project." },
 ];
 
 export const RESEARCH = [

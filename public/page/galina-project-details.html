@@ -35,6 +35,16 @@
   * Author: BootstrapMade.com
   * License: https://bootstrapmade.com/license/
   ======================================================== -->
+  <style>
+    .project-docs { padding-top: 10px; }
+    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
+    .project-docs p, .project-docs li { line-height: 1.75; }
+    .project-docs ul { padding-left: 20px; }
+    .project-docs table { width: 100%; margin: 10px 0 0; }
+    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
+    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
+    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
+  </style>
 </head>
 
 <body>
@@ -93,6 +103,25 @@
             </div>
           </div>
 
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+            <h3>What it is</h3>
+            <p>A 4 × 4 × 4 RGB LED cube, built twice.</p>
+            <h3>How it works</h3>
+            <ul>
+              <li><strong>Version 1</strong> drives the cube straight from an FPGA (Xilinx Artix-7). The SystemVerilog design scans the cube one LED at a time: it selects a column through a shift register, selects a layer, and applies 8-bit PWM to each colour channel.</li>
+              <li><strong>Version 2</strong> puts the cube on a custom KiCad PCB with an Arduino Nano, running a charlieplexing library and a set of animations.</li>
+            </ul>
+            <h3>Status</h3>
+            <p>Both versions work. Version 1 has four demo patterns; version 2 runs eight animations.</p>
+            <h3>My role</h3>
+            <p>I wrote the FPGA design for version 1. For version 2 I designed the PCB, built the cube and integrated the firmware.</p>
+            <h3>Credits</h3>
+            <p>The version 2 charlieplexing driver and animation code come from Asher Glick's charlieplexed RGB cube library (BSD license).</p>
+          </div>
         </div>
 
       </div>

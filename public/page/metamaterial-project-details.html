@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Metamaterial Node Network Project Details</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="../assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="../assets/css/style.css" rel="stylesheet">
+
+  <style>
+    .project-docs { padding-top: 10px; }
+    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
+    .project-docs p, .project-docs li { line-height: 1.75; }
+    .project-docs ul { padding-left: 20px; }
+    .project-docs table { width: 100%; margin: 10px 0 0; }
+    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
+    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
+    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
+  </style>
+  <style>
+    .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
+    .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  </style>
+</head>
+
+<body>
+
+  <main id="main">
+
+    <!-- ======= Portfolio Details Section ======= -->
+    <section id="portfolio-details" class="portfolio-details">
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-8">
+            <div class="portfolio-details-slider swiper">
+              <div class="swiper-wrapper align-items-center">
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/metamaterial/node_network_bench.jpg" alt="Node boards wired into a network on the bench" style="max-width:100%;height:auto">
+                </div>
+              </div>
+              <div class="swiper-pagination"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="portfolio-info">
+              <h3>Project information</h3>
+              <ul>
+                <li><strong>Category</strong>: Electronics</li>
+                <li><strong>Project date</strong>: Spring 2026</li>
+              </ul>
+            </div>
+            <div class="portfolio-description">
+              <h2>Metamaterial Node Network</h2>
+              <p>
+                A network of small RP2040 boards made to sit inside a shape-changing metamaterial, so that one root board can work out how all the others are connected. Contract work for a research project at MIT's HCI Engineering group, spring 2026.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+            <h3>What it is</h3>
+            <p>The research project embeds electronics in a shape-changing metamaterial. Each node is a small circuit board, and the nodes are wired to their neighbours through the material, forming a graph. The job was a node board and a firmware baseline that let a root node discover that graph and ask each node for its state.</p>
+            <h3>How it works</h3>
+            <ul>
+              <li><strong>Node board:</strong> an RP2040 with power regulation, battery charging, USB-C, and ports for the connections to neighbouring nodes.</li>
+              <li><strong>Firmware:</strong> two builds. Every ordinary node runs the same image; the root node runs the discovery, collects the results and reports them.</li>
+              <li><strong>Discovery:</strong> nodes talk to their neighbours over software (bit-banged) I²C at about 10 kHz, one port at a time, across several hops.</li>
+              <li><strong>Output:</strong> the root prints the network as an adjacency list, with each node's state, over a serial port.</li>
+            </ul>
+            <h3>Status</h3>
+            <p>The boards were made and wired into a bench network, shown above. An earlier version of the topology detector was first tried on off-the-shelf ESP32-C3 boards.</p>
+            <h3>My role</h3>
+            <p>I designed the node board and wrote the firmware baseline.</p>
+            <h3>Credits</h3>
+            <p>Done for a researcher at the MIT HCI Engineering group (HCIE), who is developing the metamaterial. Travis Ziegler reviewed the board design.</p>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- End Portfolio Details Section -->
+
+  </main><!-- End #main -->
+
+  <div id="preloader"></div>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="../assets/vendor/purecounter/purecounter.js"></script>
+  <script src="../assets/vendor/aos/aos.js"></script>
+  <script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="../assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="../assets/vendor/typed.js/typed.min.js"></script>
+  <script src="../assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="../assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="../assets/js/main.js"></script>
+
+</body>
+
+</html>

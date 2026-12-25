@@ -29,13 +29,24 @@ function ProjCard({ p }) {
       <div style={{ padding: "16px 18px", flex: 1, display: "flex", flexDirection: "column" }}>
         <h5 style={{ fontFamily: "'Raleway',sans-serif", fontWeight: 700, color: T.heading, marginBottom: 6, fontSize: "0.92rem" }}>{p.name}</h5>
         <p style={{ color: T.text, fontSize: "0.78rem", lineHeight: 1.7, flex: 1 }}>{p.desc}</p>
-        <a href={p.link} target="_blank" rel="noreferrer" style={{
-          display: "inline-flex", alignItems: "center", gap: 4,
-          marginTop: 12, color: T.accent, fontSize: "0.75rem", fontWeight: 600,
-          letterSpacing: 0.5, textTransform: "uppercase"
-        }}>
-          View Details →
-        </a>
+        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 12 }}>
+          <a href={p.link} target="_blank" rel="noreferrer" style={{
+            display: "inline-flex", alignItems: "center", gap: 4,
+            color: T.accent, fontSize: "0.75rem", fontWeight: 600,
+            letterSpacing: 0.5, textTransform: "uppercase"
+          }}>
+            {p.linkLabel || "View Details"} →
+          </a>
+          {p.docs && (
+            <a href={p.docs} target="_blank" rel="noreferrer" style={{
+              display: "inline-flex", alignItems: "center", gap: 4,
+              color: T.text, fontSize: "0.75rem", fontWeight: 600,
+              letterSpacing: 0.5, textTransform: "uppercase"
+            }}>
+              About →
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );

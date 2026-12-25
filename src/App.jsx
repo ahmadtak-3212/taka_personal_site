@@ -5,6 +5,7 @@ import PageHome from "./components/pages/Home";
 import PageAbout from "./components/pages/About";
 import PageResume from "./components/pages/Resume";
 import PageProjects from "./components/pages/Projects";
+import PageVentures from "./components/pages/Ventures";
 import PageResearch from "./components/pages/Research";
 import PageContact from "./components/pages/Contact";
 import ChatWidget from "./components/ChatWidget";
@@ -31,6 +32,7 @@ export default function App() {
     About:    <PageAbout isMobile={isMobile} />,
     Resume:   <PageResume isMobile={isMobile} />,
     Projects: <PageProjects isMobile={isMobile} />,
+    Ventures: <PageVentures isMobile={isMobile} />,
     Research: <PageResearch isMobile={isMobile} />,
     Contact:  <PageContact isMobile={isMobile} />,
   };
