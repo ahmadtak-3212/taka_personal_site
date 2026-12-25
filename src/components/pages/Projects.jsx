@@ -4,6 +4,16 @@ import { PROJECTS } from "../../constants/data";
 import Page from "../Page";
 import SecHeader from "../SecHeader";
 
+const STATUS = {
+  done: { color: "#2fb463", label: "Done" },
+  progress: { color: "#f2c230", label: "In progress" },
+  archived: { color: "#e04b4b", label: "Archived" }
+};
+
+function Dot({ color, size = 11 }) {
+  return <span aria-hidden="true" style={{ display: "inline-block", width: size, height: size, borderRadius: "50%", background: color, border: "2px solid #fff", boxShadow: "0 0 0 1px rgba(0,0,0,0.18)", flexShrink: 0 }} />;
+}
+
 function ProjCard({ p }) {
   const T = THEME;
   const [hov, setHov] = useState(false);
@@ -24,6 +34,11 @@ function ProjCard({ p }) {
         <img src={p.img} alt={p.name}
           style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", transition: "transform 0.3s", transform: hov ? "scale(1.03)" : "scale(1)" }}
           onError={e => { e.target.style.display = "none"; e.target.parentElement.style.background = "#e8eef5"; }} />
+        {STATUS[p.status] && (
+          <span title={STATUS[p.status].label} role="img" aria-label={"Status: " + STATUS[p.status].label} style={{ position: "absolute", top: 10, left: 10, display: "inline-flex" }}>
+            <Dot color={STATUS[p.status].color} size={14} />
+          </span>
+        )}
         <div style={{ position: "absolute", top: 10, right: 10, background: T.accent, color: "#fff", fontSize: "0.65rem", padding: "3px 8px", borderRadius: 50, fontWeight: 600, letterSpacing: 0.5 }}>{p.cat}</div>
       </div>
       <div style={{ padding: "16px 18px", flex: 1, display: "flex", flexDirection: "column" }}>
@@ -78,6 +93,11 @@ export default function PageProjects({ isMobile }) {
           ))}
         </div>
 
+        <div style={{ display: "flex", gap: 18, flexWrap: "wrap", alignItems: "center", marginBottom: 14, fontSize: "0.78rem", color: THEME.text }}>
+          {Object.entries(STATUS).filter(([k]) => PROJECTS.some(p => p.status === k)).map(([, v]) => (
+            <span key={v.label} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Dot color={v.color} />{v.label}</span>
+          ))}
+        </div>
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fill, minmax(max(230px, calc((100% - 60px) / 4)), 1fr))", gap: 20 }}>
           {visible.map(p => <ProjCard key={p.name} p={p} />)}
         </div>
