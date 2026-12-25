@@ -64,6 +64,14 @@
                 <div class="swiper-slide">
                   <img src="../assets/img/projects/taka_phone/phone_side.png" alt="CAD render of the phone from the side, shut" style="max-width:100%;max-height:560px;height:auto">
                 </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/taka_phone/view_open_left.jpg" alt="The phone open, from the 3D viewer, with the time on its main display" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/taka_phone/view_inside.jpg" alt="The phone open with the shells made see-through, showing both circuit boards" style="max-width:100%;max-height:560px;height:auto">
+                </div>
               </div>
               <div class="swiper-pagination"></div>
             </div>
@@ -92,11 +100,19 @@
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
 <div class="toc"><b>Contents</b>
-<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>The phone in one picture</li><li>Putting it together</li><li>The decisions, one at a time</li><li>The story of the first day</li><li>Where the millimetres go</li><li>Problems found on paper</li><li>What I learned</li><li>Status and next steps</li><li>My role</li><li>Credits and tools</li></ol></div>
+<ol><li>What it is</li><li>Turn it around in 3D</li><li>At a glance</li><li>Design philosophy</li><li>The phone in one picture</li><li>Putting it together</li><li>The decisions, one at a time</li><li>The story of the first day</li><li>Where the millimetres go</li><li>Problems found on paper</li><li>What I learned</li><li>Status and next steps</li><li>My role</li><li>Credits and tools</li></ol></div>
 
 <h3>What it is</h3>
 <p>Taka Phone is a "smart dumb phone": a clamshell with a physical keypad and no touchscreen that still runs Android, so it can make calls over LTE and run a short list of apps (Phone, Messages, WhatsApp, offline maps and Music) from a locked-down launcher. The battery is my own swappable pack: undo one screw, turn the latch, and it lifts out of the back. Updates come from a server I host.</p>
 <p>The project is at the concept stage. As of 25 December 2026 the main parts are chosen or proposed, schematics are drawn for both circuit boards, every part is placed on both boards, and the whole phone is modelled in CAD around them. Nothing has been ordered, no board is routed, and nothing has been printed, so fits, strength and the hinge are untested. I am publishing it this early because most of the interesting work in a phone is the chain of decisions that makes everything fit, and those are easiest to explain while they are fresh.</p>
+
+<h3>Turn it around in 3D</h3>
+<p>This is the current CAD model of the phone, running in your browser. Drag to turn it, and click the phone (or the button) to flip it open and shut. Both screens show the real time from your own clock, so the outer display reads the hour while the phone is shut and the main display lights when the lid opens. "Look inside" makes the shells see-through so the two circuit boards, the battery and the hinge parts show.</p>
+<div style="position:relative;width:100%;height:min(78vh,620px);border-radius:12px;overflow:hidden;background:#0a1220;margin:14px 0 6px">
+<iframe src="/apps/phone-viewer/index.html?embed=1" title="Interactive 3D model of the Taka Phone" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen></iframe>
+</div>
+<p><a href="/apps/phone-viewer/index.html" target="_blank" rel="noopener">Open the 3D viewer on its own page</a> for a bigger view with zoom. The model is about 3 MB.</p>
+<div class="note"><b>What is real here and what is drawn on.</b> The shapes come straight from the phone's CAD assembly: every shell, key, screw, board and placed part, about 150,000 triangles. The lid turns about the real hinge line and stops at the designed 160 degrees. The colours, the key labels and the clock screens are added by the viewer, because the CAD file carries no colours and no phone exists yet to run a screen. The hinge flex cable is left out, since a rigid model cannot bend it.</div>
 
 <h3>At a glance</h3>
 <table>
@@ -134,6 +150,16 @@
 <figure><img src="../assets/img/projects/taka_phone/phone_hinge_end.png" alt="CAD render from the hinge end"><figcaption>From the hinge end. The hinge tubes are part of the two shells.</figcaption></figure>
 </div>
 <figure class="wide"><img src="../assets/img/projects/taka_phone/phone_side.png" alt="CAD render of the phone from the side"><figcaption>From the side, shut: 23.45 mm thick.</figcaption></figure>
+<p>And five more views, taken from the 3D viewer above. The colours and screens in these are the viewer's, as explained there.</p>
+<div class="fig-row">
+<figure><img src="../assets/img/projects/taka_phone/view_open_left.jpg" alt="The phone open, seen from the left, with the time on the main display"><figcaption>Open to the 160 degree stop.</figcaption></figure>
+<figure><img src="../assets/img/projects/taka_phone/view_shut.jpg" alt="The phone shut, seen from above, with the time on the outer display"><figcaption>Shut. The outer display sits beside the camera window.</figcaption></figure>
+</div>
+<div class="fig-row">
+<figure><img src="../assets/img/projects/taka_phone/view_half.jpg" alt="The phone half open, seen from the side"><figcaption>Half way, from the side. The lid turns about the hinge tubes.</figcaption></figure>
+<figure><img src="../assets/img/projects/taka_phone/view_inside.jpg" alt="The phone open with see-through shells, showing both boards"><figcaption>Shells see-through: the lid board above, the base board with its key pads below.</figcaption></figure>
+</div>
+<figure class="wide"><img src="../assets/img/projects/taka_phone/view_inside_under.jpg" alt="The shut phone from underneath with see-through shells, showing the battery"><figcaption>From underneath with the shells see-through: the battery pack fills most of the base.</figcaption></figure>
 
 <h3>Putting it together</h3>
 <p>A design that cannot be assembled is not finished, so the CAD comes with its own assembly order. Each main part was moved out of the model in small steps along a straight line to confirm that it does not hit the parts fitted before it. One part failed that test and got a note: the vibration motor cannot go straight down, so it is lowered to one side and slid under its screw arm.</p>

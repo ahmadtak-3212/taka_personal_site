@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taka Phone in 3D</title>
+<meta name="description" content="Turn the Taka Phone around, flip it open and shut, and look inside. Both screens show the real time.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: radial-gradient(ellipse at 50% 35%, #1a2740 0%, #0a1220 55%, #050a12 100%); color: #e8eef8; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #view { position: fixed; inset: 0; touch-action: none; }
+  #view canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  #view canvas:active { cursor: grabbing; }
+  .top { position: fixed; left: 0; right: 0; top: 0; padding: 16px 20px; pointer-events: none; }
+  .top h1 { margin: 0; font-size: 1.15rem; font-weight: 650; letter-spacing: 0.2px; }
+  .top p { margin: 2px 0 0; color: #a9b6cc; font-size: 0.86rem; max-width: 46ch; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
+  button { font: inherit; font-weight: 600; font-size: 0.86rem; color: #e8eef8; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 8px 16px; cursor: pointer; backdrop-filter: blur(6px); }
+  button:hover { background: rgba(255,255,255,0.16); }
+  button:focus-visible { outline: 2px solid #7fb4ff; outline-offset: 2px; }
+  button.primary { background: #3452c6; border-color: #4f6de0; }
+  button.primary:hover { background: #4160d8; }
+  #status { position: fixed; inset: 0; display: grid; place-items: center; color: #a9b6cc; pointer-events: none; }
+  body.still .top, body.still .bar { display: none; }
+  body.embed .top { display: none; }
+  @media (max-width: 520px) { .top p { display: none; } button { padding: 8px 12px; } }
+</style>
+</head>
+<body>
+<div id="view" role="img" aria-label="3D model of the Taka Phone. Drag to turn it, scroll or pinch to zoom."></div>
+<div id="status">Loading the phone…</div>
+<header class="top">
+  <h1>Taka Phone</h1>
+  <p>Drag to turn it. Click the phone or the button to flip it. Both screens show your real time.</p>
+</header>
+<nav class="bar" aria-label="Viewer controls">
+  <button class="primary" id="flip" type="button" aria-pressed="false">Flip open</button>
+  <button id="inside" type="button" aria-pressed="false">Look inside</button>
+  <button data-view="front" type="button">Front</button>
+  <button data-view="back" type="button">Back</button>
+  <button data-view="side" type="button">Side</button>
+  <button data-view="top" type="button">Top</button>
+</nav>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0">This 3D view needs JavaScript.</p></noscript>
+<script>if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('embed');</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
