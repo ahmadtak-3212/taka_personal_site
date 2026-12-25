@@ -92,7 +92,7 @@
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
 <div class="toc"><b>Contents</b>
-<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>The phone in one picture</li><li>Putting it together</li><li>The decisions, one at a time</li><li>Where the millimetres go</li><li>Problems found on paper</li><li>What I learned</li><li>Status and next steps</li><li>My role</li><li>Credits and tools</li></ol></div>
+<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>The phone in one picture</li><li>Putting it together</li><li>The decisions, one at a time</li><li>The story of the first day</li><li>Where the millimetres go</li><li>Problems found on paper</li><li>What I learned</li><li>Status and next steps</li><li>My role</li><li>Credits and tools</li></ol></div>
 
 <h3>What it is</h3>
 <p>Taka Phone is a "smart dumb phone": a clamshell with a physical keypad and no touchscreen that still runs Android, so it can make calls over LTE and run a short list of apps (Phone, Messages, WhatsApp, offline maps and Music) from a locked-down launcher. The battery is my own swappable pack: undo one screw, turn the latch, and it lifts out of the back. Updates come from a server I host.</p>
@@ -196,6 +196,121 @@
 
 <h4>Decision 9: USB-C in the centre</h4>
 <p><strong>What I decided:</strong> the socket sits on the centreline of the bottom edge. That one choice moved the battery's spring contacts 1.6 mm to the right and made the battery's tongue narrower, which is why the battery contact board is now at revision B. The loudspeaker, the motor, the screws and the phone's size stayed where they were.</p>
+
+<h3>The story of the first day</h3>
+<p>Almost everything on this page happened in one long sitting. The repository's first commit is stamped 01:56 on 25 December 2026, and by late that morning it held about a hundred commits: three circuit boards drawn, a battery pack on its ninth revision and a whole phone in CAD. This section walks through that history in order, because the order is the interesting part. Nearly every decision was forced by the one before it.</p>
+<table>
+<tr><th>Time</th><th>What happened</th></tr>
+<tr><td>24 Dec</td><td>A 3D concept of the shell, two empty KiCad projects set up from my drone project's settings, and the first part picks. First size estimate: 100 x 52 x 19 mm</td></tr>
+<tr><td>01:56</td><td>First commit: project files, parts lists and the two KiCad projects</td></tr>
+<tr><td>01:57 to 02:28</td><td>Battery pack dimensions, the battery contact board (revision A), the keypad files, the first layout diagrams and the battery case CAD</td></tr>
+<tr><td>02:36 to 03:01</td><td>Every schematic sheet drawn: hinge, module, debug, earpiece, antennas, outer display, lid sensor, then charger, battery, USB, SIM, keypad and audio</td></tr>
+<tr><td>03:13 to 03:44</td><td>Parts renumbered, footprints added, the main display swapped and drawn, placement plans written. The rules check goes from 8 errors to 2 to 0</td></tr>
+<tr><td>03:52</td><td>A rough phone body and first board outlines, with a placement check against the schematics</td></tr>
+<tr><td>04:01</td><td>A written review of both schematics. It finds the charger problem</td></tr>
+<tr><td>04:10 to 04:18</td><td>Review fixes applied to both boards; the 4.1 V clamp drawn; the display supply redrawn with a chip that can be bought</td></tr>
+<tr><td>04:25 to 04:43</td><td>Body and outlines version 2; every part placed on both boards, design-rule errors cleared</td></tr>
+<tr><td>05:38 to 05:59</td><td>A rear camera added, the USB socket moved to the centre, and the battery contact board revised to match (revision B)</td></tr>
+<tr><td>07:26</td><td>The first full phone CAD: shell, hinge, latch, camera and placed boards, with assembly steps and renders</td></tr>
+<tr><td>11:35</td><td>The three lines of work merged and the notes brought up to date</td></tr>
+</table>
+
+<h4>Chapter 1: what got thrown out</h4>
+<p>The project keeps a "do not use" list, and it is a fair summary of the night. On it: a salvaged LG phone battery, a smaller Jauch cell, the EM version of the module, a discrete battery protection circuit, a load switch, two USB protection parts, a first vibration motor, a first key dome, a three-contact battery connector and a first fuse. Each was a reasonable first pick that lost to something found an hour later. The list exists so that nobody, me included, wanders back to them.</p>
+<p>The plan itself changed too. The first README had a spare-battery dock, and an early block diagram had charging pads on the phone. Both went: charging is USB-C only in version one, which removed the shorted-pads risk from the safety list outright. The first display plan was a 480 x 640 LCD. The first SIM idea was a socket under the battery, or an eSIM.</p>
+
+<h4>Chapter 2: the battery, nine revisions deep</h4>
+<p>The battery took more iterations than anything else, and it set the size of the phone.</p>
+<ul>
+<li><strong>First idea: reuse an LG phone battery.</strong> I modelled it as a plain 47 x 62 x 5.3 mm box at its largest listed size. The problem was the contacts: their positions were unknown, and a design that depends on an old phone battery depends on someone continuing to make it.</li>
+<li><strong>Second idea: my own pack around a 1,300 mAh cell.</strong> A first case draft came out at 46.4 x 67.0 x 9.1 mm with hook tabs and five contact windows.</li>
+<li><strong>Third: the same pack around a bigger cell.</strong> The Jauch LP605060JU holds 1,850 mAh, comes with its own protection circuit, and is 63.0 x 50.5 mm and 6.6 mm thick after cycling. The pack grew to 53.5 x 70.8 x 10.0 mm with an 8 mm contact tongue, and the phone grew with it: about 58 mm wide where the first estimate said 52.</li>
+</ul>
+<p>Then the case itself went through its own revisions. The cover was first held by side snaps, then by two M2 screws at the contact end, then gained rigid hooks at the tail. The long edges were rounded, 3.0 mm on the door side and 2.0 mm on the keypad side, and that is as round as they can go: a 4 mm radius would leave 0.56 mm of plastic at the pocket corners. The screws are countersunk Phillips because a hex-socket M2 has a 4.7 mm head, too large for the countersink. There are no screws at the tail because they would cost about 4 mm of length.</p>
+<p>The details I like most are the ones that stop mistakes:</p>
+<ul>
+<li><strong>The tongue is off centre on purpose.</strong> The contacts sit 11.6 mm to one side, so a pack turned end for end or upside down hits the shell and stops at least 1.6 mm before it seats. This was checked in the CAD against the real shell, board, loudspeaker and motor.</li>
+<li><strong>The thermistor pad sits between plus and minus.</strong> The five pads run plus, plus, thermistor, minus, minus, so the two polarities are never neighbours. They also sit 1.8 mm down in a channel. A long thin piece of metal could still bridge them, so spare packs get a printed cap.</li>
+<li><strong>A rib keeps solder joints off the pouch.</strong> The contact board and its wires live in a 4 mm bay at one end, behind a rib with a gap for the wires.</li>
+<li><strong>The board's front edge is bevelled by hand.</strong> Board thickness varies from 1.44 to 1.76 mm, so its top edge can stand up to 0.26 mm above the plastic nose that guides the springs on. The board house cannot bevel a board this small, so the assembly steps include a file.</li>
+</ul>
+
+<h4>Chapter 3: rules for the drawings</h4>
+<p>Before most of the circuit existed I set rules for how it would be drawn, and the history shows them being applied.</p>
+<ul>
+<li><strong>Function names.</strong> A part is <code>battery_charger</code> or <code>lid_sensor</code> on the sheet. The maker and part number go in fields. When the display supply chip changed at 04:18, no name on the sheet had to change.</li>
+<li><strong>Power is a symbol, never a label.</strong> Every supply and ground uses a power symbol from one shared library, so a glance at a sheet shows where power enters.</li>
+<li><strong>Part numbers say which page they are on.</strong> This took three tries in ten minutes. The first sheets used a style like <code>R_U4_1</code>. At 03:13 that became <code>R601</code> for a resistor on page 6. One minute later it became <code>R6001</code>, because that matches KiCad's own "sheet number times 1000" option and the tool can then keep it up automatically. The lid followed at 03:29, with the netlist compared before and after to prove nothing had been reconnected by accident.</li>
+<li><strong>One or two notes per sheet.</strong> The detail lives in the written notes, and the sheets stay readable.</li>
+</ul>
+
+<h4>Chapter 4: thirty contacts across a hinge</h4>
+<p>The hinge pinout was written as a table before either hinge sheet was drawn, and then checked against the physical pad positions.</p>
+<ul>
+<li><strong>Neighbours were chosen.</strong> The battery supply has only ground beside it in both rows. The USB supply has ground on both sides and faces the motor drive across the gap, not 1.8 V logic. The USB data pair is adjacent with ground at each end. The three microphone lines sit together behind a ground, about 2.1 mm from the nearest noisy signal.</li>
+<li><strong>The currents were counted.</strong> The largest signal currents are the motor at 100 mA and the SIM supply at 67 mA, both under the 0.3 A rating. The two power contacts carry about 1.1 A on LTE against 5 A.</li>
+<li><strong>The voltage drop was estimated.</strong> With a 60 mm flex, 18 µm copper and Hirose's worst-case contact resistance, the module sees about 0.12 V less than the base at its 0.82 A LTE peak. The module needs 3.55 V, so that number sets how low the battery can usefully go. It is a calculation with stated assumptions, not a measurement.</li>
+<li><strong>A hazard was found in the connector's catalogue.</strong> The hinge connector is not polarised. A flex fitted turned around at one end would join contact <em>n</em> to contact 31 − <em>n</em> and swap the two power contacts, which puts battery voltage on the lid's ground: a reversed supply to the module. The proposed cure is mechanical, an offset peg on the retaining clip and a matching notch in the flex stiffener, with a printed pin 1 mark as a second line.</li>
+</ul>
+
+<h4>Chapter 5: drawing every sheet</h4>
+<p>Between 02:36 and 03:01 the sheets went in one after another: the hinge connector on both boards, the module with its supply capacitors, then debug, earpiece, antennas, outer display and lid sensor, then the six base sheets. A few things were caught while drawing.</p>
+<ul>
+<li><strong>The outer display could not run from the battery.</strong> Its own datasheet limits its supply to 4.2 V, and the phone's battery rail reaches 4.4 V. The link to the battery rail was replaced with a 3.3 V regulator that is switched by the module's 1.8 V rail, so the little display is truly off when the phone is off.</li>
+<li><strong>The I2C pull-ups moved to the lid.</strong> The outer display shares the bus with the key scanner, charger and fuel gauge, so the pull-ups sit at the module and the base has none.</li>
+<li><strong>The main display sheet started as a labelled placeholder.</strong> At 03:22 its seven module signals ended in no-connect flags, because the display's drawing was not confirmed. That made the rules check clean without pretending the sheet was done. Eighteen minutes later the real 45-pin connector for the newly chosen display was drawn from the maker's pin table.</li>
+<li><strong>The error count came down in steps.</strong> Eight missing-footprint errors at 03:13, two at 03:18 (the vibration motor and the SIM socket), zero at 03:24 once those two libraries were made.</li>
+</ul>
+
+<h4>Chapter 6: the display tail that would not go round the edge</h4>
+<p>The AMOLED's flex tail carries its driver chip and a block of small parts, and those cannot bend. My first layout wrapped the tail round the edge of the lid board. It does not work: the board edge is about 24 mm from the glass, exactly where the tail's parts are. The answer was to fold the tail once, right behind the glass, and put the connector on the display side of the board, under the display.</p>
+<p>That fold decided several other things. The connector, at 1.15 mm, is taller than the tail's part block at 1.00 mm, so the connector sets the gap between glass and board. The connector's lock cannot be reached once the display is down, so the assembly order is: lay the tail flat, close the lock, then fold the glass over. And the display side of the lid board needs its own soldering pass before the module side, because the module may only go through the oven once. The fold is drawn at a 0.32 mm inside radius and the maker gives no minimum, which is on the list of questions to them.</p>
+
+<h4>Chapter 7: a magnet, a sensor and some arithmetic</h4>
+<p>The phone knows it is shut because a Hall sensor in the lid sits over a small magnet in the base. I calculated the field before choosing positions. The sensor is guaranteed on by 4.8 mT and guaranteed off below 0.5 mT. A 5 x 2.5 mm N35 disc gives enough field if its face is within 8 mm of the sensor and within 3 mm of centre, with at least 1.6 times the needed field to spare. Both must sit at least 20 mm from the hinge axis, or the sensor still reads "shut" with the lid well open.</p>
+<p>Two traps came out of that work. Several similar-looking magnets in the catalogue are magnetised across the diameter and would not work at all, so they are named in the notes as not to be used. And the earpiece has its own magnet of unknown size, so I assumed a deliberately strong one and kept the sensor at least 35 mm from it.</p>
+
+<h4>Chapter 8: the keypad as a script</h4>
+<p>The key layout is generated by a small program from one number, the phone's width. It was checked at 52, 55, 57, 58 and 59 mm, which mattered because the width was still moving that night. Changing the width only changes the number keys and side keys.</p>
+<ul>
+<li><strong>Key tops sit 0.10 mm below the shell face,</strong> so the closed lid rests on the shell and never on the keys.</li>
+<li><strong>One silicone sheet covers the whole board,</strong> with a nub over each dome. It returns the keys and keeps dust and splashes out.</li>
+<li><strong>The domes go on by hand</strong> after soldering: dropped into a printed jig, then held by one sheet of tape with narrow gaps so trapped air can move.</li>
+<li><strong>No diodes in the matrix</strong> means three keys held at once can read as a false fourth. Two at once is fine, which is all a phone keypad needs.</li>
+</ul>
+
+<h4>Chapter 9: the review at four in the morning</h4>
+<p>At 04:01 both schematics went through a written review against the datasheets, sheet by sheet. Its summary was that both boards passed the rules check and the wiring between them was right, with two things to settle before layout: the display connector had no footprint, and the module's own charger could push current into the battery rail. The second is the overcharge problem described below. The review also listed what it had confirmed as fine, including all 30 hinge contacts carrying the same signal on both boards, every connected module pin matching the maker's table, and the four I2C addresses not clashing.</p>
+<p>The smaller findings were fixed within twenty minutes:</p>
+<ul>
+<li><strong>Power key:</strong> the module maker's circuit has 1 k in series with the button. Mine had only a protection diode. Added.</li>
+<li><strong>Speaker pop:</strong> the amplifier's input capacitors put its low-frequency corner near 7 Hz, which invites a pop at switch-on. Changing 100 nF to 10 nF moves it to about 66 Hz.</li>
+<li><strong>Speaker and microphone lines:</strong> filter and protection positions added on both loudspeaker lines, a protection diode on the microphone supply, and 33 pF across the microphone pair at the module.</li>
+<li><strong>Volume keys in recovery:</strong> the volume keys go through the I2C key scanner, which the bootloader and recovery mode probably cannot read. Two test pads on the module's own volume pins cost nothing and keep recovery reachable.</li>
+<li><strong>Display supply:</strong> the first supply chip had no seller. The sheet was redrawn with a second chip that starts at ±3.3 V by itself and is stepped to ±3.6 V by pulses, with the pulse source selectable between the panel and a module pin.</li>
+<li><strong>Display connector:</strong> footprint drawn from the maker's drawing, after checking which end is pin 1. Getting that backwards would have swapped the panel's positive and negative supplies.</li>
+</ul>
+
+<h4>Chapter 10: designing the clamp</h4>
+<p>The charger problem needed a hardware answer, because the module's charger is on before any software runs. The idea is simple: a charger cannot raise a battery above its own supply. So the module's USB supply pin is fed through resistors and held at 4.1 V by a precision shunt reference. The module still sees that USB is plugged in, and its charger has nothing above 4.1 V to charge with. At worst the clamp sits at about 4.14 V, under the cell's 4.2 V limit.</p>
+<p>The first proposal used a 100 ohm resistor. Checking the reference's datasheet showed it allows 15 mA in use and 20 mA at most. With 100 ohms it would carry 14.4 mA at 5.5 V and 24 mA at 6.5 V. So the drawn circuit uses 150 ohms in a larger package: 9.6 mA at 5.5 V and 16 mA at 6.5 V. I also worked out what each resistor dissipates if the hinge contact shorts to ground, and if the reference fails short. The clamp is approved and drawn. It has not been on a bench, so the "no real cell with USB" rule stays until it has.</p>
+
+<h4>Chapter 11: placing two boards</h4>
+<p>With a second version of the body and board outlines at 04:25, every part went onto both boards. Nothing is routed yet. Placement is where the datasheet heights start to matter.</p>
+<ul>
+<li><strong>Four charger capacitors shrank</strong> from 0805 to 0603 so they fit under a 1.35 mm ceiling.</li>
+<li><strong>The antennas moved a tenth of a millimetre.</strong> At the planned position their pads were about 0.17 mm from the board's rounded edge, and the board rule is 0.2.</li>
+<li><strong>The clock backup cell moved</strong> because its two solder tabs stick out 6 mm and would have run under a side key.</li>
+<li><strong>The SIM socket and side keys moved</strong> because their solder pads are longer than their bodies and came too close to the edge.</li>
+<li><strong>A strip of the base board is empty on purpose:</strong> it is where the SIM card slides into its socket.</li>
+<li><strong>A 1.1 mm height limit</strong> was set behind the display glass after the fit check, and the charger's inductor got its own footprint from the maker's land pattern.</li>
+</ul>
+
+<h4>Chapter 12: one centred socket moves three things</h4>
+<p>At 05:48 I moved the USB-C socket to the centre of the bottom edge, because that is where a hand expects it. The socket's body then sat where the battery's spring contacts were. The contacts moved 1.6 mm to the right. That moved the pads on the battery's contact board, so the board went to revision B, and the battery's tongue got narrower. For eight minutes the contact board's manufacturing files carried a "not for ordering" mark, until the battery case confirmed the new outline. The gap between the USB socket's body and the contact's body is now 0.88 mm.</p>
+
+<h4>Chapter 13: a phone you can turn around</h4>
+<p>At 07:26 the rough body, with its stand-in hinge and plain blocks for parts, was replaced by the first full CAD: both shells, a real hinge, corner guards, the camera window, the battery latch and the placed boards exported from KiCad. That is what the renders at the top of this page show. The colours are settled too: a blue lid with black corner guards over a black base with blue accents.</p>
 
 <h3>Where the millimetres go</h3>
 <p>A phone's size is a sum, and writing the sum down is what turned a first guess of 100 x 52 x 19 mm into the current figures.</p>
