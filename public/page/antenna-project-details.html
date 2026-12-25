@@ -75,14 +75,15 @@
               <ul>
                 <li><strong>Category</strong>: Hardware</li>
                 <li><strong>Project date</strong>: May 2023</li>
-                <li><strong>Boards</strong>: 3 antennas and 2 test lines, all 2-layer FR4</li>
+                <li><strong>Boards</strong>: 3 antennas and 2 test lines, fabricated and working</li>
+                <li><strong>Team</strong>: Muhammad Alnasser, Clay Davis, Sam Kravitz, Ahmad Taka</li>
                 <li><strong>Tools</strong>: MATLAB Antenna Toolbox, KiCad 7</li>
               </ul>
             </div>
             <div class="portfolio-description">
               <h2>PCB Antennas: Meander, Patch and Inverted-F, Drawn Straight Into Copper</h2>
               <p>
-                Three antennas and two test lines that are nothing but copper shapes on a circuit board, modelled in MATLAB and drawn in KiCad over two days in May 2023.
+                Three antennas and two test lines that are nothing but copper shapes on a circuit board: a four-person team project to make a small 2.4 GHz antenna, modelled in MATLAB and drawn in KiCad in May 2023.
               </p>
             </div>
           </div>
@@ -92,12 +93,12 @@
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
 <div class="toc"><b>Contents</b>
-<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>Step 1: the board material, and why it matters</li><li>Step 2: two test lines before any antenna</li><li>Step 3: a meander antenna, modelled in MATLAB</li><li>Step 4: the meander redrawn in KiCad</li><li>Step 5: a patch antenna</li><li>Step 6: an inverted-F antenna</li><li>What I learned</li><li>Status and next steps</li><li>My role and credits</li></ol></div>
+<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>Step 1: the board material, and why it matters</li><li>Step 2: two test lines before any antenna</li><li>Step 3: a meander antenna, modelled in MATLAB</li><li>Step 4: the meander redrawn in KiCad</li><li>Step 5: a patch antenna</li><li>Step 6: an inverted-F antenna</li><li>What I learned</li><li>Status</li><li>My role and credits</li></ol></div>
 
 <h3>What it is</h3>
 <p>An antenna does not have to be a part you buy. At radio frequencies a strip of copper of the right length, in the right place next to a ground plane, is the antenna. This project is a set of five small boards where the copper shape is the whole design: three antennas (a meander, a patch and an inverted-F) and two plain test lines for measuring the board material.</p>
-<p>I modelled the meander antenna in MATLAB's PCB Antenna Designer, then drew every board in KiCad and exported the fabrication files. The work was done on 9 and 10 May 2023. This page goes through each board, with the real dimensions taken from the design files.</p>
-<div class="note"><b>What this page can and cannot show.</b> My files hold the designs, the MATLAB model and the fabrication outputs. They hold no measurements, so there are no measured results on this page. Where I give a frequency worked out from a dimension, it is marked as an estimate and the arithmetic is shown. The pictures are 3D renders and drawings made from the board files, not photos.</div>
+<p>This was a four-person team project, with Muhammad Alnasser, Clay Davis and Sam Kravitz, called "On-Chip Antenna Footprint Optimization". The goal was a small 2.4 GHz antenna, and the plan had three stages: simulate, manufacture, integrate. The meander antenna was modelled in MATLAB's PCB Antenna Designer, the boards were drawn in KiCad, and the design files date from 9 and 10 May 2023. The boards were then made and they worked. This page goes through each board, with the real dimensions taken from the design files.</p>
+<div class="note"><b>What this page can and cannot show.</b> The boards were fabricated and worked, and the team's plan was to check them with a NanoVNA (a small network analyser) and test them with an nRF24L01 radio module. The files I still have are the designs, the MATLAB model and the fabrication outputs. They hold no measurement data, so there are no measured curves on this page. Where I give a frequency worked out from a dimension, it is marked as an estimate and the arithmetic is shown. The pictures are 3D renders and drawings made from the board files, not photos.</div>
 
 <h3>At a glance</h3>
 <table>
@@ -210,17 +211,12 @@
 <li><strong>A model and a layout are two separate jobs.</strong> MATLAB could export a board by itself, but I redrew the antenna in KiCad to control the outline, the feed pad and the ground shape.</li>
 </ul>
 
-<h3>Status and next steps</h3>
-<p>All five boards are drawn, and each has a set of fabrication files exported from KiCad 7 on 9 and 10 May 2023. The MATLAB session is saved with its model and sweep settings, and no results are stored in it.</p>
-<p>The step that is missing from my files is measurement. The natural order would be:</p>
-<ol>
-<li>Measure the two test lines to pin down the real permittivity of the board.</li>
-<li>Put that number back into the model and the estimates above.</li>
-<li>Measure how well each antenna is matched across frequency, and compare the three.</li>
-</ol>
+<h3>Status</h3>
+<p>Done. All five boards were drawn, and each has a set of fabrication files exported from KiCad 7 on 9 and 10 May 2023. The boards were made and worked. The team's slides describe the manufacturing as milling on FR1 board, and note that the large patch took a long time to mill, which is one more argument for the small antennas. The KiCad files themselves record an FR4 stackup, which is what the dimensions and estimates on this page use.</p>
+<p>What I no longer have is the measurement data: the MATLAB session is saved with its model and sweep settings and no results, and no network analyser captures are in my files. So this page shows the designs and the reasoning, and not the measured curves.</p>
 
 <h3>My role and credits</h3>
-<p>I made the MATLAB model, drew the five KiCad boards and exported the fabrication files. Tools: MATLAB R2022b with Antenna Toolbox 5.3 (PCB Antenna Designer), and KiCad 7.0.1. The 3D renders on this page were made in 2026 from the original board files with KiCad's command-line renderer, and the dimension drawings were drawn from the coordinates in those files.</p>
+<p>A team project by Muhammad Alnasser, Clay Davis, Sam Kravitz and me. The MATLAB meander model and the five KiCad boards described on this page are the design files from my own project folder. Tools: MATLAB R2022b with Antenna Toolbox 5.3 (PCB Antenna Designer), and KiCad 7.0.1. The 3D renders on this page were made in 2026 from the original board files with KiCad's command-line renderer, and the dimension drawings were drawn from the coordinates in those files.</p>
           </div>
         </div>
 
