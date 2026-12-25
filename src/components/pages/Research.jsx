@@ -28,8 +28,16 @@ function ResearchCard({ research }) {
         display: "inline-flex", alignItems: "center", marginTop: 16,
         color: T.accent, fontSize: "0.75rem", fontWeight: 600, letterSpacing: 0.5, textTransform: "uppercase"
       }}>
-        Read Paper →
+        {research.linkLabel || "Read Paper"} →
       </a>
+      {research.docs && (
+        <a href={research.docs} target="_blank" rel="noreferrer" style={{
+          display: "inline-flex", alignItems: "center", marginTop: 16, marginLeft: 16,
+          color: T.heading, fontSize: "0.75rem", fontWeight: 600, letterSpacing: 0.5, textTransform: "uppercase"
+        }}>
+          {research.docsLabel || "About"} →
+        </a>
+      )}
     </div>
   );
 }

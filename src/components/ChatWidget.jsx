@@ -41,7 +41,7 @@ WORK EXPERIENCE (newest first; the first entry, Teralink Technologies, is his cu
 ${list(EXP.map(e => `${e.title}, ${e.place} (${e.period}): ${e.bullets.join("; ")}`))}
 Note: the BeaverCube-2 project lost funding before it was finished. The Terahertz link work was finished.
 
-RESEARCH AT MIT CSAIL (HCI Engineering group, Jan 2021 to Jul 2023), on hiding machine-readable tags inside fabricated objects. Ahmad co-authored 3 papers there, and a fourth paper later at MIT STAR Lab (SPIE: 'Accelerating High-Order Wavefront Sensing and Control Algorithms with FPGAs'). The facts here do not say which three of the CSAIL projects below became his co-authored papers, so do not name specific papers as his beyond the SPIE one; say the Research page lists the projects he worked on. Research projects shown on the Research page:
+RESEARCH AT MIT CSAIL (HCI Engineering group, Jan 2021 to Jul 2023), on hiding machine-readable tags inside fabricated objects. Ahmad co-authored 3 papers there, and a fourth paper later at MIT STAR Lab (SPIE: 'Accelerating High-Order Wavefront Sensing and Control Algorithms with FPGAs'). Bifur-circuits (UIST 2026) is listed there too, but he is not an author of it: he designed its node board and is thanked in the acknowledgments. The facts here do not say which three of the CSAIL projects below became his co-authored papers, so do not name specific papers as his beyond the SPIE one; say the Research page lists the projects he worked on. Research projects shown on the Research page:
 ${list(RESEARCH.map(r => `${r.title}: ${r.desc}`))}
 
 PROJECTS ON THE SITE (newest first, with status):

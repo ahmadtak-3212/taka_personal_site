@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Digital Systems Lab Project Details</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="../assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="../assets/css/style.css" rel="stylesheet">
+
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
+  <style>
+    .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
+    .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  </style>
+</head>
+
+<body>
+
+  <main id="main">
+
+    <!-- ======= Portfolio Details Section ======= -->
+    <section id="portfolio-details" class="portfolio-details">
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-8">
+            <div class="portfolio-details-slider swiper">
+              <div class="swiper-wrapper align-items-center">
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/digital_systems/lab03_pong.gif" alt="Animation of the Pong game, rendered by simulating the lab hardware description" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/digital_systems/lab05_fir_response.png" alt="Frequency response of the 31-tap filter, ideal against the simulated hardware" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/digital_systems/lab04_fsm.png" alt="State diagram of the car alarm controller" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/digital_systems/lab02_5_uart_tx_wave.png" alt="Simulated waveform of the serial transmitter sending the letter A" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+              </div>
+              <div class="swiper-pagination"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="portfolio-info">
+              <h3>Project information</h3>
+              <ul>
+                <li><strong>Category</strong>: Hardware</li>
+                <li><strong>Project date</strong>: September to October 2021</li>
+                <li><strong>Course</strong>: MIT 6.111, Introductory Digital Systems Laboratory</li>
+                <li><strong>Board</strong>: Digilent Nexys 4 DDR (Xilinx Artix-7)</li>
+              </ul>
+            </div>
+            <div class="portfolio-description">
+              <h2>Digital Systems Lab: Six FPGA Labs, From a Decoder to an Audio Recorder</h2>
+              <p>
+                The labs I built in MIT's FPGA design class in fall 2021: a serial transmitter, Pong on a VGA monitor, a car alarm state machine and a voice recorder with a digital filter and echo, all in SystemVerilog.
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+<div class="toc"><b>Contents</b>
+<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>Step 1: a decoder, and why it is tested 16 ways</li><li>Step 2: buttons lie, so debounce them</li><li>Step 3: talking to a PC, one bit at a time</li><li>Step 4: Pong on a VGA monitor</li><li>Step 5: a car alarm as a state machine</li><li>Step 6: a voice recorder with a filter and echo</li><li>The problem sets</li><li>Problems I solved</li><li>What I learned</li><li>My role and credits</li></ol></div>
+
+<h3>What it is</h3>
+<p>6.111 is MIT's introductory digital systems laboratory. You are handed an FPGA board, which is a chip full of logic gates and wires that you can rearrange by describing a circuit in a hardware language, and each week you build something larger on it. This page covers my labs 0 to 5, from 11 September to 29 October 2021. The class ends with a final project, which for me was <a href="gameman-project-details.html">GameMan</a>, a Game Boy on the same board; that has its own page.</p>
+<p>Everything is written in SystemVerilog, built in Vivado, and runs on a Digilent Nexys 4 DDR board with a Xilinx Artix-7 chip and a 100 MHz clock. I am showing the labs in order because each one adds exactly one new idea, and by the end those ideas are most of what you need to build real digital hardware.</p>
+<div class="note"><b>About the pictures.</b> I did not keep photos of the board running. The Pong frames, the waveforms, the filter response and the display digits on this page were made in 2026 by running the original lab hardware descriptions in open-source simulators (Icarus Verilog and Verilator), so they show what the circuits actually do, not a drawing of what they should do. The code itself is coursework and is not published here.</div>
+
+<h3>At a glance</h3>
+<table>
+<tr><th>Lab</th><th>What it does</th><th>New idea</th></tr>
+<tr><td>0</td><td>Course-provided demo: switches to lights</td><td>The tools and the board</td></tr>
+<tr><td>1 and 1.5</td><td>Logic on switches, then a 4-bit number shown as a hex digit</td><td>Combinational logic and test benches</td></tr>
+<tr><td>2</td><td>Debouncer, edge detector, counters, 8-digit display driver</td><td>Clocked logic and reusable blocks</td></tr>
+<tr><td>2.5</td><td>Serial transmitter at 115,200 baud to a PC</td><td>Timing a protocol from a clock</td></tr>
+<tr><td>3</td><td>Two-player Pong on a 1024 x 768 monitor at 60 Hz</td><td>Video timing, memories, blending</td></tr>
+<tr><td>4</td><td>Car anti-theft alarm with 7 states and programmable timers</td><td>State machines</td></tr>
+<tr><td>5</td><td>Voice recorder with a 31-tap filter and echo</td><td>Signal processing in hardware</td></tr>
+</table>
+
+<h3>Design philosophy</h3>
+<ul>
+<li><strong>Build small blocks once and reuse them.</strong> The debouncer and the display driver from lab 2 are in every later lab. A block that is trusted does not need to be thought about again.</li>
+<li><strong>Simulate before the board.</strong> A test bench that steps through the inputs finds a mistake in seconds. The same mistake on the board is a dark monitor and no clue.</li>
+<li><strong>Do the arithmetic for every timing number.</strong> Baud rates, pixel clocks and sample rates all come from dividing a clock. Each one on this page is written with the division that produced it.</li>
+<li><strong>One clock, and everything in step with it.</strong> Signals from the outside world (buttons, a microphone) are brought into step with the clock before anything acts on them.</li>
+</ul>
+
+<h3>Step 1: a decoder, and why it is tested 16 ways</h3>
+<p>The first real circuit turns a 4-bit number into the seven lines that light the segments of a hex digit. It is combinational: the output depends only on the inputs at this moment, with no memory. A circuit with 4 inputs has only 16 possible cases, so the test bench tries all of them and prints each pattern.</p>
+<figure class="wide"><img src="../assets/img/projects/digital_systems/lab01_5_seven_seg.png" alt="The sixteen hex digits 0 to F as drawn by the decoder in simulation"><figcaption>All 16 input codes run through the decoder. Bit 0 drives segment a and bit 6 drives segment g.</figcaption></figure>
+<p>One detail from the board: its segment lines are active-low, meaning a 0 turns a segment on. The decoder is written the natural way, with 1 meaning on, and the top level inverts the result. Keeping the board's quirk in one line at the top keeps the decoder reusable.</p>
+
+<h3>Step 2: buttons lie, so debounce them</h3>
+<p>A mechanical button does not go cleanly from off to on. Its contacts bounce for a few milliseconds, and a circuit running at 100 MHz sees every bounce as a separate press. The debouncer fixes that with a rule: the output only follows the button once the input has held steady for 1,000,000 clock ticks, which at 100 MHz is 10 ms.</p>
+<figure class="wide"><img src="../assets/img/projects/digital_systems/lab02_debounce_wave.png" alt="Simulated waveform: a bouncing button input and the clean debounced output"><figcaption>The debouncer driven by a simulated bouncy button. Bounces shorter than 10 ms never reach the clean output.</figcaption></figure>
+<p>Lab 2 builds the set of blocks the rest of the class leans on:</p>
+<ul>
+<li><strong>Debouncer:</strong> the 10 ms rule above.</li>
+<li><strong>Edge detector:</strong> turns "the button is now down" into a pulse exactly one clock tick long, so one press is one event.</li>
+<li><strong>Counter:</strong> counts those events.</li>
+<li><strong>Display driver:</strong> the board's eight digits share their segment lines, so only one digit can be lit at a time. The driver lights each in turn fast enough that the eye sees all eight.</li>
+</ul>
+
+<h3>Step 3: talking to a PC, one bit at a time</h3>
+<p>Lab 2.5 sends a byte from the switches to a PC when a button is pressed. The link is a UART, the simplest serial protocol there is: the line idles high, drops low for one bit time to say "start", sends 8 data bits, then goes high for a stop bit.</p>
+<p>The only hard part is time. At 115,200 baud each bit lasts 1/115,200 of a second, and at 100 MHz that is 100,000,000 / 115,200 = 868 clock ticks. So the transmitter is a 10-bit shift register holding stop, data and start, plus a counter that shifts one bit out every 868 ticks.</p>
+<figure class="wide"><img src="../assets/img/projects/digital_systems/lab02_5_uart_tx_wave.png" alt="Simulated waveform of the serial line sending the byte 0x41"><figcaption>The transmitter sending 0x41, the letter A. Start bit, eight data bits with the lowest first, stop bit.</figcaption></figure>
+<p>The debouncer and edge detector from lab 2 are what make one press send exactly one byte. Setting the switches to 01000001 and pressing the button prints "ASCII: A, Value: 65" on the PC, through the course's Python reader.</p>
+
+<h3>Step 4: Pong on a VGA monitor</h3>
+<p>A monitor is drawn one pixel at a time, left to right and top to bottom, and the circuit has to hand over the right colour for each pixel at exactly the right moment. For 1024 x 768 at 60 Hz the pixel clock is 65 MHz, made from the board's 100 MHz by a clocking block. The timing covers more than the visible picture: each frame is 1344 x 806 pixel slots in total, and the extra ones are the blanking time the monitor uses to return to the start of a line or of the frame.</p>
+<div class="fig-row">
+<figure><img src="../assets/img/projects/digital_systems/lab03_pong.gif" alt="Animation of the puck bouncing between two paddles"><figcaption>The game, rendered by simulating the lab circuit frame by frame.</figcaption></figure>
+<figure><img src="../assets/img/projects/digital_systems/lab03_pong_frame.png" alt="One frame of the game: two paddles, a centre block and the puck"><figcaption>One frame, with the puck blended at 50 percent over the centre block.</figcaption></figure>
+</div>
+<p>With the timing in place, a game is a set of questions asked at every pixel: is this pixel inside the left paddle, the right paddle, the puck or the centre block? Each shape is a small block that answers that for a rectangle. The game logic runs once per frame: move the puck by its speed, flip its direction when it hits a wall or a paddle, and end the game when it gets past one.</p>
+<p>What the switches select:</p>
+<ul>
+<li><strong>Puck picture:</strong> the puck can be a plain square or a 256 x 240 picture stored in a memory on the chip, with a second memory acting as a colour map.</li>
+<li><strong>Blending:</strong> where the puck overlaps the centre block, the two colours are mixed at 0, one quarter, one half, three quarters or full puck.</li>
+<li><strong>Speed:</strong> the puck speed in pixels per frame.</li>
+<li><strong>Test patterns:</strong> a one-pixel white outline of the screen and colour bars, which are how you prove the timing before trusting the game.</li>
+</ul>
+<p>The lesson hiding in this lab is pipelining. Reading a pixel from memory takes a clock tick or two, so the picture arrives late compared with the sync signals. The fix is to delay the sync signals by the same number of ticks so everything lines up again, which I worked through in a later problem set.</p>
+
+<h3>Step 5: a car alarm as a state machine</h3>
+<p>Lab 4 is a complete car anti-theft controller. The switches and buttons stand in for the ignition, the driver and passenger doors, a hidden switch and the brake pedal. A state machine is the right tool because the correct response depends on history: a door opening means one thing when the car is armed and another when the driver has just turned the key.</p>
+<figure><img src="../assets/img/projects/digital_systems/lab04_fsm.png" alt="State diagram of the seven-state car alarm controller"><figcaption>The seven states of the controller, transcribed from the lab circuit.</figcaption></figure>
+<p>The pieces:</p>
+<ul>
+<li><strong>The controller:</strong> 7 states, covering armed, the grace period after a door opens, the siren sounding, and disarmed.</li>
+<li><strong>Four programmable delays:</strong> how long before the alarm re-arms, the grace period for the driver's door, the grace period for a passenger door, and how long the siren continues after the doors close. Each can be set in seconds from the switches.</li>
+<li><strong>A one-second timer</strong> that counts a delay down and raises a flag when it expires.</li>
+<li><strong>Fuel pump lock:</strong> after the ignition turns on, the pump only runs once the hidden switch and the brake are pressed together, and then stays on until the ignition turns off. A thief with the key still cannot start the car.</li>
+<li><strong>Siren:</strong> a square wave that alternates between about 880 Hz and 440 Hz each second.</li>
+<li><strong>Status display</strong> on a VGA monitor and the seven-segment digits.</li>
+</ul>
+<p>This lab runs on a 25 MHz clock, and each block has its own test bench: the controller, the fuel pump logic, the delay store, the timer and the top level.</p>
+
+<h3>Step 6: a voice recorder with a filter and echo</h3>
+<p>The last lab is signal processing. A microphone goes into the chip's built-in analog-to-digital converter, and the board's audio jack plays the result. The signal path, in order:</p>
+<ol>
+<li><strong>Sampling.</strong> The converter is read every 2,082 clock ticks, which at 100 MHz is about 48,000 samples per second, and each sample becomes a signed 8-bit number.</li>
+<li><strong>Filtering.</strong> A 31-tap low-pass filter with a 3 kHz cutoff. Each output is a weighted sum of the last 31 samples. The weights were designed in MATLAB and scaled by 1024 so the hardware only needs whole numbers.</li>
+<li><strong>Recording.</strong> While the button is held, every 8th sample is stored, about 6,000 per second, in a memory on the chip that holds 64,000 samples. That is about 10.7 seconds of sound.</li>
+<li><strong>Echo.</strong> The recording is written into three memories that are read 0, 6,000 and 12,000 samples apart, which is 0, 1 and 2 seconds, and mixed at full, half and quarter volume.</li>
+<li><strong>Output.</strong> A volume control done with bit shifts, then an 8-bit pulse-width modulator on the audio pin.</li>
+</ol>
+<figure class="wide"><img src="../assets/img/projects/digital_systems/lab05_fir_response.png" alt="Plot of filter gain against frequency: the ideal curve and the points measured on the simulated circuit"><figcaption>The filter circuit measured in simulation with sine waves (red) against the ideal response of its weights (blue). It reaches -6 dB at the designed 3 kHz cutoff.</figcaption></figure>
+<p>Two ideas here are worth spelling out. First, why filter before recording: keeping every 8th sample means the recording can only represent sound below 3 kHz. Anything above that would fold down and come back as a false tone, so the filter removes it first. The same filter is used again on playback to smooth the steps. Second, how the filter fits in the chip: 31 multiplications per sample sounds expensive, but there are 2,082 clock ticks between samples, so one multiplier does one multiply-and-add per tick and finishes with time to spare.</p>
+<p>The plot shows the measured stop band at about -50 dB, not the deeper value of the ideal curve. That is the price of 8-bit samples: the rounding noise sets a floor that no filter can get under.</p>
+
+<h3>The problem sets</h3>
+<p>Alongside the labs, the weekly problem sets each asked for one small design, simulated and not run on the board:</p>
+<ul>
+<li>An edge-to-pulse generator and a bit-order selector.</li>
+<li>A timing controller for dynamic memory, which sequences the row select, column select and address switch signals.</li>
+<li>A byte interleaver.</li>
+<li>The encoder used by HDMI and DVI video links (TMDS), which turns 8 bits into 10 while keeping the number of transitions low.</li>
+<li>A bit-serial 16-bit CRC over a 48-bit message, the checksum that tells a receiver whether a message arrived intact.</li>
+<li>A rate one-half convolutional encoder for error correction: a 3-bit shift register that sends two parity bits for each data bit, so 48 data bits become 96 coded bits.</li>
+</ul>
+
+<h3>Problems I solved</h3>
+<p><strong>The Pong project no longer built.</strong> When I put this collection together in October 2026, the lab 3 project as saved in 2021 did not build. While answering a later problem set I had reworked one drawing block and renamed the rectangle block in the top level, but never added a block with the new name. I restored the rectangle block from the code I had submitted for the lab. The two picture files for the puck had lived outside the project and were gone, so I rebuilt them from the memory images the tools had generated in 2021, and pointed the memories at them. The frames on this page come from that repaired version.</p>
+<p><strong>Showing work with no photos.</strong> I had kept no pictures of the board. So I wrote scripts that run the lab circuits in open-source simulators and produce the figures: every digit of the decoder, the debouncer and serial waveforms, Pong frames and the animation, and the filter response. For Pong, the chip maker's memory blocks are replaced by simple models that load the same memory images.</p>
+<p><strong>What the simulations turned up.</strong> Running old designs in a second simulator showed two small behaviours I had not noticed on the board. Right after reset the serial transmitter shifts out ten 0 bits, so the PC may see one zero byte at power-up. And the filter's multiply-and-add loop stops one step early, so 30 of the 31 weights are used; the last weight is -1/1024, and the measured response shows the effect is negligible.</p>
+
+<h3>What I learned</h3>
+<ul>
+<li><strong>Hardware is described, not run.</strong> Every line exists at once, as wires and gates. Thinking in clock ticks and in what each wire holds is a different habit from writing software.</li>
+<li><strong>Inputs from the real world need conditioning.</strong> A button needs debouncing, and a microphone needs a filter before its samples are thinned.</li>
+<li><strong>Every protocol is a counter and a state machine.</strong> Serial, video timing and the alarm are the same pattern at different speeds.</li>
+<li><strong>Latency has to be matched.</strong> When one path through a design takes longer, the others must be delayed to meet it.</li>
+<li><strong>Number width is a design choice.</strong> Eight bits were enough to hear speech, and they are also the reason for the filter's noise floor.</li>
+<li><strong>Keep the evidence.</strong> I wish I had photographed the board. Rebuilding the figures from simulation five years later worked because the source was complete.</li>
+</ul>
+
+<h3>My role and credits</h3>
+<p>These are my individual labs and problem sets for MIT 6.111 in fall 2021. Lab 0 and some starter blocks were provided by the 6.111 staff: the video timing block, the eight-digit hex display block, the test bench skeletons and the Python serial reader. The designs described above are mine. Tools: Vivado 2019.2 for the original work; Icarus Verilog and Verilator for the 2026 figures.</p>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- End Portfolio Details Section -->
+
+  </main><!-- End #main -->
+
+  <div id="preloader"></div>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="../assets/vendor/purecounter/purecounter.js"></script>
+  <script src="../assets/vendor/aos/aos.js"></script>
+  <script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="../assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="../assets/vendor/typed.js/typed.min.js"></script>
+  <script src="../assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="../assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="../assets/js/main.js"></script>
+
+</body>
+
+</html>

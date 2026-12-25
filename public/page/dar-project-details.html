@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Dar (Nest) Project Details</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="../assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="../assets/css/style.css" rel="stylesheet">
+
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
+  <style>
+    .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
+    .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  </style>
+</head>
+
+<body>
+
+  <main id="main">
+
+    <!-- ======= Portfolio Details Section ======= -->
+    <section id="portfolio-details" class="portfolio-details">
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-8">
+            <div class="portfolio-details-slider swiper">
+              <div class="swiper-wrapper align-items-center">
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/dar/home_en.png" alt="Home page of Dar in English: Find your place in Kuwait" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/dar/home_ar.png" alt="Home page of Dar in Arabic, laid out right to left" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/dar/build_loop.png" alt="Diagram of the build loop: phone, cloud coding session, automated checks, preview link, merge" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+              </div>
+              <div class="swiper-pagination"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="portfolio-info">
+              <h3>Project information</h3>
+              <ul>
+                <li><strong>Category</strong>: Web</li>
+                <li><strong>Project date</strong>: July 2026</li>
+                <li><strong>Made for</strong>: my cousin</li>
+                <li><strong>Stage</strong>: Browsing, sign-in, tenant profiles, inquiries and the landlord dashboard are built. Messaging and lease drafting are planned, not built.</li>
+              </ul>
+            </div>
+            <div class="portfolio-description">
+              <h2>Dar (first called Nest): a Rental Marketplace for Kuwait, Built From a Phone</h2>
+              <p>
+                A web app in English and Arabic that connects tenants and landlords in Kuwait directly, with no agents. I made it for my cousin, and built the whole thing from an Android phone.
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+<div class="toc"><b>Contents</b>
+<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>Step 1: the constraint, a phone and nothing else</li><li>Step 2: two languages from the first day</li><li>Step 3: the database, and who may read what</li><li>Step 4: signing in and choosing a role</li><li>Step 5: browsing homes</li><li>Step 6: tenant profiles and inquiries with consent</li><li>Step 7: the landlord side</li><li>Step 8: testing without a laptop</li><li>Problems I solved</li><li>What I learned</li><li>Status and next steps</li><li>My role and credits</li></ol></div>
+
+<h3>What it is</h3>
+<p>Dar (the Arabic word for home) is a housing marketplace for Kuwait. A tenant browses apartments, floors, villas, duplexes and studios across all six governorates and writes to the landlord directly. A landlord lists a property and receives inquiries from tenants who can choose to attach a profile, so the landlord can screen them before replying. There are no real-estate agents in the middle and no commissions.</p>
+<p>I made it for my cousin. It started under the name Nest and was renamed Dar before launch; the code repository and hosting still carry the old name. The whole site works in English and in Arabic, and the Arabic version is laid out right to left.</p>
+<div class="fig-row">
+<figure><img src="../assets/img/projects/dar/home_en.png" alt="The home page in English with a search box and three feature cards"><figcaption>The home page in English.</figcaption></figure>
+<figure><img src="../assets/img/projects/dar/home_ar.png" alt="The home page in Arabic, mirrored right to left"><figcaption>The same page in Arabic. Everything is mirrored, including the logo and the buttons.</figcaption></figure>
+</div>
+
+<h3>At a glance</h3>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Languages</td><td>English and Arabic, with full right-to-left layout</td></tr>
+<tr><td>Coverage</td><td>All six Kuwait governorates; rents in Kuwaiti dinars</td></tr>
+<tr><td>Property types</td><td>Apartment, villa, floor, duplex, studio</td></tr>
+<tr><td>Sign-in</td><td>Google only</td></tr>
+<tr><td>Front end</td><td>Next.js with TypeScript and Tailwind CSS, hosted on Vercel</td></tr>
+<tr><td>Back end</td><td>Supabase: a Postgres database, sign-in and photo storage</td></tr>
+<tr><td>Tests</td><td>Vitest unit tests and a Playwright browser suite, run on every pull request</td></tr>
+<tr><td>History</td><td>37 commits and 13 merged pull requests between 5 and 8 July 2026</td></tr>
+</table>
+
+<h3>Design philosophy</h3>
+<ul>
+<li><strong>Cut out the middleman.</strong> Tenant and landlord talk directly. Every feature is judged by whether it helps those two people trust each other without an agent.</li>
+<li><strong>Arabic is not an afterthought.</strong> Both languages and right-to-left layout were in the first scaffold, because adding them later means touching every screen twice.</li>
+<li><strong>Privacy is enforced by the database.</strong> The rules about who may read a row live in the database itself, so a mistake in the page code cannot leak an address.</li>
+<li><strong>Ask tenants for as little as possible.</strong> The tenant profile deliberately leaves out salary, civil ID, nationality and current address.</li>
+<li><strong>Every change is checked before it is merged.</strong> With no laptop to poke at things, automated checks and a preview link are the only way to know a change works.</li>
+</ul>
+
+<h3>Step 1: the constraint, a phone and nothing else</h3>
+<p>The unusual part of this project is how it was built. I wrote none of it at a desk. The entire app was developed from an Android phone, using Claude Code cloud sessions to write the code. There was no laptop and no local development server at any point. That one constraint shaped every technical choice.</p>
+<figure class="wide"><img src="../assets/img/projects/dar/build_loop.png" alt="Diagram: phone, cloud coding session, GitHub Actions, preview URL, merge to main"><figcaption>The loop every change went through.</figcaption></figure>
+<ol>
+<li><strong>Describe the change on the phone.</strong> A cloud session writes the code, runs the tests and pushes a branch.</li>
+<li><strong>Automated checks run on the pull request:</strong> style rules, type checking, unit tests and a full production build.</li>
+<li><strong>The hosting service builds a preview</strong> of that exact change at its own web address. Each pull request description lists what to check on the phone, and I open the preview in the phone's browser and check it.</li>
+<li><strong>Merging deploys production</strong> and applies any database changes automatically.</li>
+</ol>
+<p>The services were picked to fit that loop: deploys driven by a push, hosted services with dashboards that work on a small screen, and nothing that needs a terminal. The whole manual setup, creating the database project, connecting the host and setting up Google sign-in, was written down as two short batches of steps that can be done from a phone.</p>
+
+<h3>Step 2: two languages from the first day</h3>
+<p>The language is part of the web address, <code>/en/...</code> or <code>/ar/...</code>, and a switch in the header moves between them. Three decisions made Arabic work properly:</p>
+<ul>
+<li><strong>Logical spacing.</strong> Layout is written as "start" and "end", never "left" and "right". The same code then mirrors itself when the page direction flips. Arrows and other directional icons are rotated in Arabic.</li>
+<li><strong>A font that has Arabic letters.</strong> The heading and body fonts chosen for English have no Arabic glyphs, so Arabic text uses IBM Plex Sans Arabic.</li>
+<li><strong>Two columns in the database.</strong> A listing has an English title and an Arabic title in separate columns, and the English one is used when the Arabic one is empty. Fixed lists such as amenities and area names are stored as keys and translated in the language files.</li>
+</ul>
+<p>Rents are shown in Western digits in both languages, which is the common practice in Kuwait property listings. A unit test checks that the English and Arabic language files have exactly the same set of keys, so a phrase can never be missing in one language.</p>
+<figure><img src="../assets/img/projects/dar/home_mobile.png" alt="The home page at phone width"><figcaption>At phone width, which is how every change was reviewed.</figcaption></figure>
+
+<h3>Step 3: the database, and who may read what</h3>
+<p>The database is Postgres. The interesting part is row-level security: each table carries rules, checked by the database on every query, that say which rows a given signed-in user may read or change.</p>
+<ul>
+<li><strong>Listings:</strong> anyone can read active listings. A landlord can create, edit and remove only their own.</li>
+<li><strong>Private address details</strong> (block and street) live in a separate table that only the landlord can read.</li>
+<li><strong>Tenant profiles:</strong> readable by their owner, and by a landlord only when that tenant sent them an inquiry and agreed to share it.</li>
+<li><strong>Photos</strong> are kept in file storage, with their order recorded in a table.</li>
+</ul>
+<p>Browsing needs a fast answer to "active listings in this governorate, of this type, with this many bedrooms, under this rent", so the listings table has one combined index over exactly those columns. Database changes are written as numbered migration files, and merging one to the main branch applies it automatically.</p>
+
+<h3>Step 4: signing in and choosing a role</h3>
+<p>Sign-in is with Google only, which means no passwords to store. A database trigger creates the user's profile row the moment the account exists, so the row is there no matter which path the sign-in took. A new user has no role yet and is sent to a page with two cards, tenant or landlord. Browsing never requires an account; sending an inquiry or listing a property does.</p>
+
+<h3>Step 5: browsing homes</h3>
+<p>The home page has a search box, and the browse page has filters for type, bedrooms, governorate and rent. The filters live in the web address, so a filtered search can be bookmarked or sent to someone, and the browser's back button steps through filter changes. A listing's page has a photo gallery, a facts panel, chips for amenities and included services, and a card for the landlord. A seed script fills the database with 12 demo listings in both languages across the governorates, so every preview has something real to show.</p>
+
+<h3>Step 6: tenant profiles and inquiries with consent</h3>
+<p>A tenant fills in a profile through a three-step form: household, type of work, budget range, move-in date and how long they plan to stay. These are structured choices, not free text, so a landlord can compare tenants quickly.</p>
+<p>When a tenant sends an inquiry about a listing, there is a consent switch: share my profile with this landlord, or not. That switch is what the database rule reads. A landlord gets access to a tenant's profile only through an inquiry where the tenant said yes. Landlords have an inbox of inquiries, and tenants have a list of the ones they sent.</p>
+
+<h3>Step 7: the landlord side</h3>
+<p>A landlord has a dashboard of their listings and a form to create or edit one, with photo upload. The same validation rules run in the browser and on the server, written once and shared, so the form gives instant feedback and the server still refuses bad data.</p>
+
+<h3>Step 8: testing without a laptop</h3>
+<ul>
+<li><strong>Unit tests</strong> cover the validation rules for listings, searches, inquiries and tenant profiles, and the language-file check.</li>
+<li><strong>Browser tests</strong> drive a real browser through the site: a smoke suite for the public pages, and a signed-in suite.</li>
+<li><strong>Signed-in tests need a user</strong>, and Google sign-in cannot be automated. The answer was seeded test users and a test-only sign-in route that is switched off unless a secret is set.</li>
+<li><strong>A scheduled job</strong> runs a trivial query twice a week, because the free database tier pauses after about a week without activity.</li>
+</ul>
+
+<h3>Problems I solved</h3>
+<p><strong>Private data in a public table.</strong> The first schema put a listing's street address and the owner's phone number in tables that anyone could read. Row-level security controls rows, not columns, so there was no way to hide just those fields. The fix was to move the address into its own table that only the landlord can read, and to drop the phone column until contact details could sit behind proper rules.</p>
+<p><strong>Every inquiry failed.</strong> After inquiries were added, sending one returned a server error every time. The rule for inserting an inquiry read the tenant profiles table, and the rule for reading tenant profiles read the inquiries table, so the database refused the loop. The fix was a small database function that answers one yes-or-no question, "does this tenant have a profile", without going back through the rules.</p>
+<p><strong>One missing setting took down the site.</strong> A missing configuration value made the session refresh throw an error on every request, so every page failed. The refresh is now guarded: if it cannot run, the visitor carries on signed out.</p>
+<p><strong>A filter that matched everything.</strong> The Studio filter returned every listing, and changing filters lost the browser history. Both were fixed in the browse page.</p>
+
+<h3>What I learned</h3>
+<ul>
+<li><strong>A tight loop matters more than a big screen.</strong> With checks on every change and a preview link, a phone was enough to build a real app.</li>
+<li><strong>Put privacy where it cannot be bypassed.</strong> Rules in the database protect the data even when the page code is wrong, but they have their own traps: they work on rows, not columns, and two rules that read each other form a loop.</li>
+<li><strong>Right-to-left is cheap at the start and expensive later.</strong> Writing "start" and "end" from the first screen meant Arabic mostly just worked.</li>
+<li><strong>Design the consent first.</strong> Deciding what a landlord may see, and when, shaped the tables more than any screen did.</li>
+<li><strong>Write the plan down.</strong> One architecture document, kept as the contract for the project, is what let separate work sessions build on each other.</li>
+</ul>
+
+<h3>Status and next steps</h3>
+<p>Built: browsing and listing pages, Google sign-in and roles, tenant profiles, inquiries with consent, the landlord inbox, dashboard and listing editor, and both test suites. The last work was on 8 July 2026. Planned and not built: threaded messages between tenant and landlord, lease drafts written by an AI model from the listing and the tenant profile, and reviews. The home page already describes the lease drafting feature as part of the plan.</p>
+
+<h3>My role and credits</h3>
+<p>I decided what to build, set the constraints, did the service setup, reviewed the previews on my phone and merged the pull requests. The code and the architecture document were written by Claude Code, Anthropic's coding tool, working in cloud sessions that I directed, and the commit history says so. The demo listings use public-domain photos.</p>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- End Portfolio Details Section -->
+
+  </main><!-- End #main -->
+
+  <div id="preloader"></div>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="../assets/vendor/purecounter/purecounter.js"></script>
+  <script src="../assets/vendor/aos/aos.js"></script>
+  <script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="../assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="../assets/vendor/typed.js/typed.min.js"></script>
+  <script src="../assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="../assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="../assets/js/main.js"></script>
+
+</body>
+
+</html>
