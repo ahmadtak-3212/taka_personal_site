@@ -65,6 +65,7 @@ try { var t = localStorage.getItem("orbit-theme"); if (t === "light" || t === "d
           <canvas id="sky" tabindex="0" aria-label="First-person view of the sky. Drag or use the arrow keys to look around."></canvas>
           <div class="hud" id="hud" aria-hidden="true"></div>
           <div class="readout" id="readout"></div>
+          <div class="zoom"><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomOut" aria-label="Zoom out">−</button></div>
         </div>
         <div class="viewbar">
           <button class="btn ghost" id="faceSun" type="button">Face the Sun</button>

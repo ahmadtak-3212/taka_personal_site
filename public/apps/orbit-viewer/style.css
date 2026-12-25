@@ -92,3 +92,8 @@ header.top{position:relative}
 .controls{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 24px;padding:14px 16px}
 figure header{padding:12px 16px 10px}
 figcaption{padding:12px 16px 14px;gap:4px}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;border-radius:9px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.zoom button{width:36px;height:36px;border:0;background:rgba(15,20,44,.72);color:#fff;font:600 20px/1 var(--body);cursor:pointer;backdrop-filter:blur(6px)}
+.zoom button+button{border-top:1px solid rgba(255,255,255,.18)}
+.zoom button:hover{background:rgba(47,79,208,.9)}
+.zoom button:disabled{opacity:.4;cursor:default}

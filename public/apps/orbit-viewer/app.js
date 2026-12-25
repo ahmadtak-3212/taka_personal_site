@@ -119,13 +119,33 @@ function faceYearTrace() {
   CAM.yaw = norm(Math.atan2(sx, sy) / D2R); CAM.pitch = Math.max(-30, Math.min(70, alt)); if (alt < 12) $("xray").checked = true;
 }
 function look(dyaw, dpitch) { CAM.yaw = norm(CAM.yaw + dyaw); CAM.pitch = Math.max(-40, Math.min(89, CAM.pitch + dpitch)); renderSky(); }
+/* zoom: change the field of view, eased */
+const FOV_MIN = 20, FOV_MAX = 125; let fovGoal = CAM.fov, zoomRaf = 0;
+function zoomTo(f) {
+  fovGoal = Math.max(FOV_MIN, Math.min(FOV_MAX, f));
+  $("zoomIn").disabled = fovGoal <= FOV_MIN; $("zoomOut").disabled = fovGoal >= FOV_MAX;
+  if (zoomRaf) return;
+  const step = () => {
+    const d = fovGoal - CAM.fov;
+    if (Math.abs(d) < 0.15) { CAM.fov = fovGoal; zoomRaf = 0; } else { CAM.fov += d * 0.25; zoomRaf = requestAnimationFrame(step); }
+    renderSky();
+  };
+  zoomRaf = requestAnimationFrame(step);
+}
+$("zoomIn").onclick = () => zoomTo(fovGoal / 1.3);
+$("zoomOut").onclick = () => zoomTo(fovGoal * 1.3);
+canvas.addEventListener("wheel", e => { e.preventDefault(); zoomTo(fovGoal * Math.exp(e.deltaY * (e.deltaMode ? 0.03 : 0.0015))); }, { passive: false });
+const PTS = new Map(); let pinch = 0;
+const pinchDist = () => { const [a, b] = [...PTS.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
 let dragId = null, lastX = 0, lastY = 0;
-canvas.addEventListener("pointerdown", e => { dragId = e.pointerId; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointerdown", e => { PTS.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (PTS.size === 2) pinch = pinchDist(); dragId = e.pointerId; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener("pointermove", e => {
+  if (PTS.has(e.pointerId)) PTS.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (PTS.size === 2) { const d = pinchDist(); CAM.fov = fovGoal = Math.max(FOV_MIN, Math.min(FOV_MAX, CAM.fov * pinch / d)); pinch = d; renderSky(); return; }
   if (e.pointerId !== dragId) return;
   const k = CAM.fov / cssW; look(-(e.clientX - lastX) * k, (e.clientY - lastY) * k); lastX = e.clientX; lastY = e.clientY;
 });
-const endDrag = e => { if (e.pointerId === dragId) dragId = null; };
+const endDrag = e => { PTS.delete(e.pointerId); dragId = null; };
 canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
 canvas.addEventListener("keydown", e => {
   const m = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 4], ArrowDown: [0, -4] }[e.key];
