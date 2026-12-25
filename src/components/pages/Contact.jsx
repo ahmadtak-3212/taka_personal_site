@@ -1,9 +1,20 @@
+import { useState } from "react";
 import { THEME } from "../../constants/theme";
 import Page from "../Page";
 import SecHeader from "../SecHeader";
 
 export default function PageContact({ isMobile }) {
   const T = THEME;
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [note, setNote] = useState("");
+  const set = k => e => setForm({ ...form, [k]: e.target.value });
+  const send = e => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.message.trim()) { setNote("Please add your name and a message."); return; }
+    const body = `${form.message.trim()}\n\nFrom: ${form.name.trim()}${form.email.trim() ? ` <${form.email.trim()}>` : ""}`;
+    window.location.href = `mailto:ahmadtak@mit.edu?subject=${encodeURIComponent(form.subject.trim() || `Message from ${form.name.trim()}`)}&body=${encodeURIComponent(body)}`;
+    setNote("Your email app should now open with the message ready to send. If it doesn't, write to ahmadtak@mit.edu.");
+  };
 
   return (
     <Page bg={T.altBg} isMobile={isMobile}>
@@ -36,21 +47,22 @@ export default function PageContact({ isMobile }) {
             </div>
           </div>
 
-          <div style={{ background: "#fff", borderRadius: 10, padding: 32, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", border: "1px solid #eef1f5" }}>
+          <form onSubmit={send} style={{ background: "#fff", borderRadius: 10, padding: 32, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", border: "1px solid #eef1f5" }}>
             <h4 style={{ fontFamily: "'Raleway',sans-serif", fontWeight: 700, color: T.heading, marginBottom: 20, fontSize: "1rem" }}>Send a Message</h4>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
-              {["Your Name", "Your Email"].map(ph => (
-                <input key={ph} placeholder={ph} style={{ padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", width: "100%" }} />
+              {[["Your Name","name","text"], ["Your Email","email","email"]].map(([ph,k,type]) => (
+                <input key={ph} placeholder={ph} aria-label={ph} type={type} value={form[k]} onChange={set(k)} style={{ padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", width: "100%" }} />
               ))}
             </div>
-            <input placeholder="Subject" style={{ width: "100%", padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", marginBottom: 16, display: "block" }} />
-            <textarea placeholder="Message" rows={5} style={{ width: "100%", padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", resize: "vertical", marginBottom: 20, display: "block" }} />
-            <button style={{ padding: "10px 28px", background: T.accent, border: "none", color: "#fff", borderRadius: 50, fontFamily: "'Raleway',sans-serif", fontSize: "0.82rem", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", cursor: "pointer" }}
+            <input placeholder="Subject" aria-label="Subject" value={form.subject} onChange={set("subject")} style={{ width: "100%", padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", marginBottom: 16, display: "block" }} />
+            <textarea placeholder="Message" aria-label="Message" value={form.message} onChange={set("message")} rows={5} style={{ width: "100%", padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", resize: "vertical", marginBottom: 20, display: "block" }} />
+            <button type="submit" style={{ padding: "10px 28px", background: T.accent, border: "none", color: "#fff", borderRadius: 50, fontFamily: "'Raleway',sans-serif", fontSize: "0.82rem", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", cursor: "pointer" }}
               onMouseEnter={e => e.currentTarget.style.background = "#0d7cbf"}
               onMouseLeave={e => e.currentTarget.style.background = T.accent}>
               Send Message
             </button>
-          </div>
+            {note && <p role="status" style={{ marginTop: 14, marginBottom: 0, fontSize: "0.8rem", color: T.text }}>{note}</p>}
+          </form>
         </div>
       </div>
     </Page>
