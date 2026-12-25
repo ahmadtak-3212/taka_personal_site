@@ -97,23 +97,27 @@
             <div class="toc"><b>Contents</b>
               <ol>
                 <li><a href="#what">What it is</a></li>
-                <li><a href="#numbers">Key numbers</a></li>
-                <li><a href="#arch">System architecture</a></li>
-                <li><a href="#mech">Mechanical build</a></li>
-                <li><a href="#budget">Sourcing and budget</a></li>
-                <li><a href="#fw">Firmware</a></li>
-                <li><a href="#calc">Calculations</a></li>
-                <li><a href="#print">Print profile</a></li>
-                <li><a href="#timeline">Timeline</a></li>
+                <li><a href="#numbers">At a glance</a></li>
+                <li><a href="#philosophy">Design philosophy</a></li>
+                <li><a href="#idea">The idea in one picture</a></li>
+                <li><a href="#build">How I built it, step by step</a></li>
+                <li><a href="#solved">Problems I solved</a></li>
+                <li><a href="#learned">What I learned</a></li>
+                <li><a href="#ref">Reference: settings and timeline</a></li>
                 <li><a href="#status">Status, role and credits</a></li>
               </ol>
             </div>
 
             <h3 id="what">What it is</h3>
+            <p>Rasputin is a 3D printer I built from a frame plate and an aluminium bed carrier that I made myself, a set of Prusa i3 MK2 printed parts, and mail-order hardware that my budget sheet puts at about $275 per machine. The project keeps two complete firmware configurations, thirteen months apart. The difference between them is the record of what running the printer showed: the extruder's steps-per-millimetre value came down by 5.4%, the probe's height offset moved from 0 to -0.352 mm, the hotend control gains changed from the firmware defaults, and a printed test square measured up to 1.08 mm out of square over 100 mm, which the second configuration corrects in firmware.</p>
+            <figure class="narrow">
+              <img src="../assets/img/projects/rasputin/rasputin_photo_1.jpeg" alt="Rasputin printing a black part">
+              <figcaption>The finished printer part-way through a job.</figcaption>
+            </figure>
             <p>Rasputin is a Prusa i3 MK2 clone. The i3 is a "bed slinger": the print bed moves in Y, the print head moves in X along a gantry, and two lead screws lift the gantry in Z. The printed parts come from the stock MK2 set, with a few I modified: new endstop mounts, open Y corners, a simplified extruder idler and Z-nut holders. The frame and the heated-bed carrier are my own builds. It runs Marlin 2.0, which I configured, on a BigTreeTech SKR v1.3 board.</p>
             <p>The project folder holds the frame and bed-carrier CAD with their cut templates, the full printed-part set, two complete Marlin configurations, one sliced test job and the sourcing spreadsheet. Everything on this page comes from those files and from the build photos.</p>
 
-            <h3 id="numbers">Key numbers</h3>
+            <h3 id="numbers">At a glance</h3>
             <div class="stats">
               <div class="stat"><b>230 x 210 x 200</b><span>mm travel configured in the Mk1.5 firmware</span></div>
               <div class="stat"><b>370 x 370</b><span>mm frame outline, 19.1 mm (3/4 in) thick in CAD</span></div>
@@ -123,74 +127,31 @@
               <div class="stat"><b>2</b><span>firmware configurations kept: Mk1 and Mk1.5</span></div>
             </div>
 
-            <h3 id="arch">System architecture</h3>
-            <p>The controller is a BigTreeTech SKR v1.3, a 32-bit board that the firmware builds for as PlatformIO environment <code>LPC1768</code>. It carries five plug-in A4988 stepper drivers. The Mk1.5 configuration gives each Z motor its own driver (<code>Z_DUAL_STEPPER_DRIVERS</code>), so the fifth socket, which would otherwise drive a second extruder, drives the second Z motor. The user interface is a RepRapDiscount Smart Controller: a character LCD with a click encoder and an SD card slot.</p>
-            <figure class="wide">
-              <svg viewBox="0 0 760 460" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block diagram of the Rasputin electronics" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="760" height="460" fill="#fff"/><rect x="280" y="150" width="200" height="170" rx="6" fill="#173b6c" stroke="#173b6c" stroke-width="1.5"/><text x="380.0" y="215.9" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">BigTreeTech SKR v1.3</text><text x="380.0" y="231.9" text-anchor="middle" font-size="12" fill="#e6edf5">32-bit board</text><text x="380.0" y="247.9" text-anchor="middle" font-size="12" fill="#e6edf5">LPC1768 build target</text><text x="380.0" y="263.9" text-anchor="middle" font-size="12" fill="#e6edf5">Marlin 2.0 firmware</text><rect x="20" y="110" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="122.5" y="133.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">X and Y endstops</text><text x="122.5" y="149.9" text-anchor="middle" font-size="12" fill="#5a6570">mechanical, at axis minimum</text><line x1="225" y1="137" x2="278" y2="165" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="20" y="178" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="122.5" y="201.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Inductive probe</text><text x="122.5" y="217.9" text-anchor="middle" font-size="12" fill="#5a6570">fixed mount, on the Z-min input</text><line x1="225" y1="205" x2="278" y2="205" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="20" y="246" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="122.5" y="269.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Thermistors</text><text x="122.5" y="285.9" text-anchor="middle" font-size="12" fill="#5a6570">hotend and bed, sensor type 1</text><line x1="225" y1="273" x2="278" y2="273" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="20" y="314" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="122.5" y="337.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Filament runout sensor</text><text x="122.5" y="353.9" text-anchor="middle" font-size="12" fill="#5a6570">X-max input, Mk1.5 only</text><line x1="225" y1="341" x2="278" y2="305" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="535" y="110" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="637.5" y="133.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">5 x A4988 drivers</text><text x="637.5" y="149.9" text-anchor="middle" font-size="12" fill="#5a6570">X, Y, Z, Z2 and E0 steppers</text><line x1="482" y1="165" x2="533" y2="137" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="535" y="178" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="637.5" y="201.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Hotend heater</text><text x="637.5" y="217.9" text-anchor="middle" font-size="12" fill="#5a6570">PID control, 275 C limit</text><line x1="482" y1="205" x2="533" y2="205" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="535" y="246" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="637.5" y="269.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Heated bed</text><text x="637.5" y="285.9" text-anchor="middle" font-size="12" fill="#5a6570">on/off control, 150 C limit</text><line x1="482" y1="273" x2="533" y2="273" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="535" y="314" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="637.5" y="337.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Fans</text><text x="637.5" y="353.9" text-anchor="middle" font-size="12" fill="#5a6570">part fan; hotend fan on above 60 C</text><line x1="482" y1="305" x2="533" y2="341" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="255" y="20" width="250" height="64" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="380.0" y="48.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">RepRapDiscount Smart Controller</text><text x="380.0" y="64.9" text-anchor="middle" font-size="12" fill="#5a6570">character LCD, click encoder, SD card</text><line x1="380" y1="86" x2="380" y2="148" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)" marker-start="url(#ah)"/><rect x="165" y="388" width="200" height="56" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="265.0" y="412.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">USB serial</text><text x="265.0" y="428.9" text-anchor="middle" font-size="12" fill="#5a6570">250000 baud, G-code from a PC</text><line x1="300" y1="386" x2="340" y2="322" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)" marker-start="url(#ah)"/><rect x="395" y="388" width="200" height="56" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="495.0" y="412.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Switching power supply</text><text x="495.0" y="428.9" text-anchor="middle" font-size="12" fill="#5a6570">IEC mains inlet</text><line x1="470" y1="386" x2="430" y2="322" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/></svg>
-              <figcaption>Electronics block diagram, drawn from <code>Configuration.h</code>, <code>Configuration_adv.h</code> and the SKR v1.3 pin file in the Mk1.5 firmware tree.</figcaption>
-            </figure>
-            <p>X and Y home against mechanical switches at the axis minimum. Z has no switch: a fixed inductive probe on the print head is wired to the Z-min input (<code>Z_MIN_PROBE_USES_Z_MIN_ENDSTOP_PIN</code>), and the firmware homes Z with that probe over the centre of the bed (<code>Z_SAFE_HOMING</code>). An inductive probe senses metal without touching it, so the same sensor serves as the Z endstop and as the bed-levelling probe.</p>
-
-            <h3 id="mech">Mechanical build</h3>
-            <h4>Frame</h4>
-            <p>The frame is a single flat plate, 370 mm by 370 mm, modelled 19.1 mm thick. The CAD keeps two versions of the cut file: one with a "RASPUTIN MK1" engraving along the top beam and one without it. A separate file, <code>Rasputin Frame.STL</code>, nests the bed carrier inside the frame opening so both come out of one sheet. The folder also has the same frame as 1:1 paper templates, tiled across four letter-size pages, and a second frame model named Dolly with the same outline. The budget covers parts for two printers.</p>
-            <div class="fig-row">
-              <figure>
-                <img src="../assets/img/projects/rasputin/rasputin_frame_cad.png" alt="Render of the Rasputin frame plate with engraving">
-                <figcaption>Frame plate with the engraving, rendered from <code>RasputinWoodenFrame.STL</code>.</figcaption>
-              </figure>
-              <figure>
-                <img src="../assets/img/projects/rasputin/rasputin_cut_layout_cad.png" alt="Top view of the frame with the bed carrier nested inside">
-                <figcaption>Cut layout with the bed carrier nested in the frame opening, rendered from <code>Rasputin Frame.STL</code>.</figcaption>
-              </figure>
-            </div>
-            <div class="fig-row">
-              <figure>
-                <img src="../assets/img/projects/rasputin/rasputin_photo_4.jpg" alt="Wooden frame with the Y axis rods, Z motors and X ends fitted">
-                <figcaption>Early assembly: the wooden frame on the threaded-rod Y base, with both Z motors, the smooth rods and the X ends fitted.</figcaption>
-              </figure>
-              <figure>
-                <img src="../assets/img/projects/rasputin/rasputin_photo_3.jpg" alt="Printer during wiring with the controller board beside it">
-                <figcaption>Wiring stage, with the controller board and the display cable beside the frame.</figcaption>
-              </figure>
-            </div>
-
-            <h4>Heated-bed carrier</h4>
-            <p>The bed carrier is the plate that rides on the Y bearings and holds the heated bed. I cut mine from aluminium plate by hand. The drawing set has a dimensioned template with the hole positions called out from the plate centre, and the same outline split across two letter-size pages at 1:1. Another model in the folder, <code>RasputinAluminumFrame_v2</code>, draws the carrier with curved arms and a round centre opening. The carrier I built, shown in the photo, has straight arms like the template.</p>
-            <div class="fig-row">
-              <figure>
-                <img src="../assets/img/projects/rasputin/rasputin_photo_5.jpg" alt="Hand-cut aluminium bed carrier on the Y axis rods">
-                <figcaption>The hand-cut aluminium carrier on the Y rods, held to the bearings with cable ties.</figcaption>
-              </figure>
-              <figure>
-                <img src="../assets/img/projects/rasputin/rasputin_bed_carrier_v2_cad.png" alt="Render of the second bed carrier design">
-                <figcaption>The curved-arm carrier model, rendered from <code>RasputinAluminumFrame_v2.STL</code> (222.9 mm square outline).</figcaption>
-              </figure>
-            </div>
-
-            <h4>Printed parts</h4>
-            <p>The printed-part folder is organised the way the build needed it: a required set, the stock MK2 parts, the modified parts that replace some of them, and optional parts.</p>
+            <h3 id="philosophy">Design philosophy</h3>
             <div class="table-wrap">
               <table>
-                <tr><th>Folder</th><th>Contents</th></tr>
-                <tr><td>Necessary</td><td>13 parts: extruder cover and idler, fan nozzle, X carriage, X-end idler and motor, Y belt holder, Y corners, Y idler, Y motor mount, Z-axis top and bottom, Y spacer.</td></tr>
-                <tr><td>Standard parts</td><td>Stock MK2 files including the extruder body. The three that were replaced sit in a subfolder: extruder idler, X-end motor, Y motor mount.</td></tr>
-                <tr><td>Modified parts</td><td>X-end motor and Y motor mount with new endstop mounts, open Y corners, a simplified extruder idler, and Z-nut holders.</td></tr>
-                <tr><td>Optional parts</td><td>LCD supports, cover and knob, electronics cover, probe protector, anti-vibration feet, spool holder.</td></tr>
-                <tr><td>Loose files</td><td>LM8UU linear-bearing clips, bushing clips and a belt guide.</td></tr>
+                <tr><th>Principle</th><th>How I applied it</th></tr>
+                <tr><td><b>Start from a proven design and make only what has to be made.</b></td><td>The machine is a Prusa i3 MK2 clone. The printed parts are the stock MK2 set, and I changed four of them. My own work went into the two parts I could not download: the frame plate and the heated-bed carrier.</td></tr>
+                <tr><td><b>Buy components directly and keep the cost visible.</b></td><td>Every purchase is a line in one spreadsheet, split by vendor, for two printers at once. The sheet's estimate is $275 per printer.</td></tr>
+                <tr><td><b>Make parts so they can be built with simple tools.</b></td><td>The frame and carrier each exist as a DXF cut file and as 1:1 paper templates tiled onto letter-size pages. The carrier drawing calls out every hole from the plate centre.</td></tr>
+                <tr><td><b>Let the firmware absorb mechanical imperfection.</b></td><td>One inductive probe is both the Z endstop and the levelling sensor. The firmware maps the bed on a 3 x 3 grid, levels the gantry with two independent Z motors, and corrects measured skew in all three planes.</td></tr>
+                <tr><td><b>Replace default numbers with measured ones.</b></td><td>Between Mk1 and Mk1.5 the extruder scaling and probe offset were calibrated and the hotend PID gains were autotuned, as my README records. The skew values in the file are measurements of a printed square.</td></tr>
+                <tr><td><b>Safety limits on from the first configuration.</b></td><td>Both configurations enable thermal runaway protection for the hotend and the bed, cap the bed at 150 &deg;C, and refuse to extrude below 170 &deg;C.</td></tr>
               </table>
             </div>
-            <figure class="wide">
-              <img src="../assets/img/projects/rasputin/rasputin_parts_stock_vs_modified.png" alt="Stock and modified printed parts side by side">
-              <figcaption>Stock MK2 parts (top) and the modified versions used on Rasputin (bottom), rendered from the STL files. The modified X-end is 95.5 mm long against 82.6 mm, the Y motor mount's endstop post is 38 mm tall against 28 mm, the Y corner has an open rod channel, and the idler prints with a separate pin.</figcaption>
-            </figure>
-            <figure class="narrow">
-              <img src="../assets/img/projects/rasputin/rasputin_photo_1.jpeg" alt="Rasputin printing a black part">
-              <figcaption>The finished printer part-way through a job.</figcaption>
-            </figure>
 
-            <h3 id="budget">Sourcing and budget</h3>
-            <p>I ordered parts for two printers at once and tracked them in a spreadsheet with one table per vendor: AliExpress for the motion parts, motors, drivers, hotends, heated beds and displays; Amazon for the 32-bit controller boards, power supplies, mains inlets and a 600-piece M3 screw set; and Home Depot for the threaded rod, nuts and washers of the Y base. The Home Depot and Amazon orders are dated 1 September 2019.</p>
+            <h3 id="idea">The idea in one picture</h3>
+            <figure class="wide">
+              <svg viewBox="0 0 760 430" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Front view sketch of the printer showing which parts I made, printed or bought" font-family="Open Sans, Arial, Helvetica, sans-serif"><rect width="760" height="430" fill="#fff"/><defs><marker id="ria" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="rib" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><path d="M230,40 H530 V345 H230 Z M282,92 V300 H478 V92 Z" fill="#173b6c" fill-rule="evenodd" opacity="0.92"/><line x1="200" y1="356" x2="560" y2="356" stroke="#5a6570" stroke-width="4"/><line x1="256" y1="70" x2="256" y2="322" stroke="#5a6570" stroke-width="4"/><rect x="243" y="322" width="26" height="24" fill="#fff" stroke="#5a6570" stroke-width="1.5"/><line x1="504" y1="70" x2="504" y2="322" stroke="#5a6570" stroke-width="4"/><rect x="491" y="322" width="26" height="24" fill="#fff" stroke="#5a6570" stroke-width="1.5"/><line x1="256" y1="190" x2="504" y2="190" stroke="#5a6570" stroke-width="3"/><line x1="256" y1="204" x2="504" y2="204" stroke="#5a6570" stroke-width="3"/><rect x="241" y="176" width="30" height="42" rx="3" fill="#149ddd"/><rect x="489" y="176" width="30" height="42" rx="3" fill="#149ddd"/><rect x="356" y="170" width="46" height="52" rx="3" fill="#149ddd"/><path d="M372,222 L386,222 L379,238 Z" fill="#5a6570"/><rect x="296" y="262" width="168" height="7" fill="#fff" stroke="#5a6570" stroke-width="1.5"/><rect x="306" y="271" width="148" height="7" fill="#173b6c"/><line x1="300" y1="150" x2="460" y2="150" stroke="#149ddd" stroke-width="2" marker-end="url(#rib)" marker-start="url(#rib)"/><text x="380" y="140" text-anchor="middle" font-size="12" fill="#173b6c" font-weight="700">X: head, 230 mm</text><line x1="545" y1="120" x2="545" y2="250" stroke="#149ddd" stroke-width="2" marker-end="url(#rib)" marker-start="url(#rib)"/><circle cx="380" cy="250" r="7" fill="#fff" stroke="#149ddd" stroke-width="2"/><circle cx="380" cy="250" r="2.5" fill="#149ddd"/><text x="205" y="58" text-anchor="end" font-size="12" fill="#173b6c" font-weight="700">Frame plate</text><text x="205" y="73" text-anchor="end" font-size="12" fill="#5a6570">my CAD, 370 x 370 mm</text><line x1="210" y1="60" x2="230" y2="60" stroke="#5a6570" stroke-width="1"/><text x="205" y="186" text-anchor="end" font-size="12" fill="#173b6c" font-weight="700">X ends and X carriage</text><text x="205" y="201" text-anchor="end" font-size="12" fill="#5a6570">printed MK2 parts;</text><text x="205" y="216" text-anchor="end" font-size="12" fill="#5a6570">motor-side X end modified</text><line x1="210" y1="197" x2="241" y2="197" stroke="#5a6570" stroke-width="1"/><text x="205" y="268" text-anchor="end" font-size="12" fill="#173b6c" font-weight="700">Bed carrier</text><text x="205" y="283" text-anchor="end" font-size="12" fill="#5a6570">aluminium, cut by hand</text><line x1="210" y1="274" x2="306" y2="274" stroke="#5a6570" stroke-width="1"/><text x="205" y="330" text-anchor="end" font-size="12" fill="#173b6c" font-weight="700">Two Z motors</text><text x="205" y="345" text-anchor="end" font-size="12" fill="#5a6570">one per lead screw</text><line x1="210" y1="334" x2="243" y2="334" stroke="#5a6570" stroke-width="1"/><text x="560" y="60" text-anchor="start" font-size="12" fill="#173b6c" font-weight="700">Z: lead screws lift</text><text x="560" y="75" text-anchor="start" font-size="12" fill="#5a6570">the gantry, 200 mm</text><line x1="545" y1="120" x2="552" y2="80" stroke="#5a6570" stroke-width="1"/><text x="560" y="190" text-anchor="start" font-size="12" fill="#173b6c" font-weight="700">Print head</text><text x="560" y="205" text-anchor="start" font-size="12" fill="#5a6570">hotend, extruder,</text><text x="560" y="220" text-anchor="start" font-size="12" fill="#5a6570">inductive probe</text><line x1="402" y1="196" x2="555" y2="196" stroke="#5a6570" stroke-width="1"/><text x="560" y="262" text-anchor="start" font-size="12" fill="#173b6c" font-weight="700">Heated bed</text><text x="560" y="277" text-anchor="start" font-size="12" fill="#5a6570">moves in Y, toward and</text><text x="560" y="292" text-anchor="start" font-size="12" fill="#5a6570">away from the viewer</text><line x1="464" y1="265" x2="555" y2="258" stroke="#5a6570" stroke-width="1"/><text x="560" y="345" text-anchor="start" font-size="12" fill="#173b6c" font-weight="700">Y base</text><text x="560" y="360" text-anchor="start" font-size="12" fill="#5a6570">threaded rod and nuts</text><line x1="545" y1="356" x2="556" y2="348" stroke="#5a6570" stroke-width="1"/><rect x="150" y="400" width="16" height="12" fill="#173b6c"/><text x="172" y="411" text-anchor="start" font-size="12" fill="#272829">made by me</text><rect x="290" y="400" width="16" height="12" fill="#149ddd"/><text x="312" y="411" text-anchor="start" font-size="12" fill="#272829">printed (MK2 set, four parts modified)</text><rect x="560" y="400" width="16" height="12" fill="#5a6570"/><text x="582" y="411" text-anchor="start" font-size="12" fill="#272829">bought</text></svg>
+              <figcaption>Front view sketch of the machine, coloured by where each part came from. Travel figures are the ones configured in the firmware. The sketch is a diagram, not a scale drawing.</figcaption>
+            </figure>
+            <p>A printer of this kind is three linear axes, a heated nozzle that pushes out plastic, and a controller that turns a list of coordinates (G-code) into motor steps. The mechanical design was already worked out by the Prusa i3 MK2. What I had to supply was a frame and bed carrier to hang it on, the parts to buy, the wiring, and a firmware configuration that describes this particular machine to Marlin. The steps below follow the order of the dated files.</p>
+
+            <h3 id="build">How I built it, step by step</h3>
+
+            <h4>Step 1: Order the parts for two machines (September 2019)</h4>
+            <p><b>Goal.</b> Buy everything that is not printed or cut: rods, bearings, lead screws, belts, motors, electronics, hotend, heated bed and fasteners.</p>
+            <p><b>What I did.</b> I ordered parts for two printers at once and tracked them in a spreadsheet with one table per vendor: AliExpress for the motion parts, motors, drivers, hotends, heated beds and displays; Amazon for the 32-bit controller boards, power supplies, mains inlets and a 600-piece M3 screw set; and Home Depot for the threaded rod, nuts and washers of the Y base. The Home Depot and Amazon orders are dated 1 September 2019.</p>
             <figure class="wide">
               <svg viewBox="0 0 760 260" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of the parts budget by group" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="760" height="260" fill="#fff"/><text x="10" y="22" text-anchor="start" font-size="14" fill="#173b6c" font-weight="700">Parts ordered for two printers, by group (USD)</text><text x="327" y="51.68" text-anchor="end" font-size="13" fill="#272829">Motion: rods, bearings, screws, belts, motors</text><rect x="335" y="34" width="335.0" height="26" rx="3" fill="#149ddd"/><text x="678.0" y="51.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">$202.40</text><text x="327" y="87.68" text-anchor="end" font-size="13" fill="#272829">Electronics: board, drivers, supply, LCD, sensors</text><rect x="335" y="70" width="259.5" height="26" rx="3" fill="#149ddd"/><text x="602.4925889328063" y="87.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">$156.78</text><text x="327" y="123.68" text-anchor="end" font-size="13" fill="#272829">Fasteners, threaded rod, sheet stock</text><rect x="335" y="106" width="178.9" height="26" rx="3" fill="#149ddd"/><text x="521.8708003952569" y="123.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">$108.07</text><text x="327" y="159.68" text-anchor="end" font-size="13" fill="#272829">Hotend, extruder gears, heated beds, fans</text><rect x="335" y="142" width="97.4" height="26" rx="3" fill="#149ddd"/><text x="440.4048913043478" y="159.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">$58.85</text><text x="327" y="195.68" text-anchor="end" font-size="13" fill="#272829">Transport (one ride)</text><rect x="335" y="178" width="41.0" height="26" rx="3" fill="#149ddd"/><text x="384.0143280632411" y="195.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">$24.78</text><text x="327" y="231.68" text-anchor="end" font-size="13" fill="#272829">Sales tax</text><rect x="335" y="214" width="5.6" height="26" rx="3" fill="#149ddd"/><text x="348.5943675889328" y="231.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">$3.38</text><line x1="335" y1="30" x2="335" y2="252" stroke="#173b6c" stroke-width="1.2"/></svg>
               <figcaption>Line items from <code>RasputingBudget.xlsx</code>, grouped by me for this chart. The items add up to $554.26. The sheet's own summary cell reads $550.03 because its AliExpress subtotal leaves out the first two rows ($4.23); the per-printer estimate in the sheet is half of that, $275.</figcaption>
@@ -210,11 +171,84 @@
                 <tr><td>LCD controller</td><td>2</td><td>$15.20</td></tr>
               </table>
             </div>
-            <p>The ten largest lines above account for $369.74 of the total. Each printer uses five motors, which matches one five-motor pack per machine.</p>
+            <p><b>Result.</b> The ten largest lines above account for $369.74 of the total. Each printer uses five motors, which matches one five-motor pack per machine.</p>
 
-            <h3 id="fw">Firmware</h3>
-            <p>Marlin is open-source 3D-printer firmware that is configured at compile time through two header files. The project keeps two complete source trees. "Rasputin Mk1" is a snapshot of Marlin's bugfix-2.0.x branch (distribution date 15 January 2020) whose <code>Configuration.h</code> was last edited on 27 January 2020. "Rasputin Mk1.5" is on the Marlin 2.0.1 release; its advanced configuration dates from the same evening and its main configuration was last edited on 22 February 2021. Both build with PlatformIO. No compiled binaries are kept.</p>
-            <h4>Settings common to both</h4>
+            <h4>Step 2: Draw and cut the frame (September 2019 to January 2020)</h4>
+            <p><b>Goal.</b> A flat plate that carries the Z axis and joins it to the Y base, with its holes where the MK2 printed parts expect them.</p>
+            <p><b>What I did.</b> The frame is a single flat plate, 370 mm by 370 mm, modelled 19.1 mm thick. The CAD keeps two versions of the cut file: one with a "RASPUTIN MK1" engraving along the top beam and one without it. A separate file, <code>Rasputin Frame.STL</code>, nests the bed carrier inside the frame opening so both come out of one sheet. The folder also has the same frame as 1:1 paper templates, tiled across four letter-size pages, and a second frame model named Dolly with the same outline. The budget covers parts for two printers.</p>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/rasputin/rasputin_frame_cad.png" alt="Render of the Rasputin frame plate with engraving">
+                <figcaption>Frame plate with the engraving, rendered from <code>RasputinWoodenFrame.STL</code>.</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/rasputin/rasputin_cut_layout_cad.png" alt="Top view of the frame with the bed carrier nested inside">
+                <figcaption>Cut layout with the bed carrier nested in the frame opening, rendered from <code>Rasputin Frame.STL</code>.</figcaption>
+              </figure>
+            </div>
+            <p><b>Why.</b> A 1:1 paper template transfers an outline and its hole centres onto stock by hand, and a DXF is the format a CNC router takes. The folder has both for the frame.</p>
+            <p><b>Result.</b> The frame in the build photos is wood, standing on the threaded-rod Y base with the Z motors and rods fitted (photo in step 5).</p>
+
+            <h4>Step 3: Cut the heated-bed carrier (September 2019 to January 2020)</h4>
+            <p><b>Goal.</b> The bed carrier is the plate that rides on the Y bearings and holds the heated bed. It has to carry the bed mounting holes in the right positions over the bearings.</p>
+            <p><b>What I did.</b> I cut mine from aluminium plate by hand. The drawing set has a dimensioned template with the hole positions called out from the plate centre, and the same outline split across two letter-size pages at 1:1. Another model in the folder, <code>RasputinAluminumFrame_v2</code>, draws the carrier with curved arms and a round centre opening. The carrier I built, shown in the photo, has straight arms like the template.</p>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/rasputin/rasputin_photo_5.jpg" alt="Hand-cut aluminium bed carrier on the Y axis rods">
+                <figcaption>The hand-cut aluminium carrier on the Y rods, held to the bearings with cable ties.</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/rasputin/rasputin_bed_carrier_v2_cad.png" alt="Render of the second bed carrier design">
+                <figcaption>The curved-arm carrier model, rendered from <code>RasputinAluminumFrame_v2.STL</code> (222.9 mm square outline).</figcaption>
+              </figure>
+            </div>
+            <p><b>Why.</b> Dimensioning every hole from the plate centre means an error in cutting the outer edge does not move the holes, which suits a part cut by hand.</p>
+            <p><b>Result.</b> The carrier sits on the Y rods in the photo. The template file was revised on 11 January 2020.</p>
+
+            <h4>Step 4: Print the plastic parts, and change four of them (October 2019)</h4>
+            <p><b>Goal.</b> The brackets that join rods, motors and bearings to the frame: X ends, X carriage, Y corners, Y motor mount, Y idler, Z tops and bottoms, and the extruder parts.</p>
+            <p><b>What I did.</b> The printed-part folder is organised the way the build needed it: a required set, the stock MK2 parts, the modified parts that replace some of them, and optional parts. The files were saved between 12 and 14 October 2019.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Folder</th><th>Contents</th></tr>
+                <tr><td>Necessary</td><td>13 parts: extruder cover and idler, fan nozzle, X carriage, X-end idler and motor, Y belt holder, Y corners, Y idler, Y motor mount, Z-axis top and bottom, Y spacer.</td></tr>
+                <tr><td>Standard parts</td><td>Stock MK2 files including the extruder body. The three that were replaced sit in a subfolder: extruder idler, X-end motor, Y motor mount.</td></tr>
+                <tr><td>Modified parts</td><td>X-end motor and Y motor mount with new endstop mounts, open Y corners, a simplified extruder idler, and Z-nut holders.</td></tr>
+                <tr><td>Optional parts</td><td>LCD supports, cover and knob, electronics cover, probe protector, anti-vibration feet, spool holder.</td></tr>
+                <tr><td>Loose files</td><td>LM8UU linear-bearing clips, bushing clips and a belt guide.</td></tr>
+              </table>
+            </div>
+            <figure class="wide">
+              <img src="../assets/img/projects/rasputin/rasputin_parts_stock_vs_modified.png" alt="Stock and modified printed parts side by side">
+              <figcaption>Before and after: stock MK2 parts (top) and the modified versions used on Rasputin (bottom), rendered from the STL files. The modified X-end is 95.5 mm long against 82.6 mm, the Y motor mount's endstop post is 38 mm tall against 28 mm, the Y corner has an open rod channel, and the idler prints with a separate pin.</figcaption>
+            </figure>
+            <p><b>Why.</b> The folder names give the purpose of each change in two or three words: "new endstops", "open", "simplified". An endstop is the switch an axis runs into to find its zero position, so its mount fixes where zero is.</p>
+            <p><b>Result.</b> The blue X ends and the white extruder parts are visible on the finished machine in the photo at the top of the page.</p>
+
+            <h4>Step 5: Assemble and wire it</h4>
+            <p><b>Goal.</b> Connect five motors, two heaters, two temperature sensors, the endstops, the probe, the fans and the display to one controller board.</p>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/rasputin/rasputin_photo_4.jpg" alt="Wooden frame with the Y axis rods, Z motors and X ends fitted">
+                <figcaption>Early assembly: the wooden frame on the threaded-rod Y base, with both Z motors, the smooth rods and the X ends fitted.</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/rasputin/rasputin_photo_3.jpg" alt="Printer during wiring with the controller board beside it">
+                <figcaption>Wiring stage, with the controller board and the display cable beside the frame.</figcaption>
+              </figure>
+            </div>
+            <p><b>What I did.</b> The controller is a BigTreeTech SKR v1.3, a 32-bit board that the firmware builds for as PlatformIO environment <code>LPC1768</code>. It carries five plug-in A4988 stepper drivers. The Mk1.5 configuration gives each Z motor its own driver (<code>Z_DUAL_STEPPER_DRIVERS</code>), so the fifth socket, which would otherwise drive a second extruder, drives the second Z motor. The user interface is a RepRapDiscount Smart Controller: a character LCD with a click encoder and an SD card slot.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 460" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block diagram of the Rasputin electronics" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="760" height="460" fill="#fff"/><rect x="280" y="150" width="200" height="170" rx="6" fill="#173b6c" stroke="#173b6c" stroke-width="1.5"/><text x="380.0" y="215.9" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">BigTreeTech SKR v1.3</text><text x="380.0" y="231.9" text-anchor="middle" font-size="12" fill="#e6edf5">32-bit board</text><text x="380.0" y="247.9" text-anchor="middle" font-size="12" fill="#e6edf5">LPC1768 build target</text><text x="380.0" y="263.9" text-anchor="middle" font-size="12" fill="#e6edf5">Marlin 2.0 firmware</text><rect x="20" y="110" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="122.5" y="133.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">X and Y endstops</text><text x="122.5" y="149.9" text-anchor="middle" font-size="12" fill="#5a6570">mechanical, at axis minimum</text><line x1="225" y1="137" x2="278" y2="165" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="20" y="178" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="122.5" y="201.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Inductive probe</text><text x="122.5" y="217.9" text-anchor="middle" font-size="12" fill="#5a6570">fixed mount, on the Z-min input</text><line x1="225" y1="205" x2="278" y2="205" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="20" y="246" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="122.5" y="269.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Thermistors</text><text x="122.5" y="285.9" text-anchor="middle" font-size="12" fill="#5a6570">hotend and bed, sensor type 1</text><line x1="225" y1="273" x2="278" y2="273" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="20" y="314" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="122.5" y="337.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Filament runout sensor</text><text x="122.5" y="353.9" text-anchor="middle" font-size="12" fill="#5a6570">X-max input, Mk1.5 only</text><line x1="225" y1="341" x2="278" y2="305" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="535" y="110" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="637.5" y="133.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">5 x A4988 drivers</text><text x="637.5" y="149.9" text-anchor="middle" font-size="12" fill="#5a6570">X, Y, Z, Z2 and E0 steppers</text><line x1="482" y1="165" x2="533" y2="137" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="535" y="178" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="637.5" y="201.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Hotend heater</text><text x="637.5" y="217.9" text-anchor="middle" font-size="12" fill="#5a6570">PID control, 275 C limit</text><line x1="482" y1="205" x2="533" y2="205" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="535" y="246" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="637.5" y="269.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Heated bed</text><text x="637.5" y="285.9" text-anchor="middle" font-size="12" fill="#5a6570">on/off control, 150 C limit</text><line x1="482" y1="273" x2="533" y2="273" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="535" y="314" width="205" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="637.5" y="337.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Fans</text><text x="637.5" y="353.9" text-anchor="middle" font-size="12" fill="#5a6570">part fan; hotend fan on above 60 C</text><line x1="482" y1="305" x2="533" y2="341" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="255" y="20" width="250" height="64" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="380.0" y="48.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">RepRapDiscount Smart Controller</text><text x="380.0" y="64.9" text-anchor="middle" font-size="12" fill="#5a6570">character LCD, click encoder, SD card</text><line x1="380" y1="86" x2="380" y2="148" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)" marker-start="url(#ah)"/><rect x="165" y="388" width="200" height="56" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="265.0" y="412.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">USB serial</text><text x="265.0" y="428.9" text-anchor="middle" font-size="12" fill="#5a6570">250000 baud, G-code from a PC</text><line x1="300" y1="386" x2="340" y2="322" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)" marker-start="url(#ah)"/><rect x="395" y="388" width="200" height="56" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="495.0" y="412.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Switching power supply</text><text x="495.0" y="428.9" text-anchor="middle" font-size="12" fill="#5a6570">IEC mains inlet</text><line x1="470" y1="386" x2="430" y2="322" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/></svg>
+              <figcaption>Electronics block diagram, drawn from <code>Configuration.h</code>, <code>Configuration_adv.h</code> and the SKR v1.3 pin file in the Mk1.5 firmware tree.</figcaption>
+            </figure>
+            <p>X and Y home against mechanical switches at the axis minimum. Z has no switch: a fixed inductive probe on the print head is wired to the Z-min input (<code>Z_MIN_PROBE_USES_Z_MIN_ENDSTOP_PIN</code>), and the firmware homes Z with that probe over the centre of the bed (<code>Z_SAFE_HOMING</code>). An inductive probe senses metal without touching it, so the same sensor serves as the Z endstop and as the bed-levelling probe.</p>
+            <p><b>Why.</b> Marlin's own configuration comments give the reason for <code>Z_SAFE_HOMING</code>: it avoids homing Z with the probe outside the bed area, by moving the probe to a defined point before Z is homed. Here that point is the bed centre.</p>
+            <p><b>Result.</b> The wiring photo shows the board connected beside the frame.</p>
+
+            <h4>Step 6: Describe the machine to the firmware (Mk1, January 2020)</h4>
+            <p><b>Goal.</b> Marlin is open-source 3D-printer firmware that is configured at compile time through two header files. Out of the box it knows nothing about this printer. The first configuration has to state the board, the drivers, the axis scaling, the travel limits, the sensors and the safety limits.</p>
+            <p><b>What I did.</b> The project keeps two complete source trees. "Rasputin Mk1" is a snapshot of Marlin's bugfix-2.0.x branch (distribution date 15 January 2020) whose <code>Configuration.h</code> was last edited on 27 January 2020. Both trees build with PlatformIO. No compiled binaries are kept. These are the settings that describe the hardware, and they are the same in both configurations:</p>
             <div class="table-wrap">
               <table>
                 <tr><th>Setting</th><th>Value</th></tr>
@@ -231,7 +265,130 @@
                 <tr><td>Bed width and Z height</td><td>230 mm and 200 mm</td></tr>
               </table>
             </div>
-            <h4>What changed from Mk1 to Mk1.5</h4>
+            <p>The most important numbers are the steps per millimetre: how many motor steps move each axis by one millimetre. A stepper motor turns in fixed increments, usually 200 full steps per revolution for this class of motor, and the driver divides each full step into microsteps. For a belt axis the scaling is steps per revolution times microsteps, divided by belt pitch times pulley teeth.</p>
+            <div class="note">
+              <b>Worked example: steps per millimetre.</b><br>
+              Known values: 16 microsteps (firmware), 2GT-16 pulleys, which have a 2 mm tooth pitch and 16 teeth (budget sheet), and the usual 200 full steps per revolution.<br>
+              X and Y: 200 x 16 / (2 mm x 16) = 3200 / 32 = <b>100 steps/mm</b>, the configured value.<br>
+              Z: the configured 400 steps/mm implies 200 x 16 / 400 = <b>8 mm of travel per screw revolution</b>. The budget lists the screws as 500 mm, 8 mm lead screws and does not state the travel per turn separately.<br>
+              Extruder: there is no clean formula, because the result depends on how deep the drive gear bites into the filament. Mk1 uses 145.1 steps/mm.
+            </div>
+            <p>Bilinear levelling means the firmware probes the bed height at a grid of points, here 3 by 3, and interpolates between them during the print so the nozzle follows a bed that is not perfectly flat or level.</p>
+            <p><b>Why.</b> Mk1 is the configuration that gets the machine moving safely: a probe, a levelling grid, thermal protection and the display, with conservative acceleration limits of 2000 mm/s&sup2; on X and Y and Marlin's default hotend gains.</p>
+            <p><b>Result.</b> A sliced job dated two days before the last edit of this file (step 7) starts with <code>G28</code> and <code>G29</code>, the homing and bed-probing commands this configuration provides.</p>
+
+            <h4>Step 7: Slice a first job (25 January 2020)</h4>
+            <p><b>Goal.</b> Turn a 3D model into G-code with settings that suit this machine and material.</p>
+            <p><b>What I did.</b> The one sliced job kept in the project is a set of LM8UU bearing clips, generated with PrusaSlicer 2.1.1 on 25 January 2020 using printer, print and filament profiles all named "Rasputin". Its header and footer record the settings the printer was running with at that point.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Setting</th><th>Value</th></tr>
+                <tr><td>Material and temperatures</td><td>PET, 240 &deg;C nozzle, 75 &deg;C bed</td></tr>
+                <tr><td>Nozzle and layers</td><td>0.4 mm nozzle, 0.2 mm layers, 0.32 mm first layer</td></tr>
+                <tr><td>Walls and infill</td><td>3 perimeters, 3 top and 3 bottom layers, 40% rectilinear infill</td></tr>
+                <tr><td>Speeds</td><td>60 mm/s perimeters and infill, external perimeters at 60% of that, 90 mm/s travel</td></tr>
+                <tr><td>Retraction</td><td>2 mm at 40 mm/s</td></tr>
+                <tr><td>Start sequence</td><td>Heat bed, home all axes (<code>G28</code>), probe the bed (<code>G29</code>), lift 5 mm, heat nozzle</td></tr>
+                <tr><td>Slicer estimate for this job</td><td>1 h 37 min, 4.41 m of filament, 13.3 g</td></tr>
+              </table>
+            </div>
+            <p><b>Why.</b> The start sequence heats the bed before probing it. In general this is done so the bed is measured in the shape it has while printing, since a plate changes shape as it warms.</p>
+            <p><b>Result.</b> The part being sliced is a printer part: bearing clips of the kind listed in the printed-parts folder.</p>
+
+            <h4>Step 8: Tune it into Mk1.5 (January 2020 to February 2021)</h4>
+            <p><b>Goal.</b> Replace the first-guess numbers in Mk1 with values taken from the machine, and add the features that using it called for.</p>
+            <p><b>What I did.</b> "Rasputin Mk1.5" is on the Marlin 2.0.1 release. Its advanced configuration file dates from the same evening as the last Mk1 edit, 27 January 2020, and its main configuration was last edited on 22 February 2021. Comparing the active settings of the two trees line by line gives the list of changes. I group them here by what they do; the full table is in the reference section.</p>
+
+            <p><b>8a. Extruder scaling: 145.1 to 137.3 steps/mm.</b> My README describes the new value as calibrated. The usual method is to mark the filament, command a known length, measure what actually went in, and scale the setting by the ratio.</p>
+            <div class="note">
+              <b>Worked example: what the extruder change means.</b><br>
+              General rule: new steps/mm = old steps/mm x commanded length / measured length.<br>
+              137.3 / 145.1 = 0.946, a reduction of 5.4%.<br>
+              If the usual method was used, that ratio corresponds to the extruder feeding about 105.7 mm for every 100 mm commanded under Mk1 (100 / 0.946).
+            </div>
+
+            <p><b>8b. Probe offset: (23, 10, 0) to (21, 10, -0.352) mm.</b> The probe is mounted beside the nozzle, not at it, so the firmware needs the vector between them. X and Y say where the probe is when the nozzle is at a given point. Z says how far the nozzle still has to travel down after the probe triggers before it touches the bed. Mk1 starts from 0. An inductive probe triggers some distance above the surface, so the real value has to be found on the machine. Mk1.5 has -0.352 mm, and also enables babystepping tied to the probe offset (<code>BABYSTEP_ZPROBE_OFFSET</code>), a Marlin feature that lets the Z offset be nudged from the display knob in small steps while the first layer is going down. The X value changed by 2 mm as well.</p>
+
+            <p><b>8c. Hotend temperature control: new PID gains.</b> A PID controller sets heater power from the temperature error using three gains: proportional, integral and derivative. Mk1 has Marlin's defaults (22.2, 1.08, 114). Mk1.5 has 27.76, 2.19, 87.79, which my README describes as autotuned. Marlin's autotune routine cycles the heater around a target temperature and reports gains fitted to that particular heater block and sensor. The hotend limit also went from 255 to 275 &deg;C, and the second preheat preset changed from ABS (250 / 100 &deg;C) to PET (240 / 75 &deg;C), the same temperatures as the sliced job in step 7.</p>
+
+            <p><b>8d. Squareness: skew correction in three planes.</b> If the axes are not exactly square, a printed square comes out as a parallelogram. Marlin corrects this from three measurements of a printed square: the two diagonals and one side.</p>
+            <figure>
+              <svg viewBox="0 0 620 270" width="620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How the three skew measurements are taken on a printed square" font-family="Open Sans, Arial, Helvetica, sans-serif"><rect width="620" height="270" fill="#fff"/><defs><marker id="rka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="rkb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><text x="120" y="24" text-anchor="middle" font-size="13" fill="#173b6c" font-weight="700">What was commanded</text><rect x="50" y="60" width="140" height="140" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="38" y="214" text-anchor="middle" font-size="13" fill="#272829" font-weight="700">A</text><text x="202" y="214" text-anchor="middle" font-size="13" fill="#272829" font-weight="700">D</text><text x="38" y="54" text-anchor="middle" font-size="13" fill="#272829" font-weight="700">B</text><text x="202" y="54" text-anchor="middle" font-size="13" fill="#272829" font-weight="700">C</text><line x1="50" y1="200" x2="190" y2="60" stroke="#149ddd" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="50" y1="60" x2="190" y2="200" stroke="#173b6c" stroke-width="1.5" stroke-dasharray="5 4"/><text x="120" y="228" text-anchor="middle" font-size="12" fill="#5a6570">AC = BD: square</text><text x="440" y="24" text-anchor="middle" font-size="13" fill="#173b6c" font-weight="700">What a skewed machine prints (exaggerated)</text><polygon points="330,200 470,200 512,60 372,60" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><line x1="330" y1="200" x2="512" y2="60" stroke="#149ddd" stroke-width="2.5"/><line x1="372" y1="60" x2="470" y2="200" stroke="#173b6c" stroke-width="2.5"/><text x="318" y="214" text-anchor="middle" font-size="13" fill="#272829" font-weight="700">A</text><text x="482" y="214" text-anchor="middle" font-size="13" fill="#272829" font-weight="700">D</text><text x="360" y="54" text-anchor="middle" font-size="13" fill="#272829" font-weight="700">B</text><text x="524" y="54" text-anchor="middle" font-size="13" fill="#272829" font-weight="700">C</text><text x="462" y="118" text-anchor="start" font-size="13" fill="#149ddd" font-weight="700">AC</text><text x="392" y="118" text-anchor="end" font-size="13" fill="#173b6c" font-weight="700">BD</text><line x1="330" y1="218" x2="470" y2="218" stroke="#173b6c" stroke-width="1.6" marker-end="url(#rka)" marker-start="url(#rka)"/><text x="400" y="238" text-anchor="middle" font-size="13" fill="#173b6c" font-weight="700">AD</text><text x="440" y="258" text-anchor="middle" font-size="12" fill="#5a6570">AC longer than BD: the top edge has shifted sideways</text><line x1="215" y1="130" x2="300" y2="130" stroke="#149ddd" stroke-width="2" marker-end="url(#rkb)"/></svg>
+              <figcaption>The three measurements Marlin asks for, using its corner names: diagonals AC and BD and side AD. On a square machine the diagonals are equal. My drawing; the skew is exaggerated.</figcaption>
+            </figure>
+            <p>Marlin first derives the other side, AB = &radic;(2&middot;AC&sup2; + 2&middot;BD&sup2; &minus; 4&middot;AD&sup2;) / 2, and then the skew factor, tan(&pi;/2 &minus; acos((AC&sup2; &minus; AB&sup2; &minus; AD&sup2;) / (2&middot;AB&middot;AD))). The Mk1.5 configuration holds measurements for all three planes. Running them through the same formulas gives:</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Plane</th><th>Diagonal AC (mm)</th><th>Diagonal BD (mm)</th><th>Side AD (mm)</th><th>Skew factor</th><th>Angle</th><th>Error over 100 mm</th></tr>
+                <tr><td>XY</td><td>141.38</td><td>140.89</td><td>99.93</td><td>+0.0035</td><td>+0.20&deg;</td><td>+0.35 mm</td></tr>
+                <tr><td>XZ</td><td>140.4</td><td>140.95</td><td>99.93</td><td>-0.0039</td><td>-0.22&deg;</td><td>-0.39 mm</td></tr>
+                <tr><td>YZ</td><td>140.08</td><td>141.6</td><td>100</td><td>-0.0108</td><td>-0.62&deg;</td><td>-1.08 mm</td></tr>
+              </table>
+            </div>
+            <p>The XZ row uses the XY side length, because the file does not define a separate one and Marlin falls back to it. The largest error is in the YZ plane, about 1 mm over 100 mm before correction.</p>
+            <div class="note">
+              <b>Worked example: the XY plane.</b><br>
+              AC = 141.38, BD = 140.89, AD = 99.93 mm.<br>
+              AB = &radic;(2 x 141.38&sup2; + 2 x 140.89&sup2; &minus; 4 x 99.93&sup2;) / 2 = 99.67 mm.<br>
+              Skew factor = tan(&pi;/2 &minus; acos((141.38&sup2; &minus; 99.67&sup2; &minus; 99.93&sup2;) / (2 x 99.67 x 99.93))) = 0.0035.<br>
+              A factor of 0.0035 means a point 100 mm up the Y axis is displaced 0.35 mm in X. The firmware shifts every X coordinate by that fraction of Y in the opposite direction.
+            </div>
+            <figure class="wide">
+              <svg viewBox="0 0 760 160" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of measured skew per 100 mm in each plane" font-family="Open Sans, Arial, Helvetica, sans-serif"><rect width="760" height="160" fill="#fff"/><text x="10" y="22" text-anchor="start" font-size="14" fill="#173b6c" font-weight="700">Measured skew over 100 mm in each plane, before correction</text><text x="352" y="53.7" text-anchor="end" font-size="13" fill="#272829">XY, Mk1.5</text><rect x="360" y="36" width="97.2" height="26" rx="3" fill="#149ddd"/><text x="465.2222222222222" y="53.7" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">+0.35 mm</text><text x="352" y="91.7" text-anchor="end" font-size="13" fill="#272829">XZ, Mk1.5</text><rect x="360" y="74" width="108.3" height="26" rx="3" fill="#149ddd"/><text x="476.3333333333333" y="91.7" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">-0.39 mm</text><text x="352" y="129.7" text-anchor="end" font-size="13" fill="#272829">YZ, Mk1.5</text><rect x="360" y="112" width="300.0" height="26" rx="3" fill="#149ddd"/><text x="668.0" y="129.7" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">-1.08 mm</text><line x1="360" y1="32" x2="360" y2="152" stroke="#173b6c" stroke-width="1.2"/></svg>
+              <figcaption>Skew computed from the measurement values in the two <code>Configuration.h</code> files with Marlin's formulas.</figcaption>
+            </figure>
+
+            <p><b>8e. Z axis: one driver per motor, with auto-align.</b> Mk1 defines drivers for X, Y, Z and two extruders. Mk1.5 reassigns the fifth driver to the second Z motor and turns on <code>Z_STEPPER_AUTO_ALIGN</code>. With that feature the firmware probes the bed near each end of the gantry, at (21, 190) and (190, 190) mm, and turns the two Z motors by different amounts until both ends read the same height. The configured limits are 3 iterations and a target of 0.02 mm.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 190" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How the five stepper driver sockets are assigned in each configuration" font-family="Open Sans, Arial, Helvetica, sans-serif"><rect width="760" height="190" fill="#fff"/><text x="70" y="67" text-anchor="end" font-size="15" fill="#173b6c" font-weight="700">Mk1</text><rect x="90" y="34" width="112" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="146" y="58" text-anchor="middle" font-size="15" fill="#173b6c" font-weight="700">X</text><text x="146" y="75" text-anchor="middle" font-size="11.5" fill="#5a6570">X motor</text><rect x="218" y="34" width="112" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="274" y="58" text-anchor="middle" font-size="15" fill="#173b6c" font-weight="700">Y</text><text x="274" y="75" text-anchor="middle" font-size="11.5" fill="#5a6570">Y motor</text><rect x="346" y="34" width="112" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="402" y="58" text-anchor="middle" font-size="15" fill="#173b6c" font-weight="700">Z</text><text x="402" y="75" text-anchor="middle" font-size="11.5" fill="#5a6570">Z motor</text><rect x="474" y="34" width="112" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="530" y="58" text-anchor="middle" font-size="15" fill="#173b6c" font-weight="700">E0</text><text x="530" y="75" text-anchor="middle" font-size="11.5" fill="#5a6570">extruder</text><rect x="602" y="34" width="112" height="54" rx="6" fill="#fff" stroke="#173b6c" stroke-width="1.5" stroke-dasharray="6 5"/><text x="658" y="58" text-anchor="middle" font-size="15" fill="#173b6c" font-weight="700">E1</text><text x="658" y="75" text-anchor="middle" font-size="11.5" fill="#5a6570">second extruder</text><text x="658" y="104" text-anchor="middle" font-size="11.5" fill="#5a6570">free for another use</text><text x="70" y="155" text-anchor="end" font-size="15" fill="#173b6c" font-weight="700">Mk1.5</text><rect x="90" y="122" width="112" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="146" y="146" text-anchor="middle" font-size="15" fill="#173b6c" font-weight="700">X</text><text x="146" y="163" text-anchor="middle" font-size="11.5" fill="#5a6570">X motor</text><rect x="218" y="122" width="112" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="274" y="146" text-anchor="middle" font-size="15" fill="#173b6c" font-weight="700">Y</text><text x="274" y="163" text-anchor="middle" font-size="11.5" fill="#5a6570">Y motor</text><rect x="346" y="122" width="112" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="402" y="146" text-anchor="middle" font-size="15" fill="#173b6c" font-weight="700">Z</text><text x="402" y="163" text-anchor="middle" font-size="11.5" fill="#5a6570">Z motor</text><rect x="474" y="122" width="112" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="530" y="146" text-anchor="middle" font-size="15" fill="#173b6c" font-weight="700">E0</text><text x="530" y="163" text-anchor="middle" font-size="11.5" fill="#5a6570">extruder</text><rect x="602" y="122" width="112" height="54" rx="6" fill="#149ddd" stroke="#173b6c" stroke-width="1.5"/><text x="658" y="146" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">Z2</text><text x="658" y="163" text-anchor="middle" font-size="11.5" fill="#fff">second Z motor</text></svg>
+              <figcaption>Before and after: the fifth driver socket changes role between the two configurations. All five are A4988 drivers. Drawn from the driver-type lines in each <code>Configuration.h</code> and <code>Z_DUAL_STEPPER_DRIVERS</code> in the Mk1.5 <code>Configuration_adv.h</code>.</figcaption>
+            </figure>
+            <p>In general, two Z motors that share one driver always receive identical steps, so the firmware cannot level the gantry: if one side slips while the motors are off, it stays low until it is turned by hand. Separate drivers are what make automatic alignment possible.</p>
+
+            <p><b>8f. Motion limits.</b> Maximum acceleration went from 2000 to 9000 mm/s&sup2; on X and Y and from 100 to 500 mm/s&sup2; on Z, while the default acceleration used for printing came down from 3000 to 1500 mm/s&sup2; and S-curve acceleration was enabled, which ramps acceleration smoothly instead of switching it on in a step. Probing takes three readings per point instead of two, and the clearance between probes came down from 5 mm to 3 mm.</p>
+
+            <p><b>8g. Running the printer unattended.</b> Mk1.5 adds a filament runout sensor on the X-max input that triggers a filament change (<code>M600</code>), nozzle parking at (10, 200) mm, pause and filament load and unload commands, power-loss recovery, an LCD bed-levelling menu, and a hotend fan that switches on above 60 &deg;C. The bed depth was raised from 200 to 210 mm.</p>
+<pre><code>// Marlin/Configuration.h, "Rasputin Mk1.5" (excerpt of my settings)
+#define MOTHERBOARD BOARD_BIGTREE_SKR_V1_3
+#define CUSTOM_MACHINE_NAME "Rasputin Mk1.5"
+#define DEFAULT_AXIS_STEPS_PER_UNIT   { 100, 100, 400, 137.3 }
+#define DEFAULT_MAX_ACCELERATION      { 9000, 9000, 500, 10000 }
+#define NOZZLE_TO_PROBE_OFFSET { 21, 10, -0.352 }
+#define AUTO_BED_LEVELING_BILINEAR
+#define GRID_MAX_POINTS_X 3
+#define X_BED_SIZE 230
+#define Y_BED_SIZE 210
+#define Z_MAX_POS 200
+#define FILAMENT_RUNOUT_SCRIPT "M600"</code></pre>
+            <figure>
+              <svg viewBox="0 0 600 515" width="600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bed coordinate map from the Mk1.5 configuration" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="600" height="515" fill="#fff"/><rect x="70.0" y="40.0" width="460.0" height="420.0" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><line x1="70.0" y1="460.0" x2="70.0" y2="40.0" stroke="#e6ecf2"/><text x="70.0" y="478.0" text-anchor="middle" font-size="11" fill="#5a6570">0</text><line x1="170.0" y1="460.0" x2="170.0" y2="40.0" stroke="#e6ecf2"/><text x="170.0" y="478.0" text-anchor="middle" font-size="11" fill="#5a6570">50</text><line x1="270.0" y1="460.0" x2="270.0" y2="40.0" stroke="#e6ecf2"/><text x="270.0" y="478.0" text-anchor="middle" font-size="11" fill="#5a6570">100</text><line x1="370.0" y1="460.0" x2="370.0" y2="40.0" stroke="#e6ecf2"/><text x="370.0" y="478.0" text-anchor="middle" font-size="11" fill="#5a6570">150</text><line x1="470.0" y1="460.0" x2="470.0" y2="40.0" stroke="#e6ecf2"/><text x="470.0" y="478.0" text-anchor="middle" font-size="11" fill="#5a6570">200</text><line x1="70.0" y1="460.0" x2="530.0" y2="460.0" stroke="#e6ecf2"/><text x="62.0" y="464.0" text-anchor="end" font-size="11" fill="#5a6570">0</text><line x1="70.0" y1="360.0" x2="530.0" y2="360.0" stroke="#e6ecf2"/><text x="62.0" y="364.0" text-anchor="end" font-size="11" fill="#5a6570">50</text><line x1="70.0" y1="260.0" x2="530.0" y2="260.0" stroke="#e6ecf2"/><text x="62.0" y="264.0" text-anchor="end" font-size="11" fill="#5a6570">100</text><line x1="70.0" y1="160.0" x2="530.0" y2="160.0" stroke="#e6ecf2"/><text x="62.0" y="164.0" text-anchor="end" font-size="11" fill="#5a6570">150</text><line x1="70.0" y1="60.0" x2="530.0" y2="60.0" stroke="#e6ecf2"/><text x="62.0" y="64.0" text-anchor="end" font-size="11" fill="#5a6570">200</text><rect x="70.0" y="40.0" width="460.0" height="420.0" fill="none" stroke="#173b6c" stroke-width="1.5"/><rect x="90.0" y="60.0" width="420.0" height="380.0" fill="none" stroke="#149ddd" stroke-dasharray="6 5"/><text x="502.0" y="432.0" text-anchor="end" font-size="12" fill="#149ddd">10 mm probe margin</text><circle cx="300.0" cy="250.0" r="6" fill="#173b6c"/><text x="290.0" y="272.0" text-anchor="end" font-size="12" fill="#272829">nozzle at Z home (115, 105)</text><circle cx="342.0" cy="230.0" r="6" fill="none" stroke="#149ddd" stroke-width="2.5"/><text x="353.0" y="234.0" text-anchor="start" font-size="12" fill="#272829">probe: +21 X, +10 Y</text><line x1="300.0" y1="250.0" x2="342.0" y2="230.0" stroke="#149ddd" stroke-width="1.5"/><circle cx="112.0" cy="80.0" r="6" fill="#149ddd"/><text x="122.0" y="102.0" text-anchor="start" font-size="12" fill="#272829">Z align probe 1 (21, 190)</text><circle cx="450.0" cy="80.0" r="6" fill="#149ddd"/><text x="440.0" y="102.0" text-anchor="end" font-size="12" fill="#272829">Z align probe 2 (190, 190)</text><rect x="84.0" y="54.0" width="12" height="12" fill="#173b6c"/><text x="101.0" y="55.0" text-anchor="start" font-size="12" fill="#272829">pause park (10, 200)</text><text x="300.0" y="498.0" text-anchor="middle" font-size="12" fill="#173b6c" font-weight="700">X (mm), 230 mm configured</text><text transform="translate(28.0,250.0) rotate(-90)" text-anchor="middle" font-size="12" font-weight="700" fill="#173b6c">Y (mm), 210 mm configured</text></svg>
+              <figcaption>Bed coordinates used by the Mk1.5 configuration: Z homing position, the probe's offset from the nozzle, the two Z auto-align probe points and the park position used for pauses and filament changes.</figcaption>
+            </figure>
+            <p><b>Result.</b> Mk1.5 is the configuration the printer runs: every value above is in its files, and the calibration values are specific to this machine.</p>
+
+            <h3 id="solved">Problems I solved</h3>
+            <p>These are the four calibration problems that the second configuration settles. My README lists the extruder scaling and probe offset as calibrated and the hotend gains as autotuned; the skew measurements are in the configuration file itself.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Problem</th><th>Cause</th><th>Fix</th><th>Result</th></tr>
+                <tr><td>The extruder fed a different length from the one commanded.</td><td>The starting value of 145.1 steps/mm did not match this extruder's drive gear.</td><td>Calibrated the extruder and set 137.3 steps/mm (step 8a).</td><td>Extruder scaling corrected by 5.4%.</td></tr>
+                <tr><td>First-layer height depended on a probe offset that started at 0.</td><td>The inductive probe triggers above the bed, not at nozzle height, and sits beside the nozzle.</td><td>Calibrated the offset to (21, 10, -0.352) mm and enabled babystepping tied to it (step 8b).</td><td>The offset is stored to a thousandth of a millimetre and can be trimmed from the display knob.</td></tr>
+                <tr><td>Hotend temperature control ran on generic gains.</td><td>Marlin's default PID gains are not fitted to a particular heater block.</td><td>Autotuned the hotend: 27.76, 2.19, 87.79 (step 8c).</td><td>Gains fitted to this hotend, with the limit raised to 275 &deg;C.</td></tr>
+                <tr><td>A printed test square measured as a parallelogram: diagonals 141.38 and 140.89 mm in XY, 140.08 and 141.60 mm in YZ.</td><td>The three axes of a hand-built frame are not exactly square to each other.</td><td>Measured the square in all three planes and enabled Marlin's skew correction with those values (step 8d).</td><td>Skew of 0.20&deg;, 0.22&deg; and 0.62&deg; is compensated in firmware.</td></tr>
+              </table>
+            </div>
+
+            <h3 id="learned">What I learned</h3>
+            <ul>
+              <li><b>Geometry gives the belt and screw scaling; the extruder has to be measured.</b> The X, Y and Z values of 100, 100 and 400 steps/mm follow from pulley teeth, belt pitch and screw lead, and they are identical in both configurations. The extruder value is the one that moved, from 145.1 to 137.3, because it depends on how the drive gear grips the filament.</li>
+              <li><b>Squareness can be measured with a ruler and removed in software.</b> The three sets of diagonals in the Mk1.5 file work out to 0.20&deg;, 0.22&deg; and 0.62&deg; of skew. Three measurements per plane on a printed square are enough for the firmware to cancel it.</li>
+              <li><b>The probe offset sets the first layer.</b> The calibrated Z offset is -0.352 mm. A third of a millimetre is more than one 0.2 mm layer, so this single number decides whether the first layer sticks.</li>
+              <li><b>Control gains belong to the hardware they were tuned on.</b> Autotuning changed all three hotend terms from Marlin's defaults: proportional up from 22.2 to 27.76, integral roughly doubled, derivative down from 114 to 87.79.</li>
+              <li><b>Independent Z drivers turn a manual adjustment into an automatic one.</b> Moving the second Z motor to its own driver is what allowed the firmware to level the gantry by probing at (21, 190) and (190, 190) mm.</li>
+            </ul>
+
+            <h3 id="ref">Reference: settings and timeline</h3>
+            <h4>Everything that changed from Mk1 to Mk1.5</h4>
             <div class="table-wrap">
               <table>
                 <tr><th></th><th>Mk1</th><th>Mk1.5</th></tr>
@@ -251,60 +408,7 @@
               </table>
             </div>
             <p>Two details of the Mk1.5 files are worth stating exactly. Bed PID gains are filled in (36.33, 4.45, 197.93), but <code>PIDTEMPBED</code> is commented out in that file, so this build regulates the bed with Marlin's on/off control. Linear advance, which compensates for filament compression in the hotend, is compiled in with its factor <code>K</code> set to 0, which leaves it inactive until a value is set at run time.</p>
-<pre><code>// Marlin/Configuration.h, "Rasputin Mk1.5" (excerpt of my settings)
-#define MOTHERBOARD BOARD_BIGTREE_SKR_V1_3
-#define CUSTOM_MACHINE_NAME "Rasputin Mk1.5"
-#define DEFAULT_AXIS_STEPS_PER_UNIT   { 100, 100, 400, 137.3 }
-#define DEFAULT_MAX_ACCELERATION      { 9000, 9000, 500, 10000 }
-#define NOZZLE_TO_PROBE_OFFSET { 21, 10, -0.352 }
-#define AUTO_BED_LEVELING_BILINEAR
-#define GRID_MAX_POINTS_X 3
-#define X_BED_SIZE 230
-#define Y_BED_SIZE 210
-#define Z_MAX_POS 200
-#define FILAMENT_RUNOUT_SCRIPT "M600"</code></pre>
-            <figure>
-              <svg viewBox="0 0 600 515" width="600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bed coordinate map from the Mk1.5 configuration" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="600" height="515" fill="#fff"/><rect x="70.0" y="40.0" width="460.0" height="420.0" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><line x1="70.0" y1="460.0" x2="70.0" y2="40.0" stroke="#e6ecf2"/><text x="70.0" y="478.0" text-anchor="middle" font-size="11" fill="#5a6570">0</text><line x1="170.0" y1="460.0" x2="170.0" y2="40.0" stroke="#e6ecf2"/><text x="170.0" y="478.0" text-anchor="middle" font-size="11" fill="#5a6570">50</text><line x1="270.0" y1="460.0" x2="270.0" y2="40.0" stroke="#e6ecf2"/><text x="270.0" y="478.0" text-anchor="middle" font-size="11" fill="#5a6570">100</text><line x1="370.0" y1="460.0" x2="370.0" y2="40.0" stroke="#e6ecf2"/><text x="370.0" y="478.0" text-anchor="middle" font-size="11" fill="#5a6570">150</text><line x1="470.0" y1="460.0" x2="470.0" y2="40.0" stroke="#e6ecf2"/><text x="470.0" y="478.0" text-anchor="middle" font-size="11" fill="#5a6570">200</text><line x1="70.0" y1="460.0" x2="530.0" y2="460.0" stroke="#e6ecf2"/><text x="62.0" y="464.0" text-anchor="end" font-size="11" fill="#5a6570">0</text><line x1="70.0" y1="360.0" x2="530.0" y2="360.0" stroke="#e6ecf2"/><text x="62.0" y="364.0" text-anchor="end" font-size="11" fill="#5a6570">50</text><line x1="70.0" y1="260.0" x2="530.0" y2="260.0" stroke="#e6ecf2"/><text x="62.0" y="264.0" text-anchor="end" font-size="11" fill="#5a6570">100</text><line x1="70.0" y1="160.0" x2="530.0" y2="160.0" stroke="#e6ecf2"/><text x="62.0" y="164.0" text-anchor="end" font-size="11" fill="#5a6570">150</text><line x1="70.0" y1="60.0" x2="530.0" y2="60.0" stroke="#e6ecf2"/><text x="62.0" y="64.0" text-anchor="end" font-size="11" fill="#5a6570">200</text><rect x="70.0" y="40.0" width="460.0" height="420.0" fill="none" stroke="#173b6c" stroke-width="1.5"/><rect x="90.0" y="60.0" width="420.0" height="380.0" fill="none" stroke="#149ddd" stroke-dasharray="6 5"/><text x="502.0" y="432.0" text-anchor="end" font-size="12" fill="#149ddd">10 mm probe margin</text><circle cx="300.0" cy="250.0" r="6" fill="#173b6c"/><text x="290.0" y="272.0" text-anchor="end" font-size="12" fill="#272829">nozzle at Z home (115, 105)</text><circle cx="342.0" cy="230.0" r="6" fill="none" stroke="#149ddd" stroke-width="2.5"/><text x="353.0" y="234.0" text-anchor="start" font-size="12" fill="#272829">probe: +21 X, +10 Y</text><line x1="300.0" y1="250.0" x2="342.0" y2="230.0" stroke="#149ddd" stroke-width="1.5"/><circle cx="112.0" cy="80.0" r="6" fill="#149ddd"/><text x="122.0" y="102.0" text-anchor="start" font-size="12" fill="#272829">Z align probe 1 (21, 190)</text><circle cx="450.0" cy="80.0" r="6" fill="#149ddd"/><text x="440.0" y="102.0" text-anchor="end" font-size="12" fill="#272829">Z align probe 2 (190, 190)</text><rect x="84.0" y="54.0" width="12" height="12" fill="#173b6c"/><text x="101.0" y="55.0" text-anchor="start" font-size="12" fill="#272829">pause park (10, 200)</text><text x="300.0" y="498.0" text-anchor="middle" font-size="12" fill="#173b6c" font-weight="700">X (mm), 230 mm configured</text><text transform="translate(28.0,250.0) rotate(-90)" text-anchor="middle" font-size="12" font-weight="700" fill="#173b6c">Y (mm), 210 mm configured</text></svg>
-              <figcaption>Bed coordinates used by the Mk1.5 configuration: Z homing position, the probe's offset from the nozzle, the two Z auto-align probe points and the park position used for pauses and filament changes.</figcaption>
-            </figure>
-
-            <h3 id="calc">Calculations</h3>
-            <h4>Steps per millimetre</h4>
-            <p>The firmware has to know how many motor steps move each axis by one millimetre. For a belt axis this is steps per revolution times microsteps, divided by belt pitch times pulley teeth. The budget lists 2GT-16 pulleys (2 mm pitch, 16 teeth) and the firmware sets 16 microsteps. With the usual 200 full steps per revolution for this class of motor:</p>
-            <ul>
-              <li>X and Y: 200 x 16 / (2 mm x 16) = 100 steps/mm, the configured value.</li>
-              <li>Z: 200 x 16 / 400 steps/mm = 8 mm of travel per screw revolution, which is what the configured 400 steps/mm implies for the lead screws.</li>
-              <li>Extruder: the value went from 145.1 to 137.3 steps/mm between the two configurations, a reduction of 5.4%.</li>
-            </ul>
-            <h4>Skew correction</h4>
-            <p>If the axes are not exactly square, a printed square comes out as a parallelogram. Marlin corrects this from three measurements of a printed square: the two diagonals and one side. It first derives the other side, AB = &radic;(2&middot;AC&sup2; + 2&middot;BD&sup2; &minus; 4&middot;AD&sup2;) / 2, and then the skew factor, tan(&pi;/2 &minus; acos((AC&sup2; &minus; AB&sup2; &minus; AD&sup2;) / (2&middot;AB&middot;AD))). The Mk1.5 configuration holds measurements for all three planes. Running them through the same formulas gives:</p>
-            <div class="table-wrap">
-              <table>
-                <tr><th>Plane</th><th>Diagonal AC (mm)</th><th>Diagonal BD (mm)</th><th>Side AD (mm)</th><th>Skew factor</th><th>Angle</th><th>Error over 100 mm</th></tr>
-                <tr><td>XY</td><td>141.38</td><td>140.89</td><td>99.93</td><td>+0.0035</td><td>+0.20&deg;</td><td>+0.35 mm</td></tr>
-<tr><td>XZ</td><td>140.4</td><td>140.95</td><td>99.93</td><td>-0.0039</td><td>-0.22&deg;</td><td>-0.39 mm</td></tr>
-<tr><td>YZ</td><td>140.08</td><td>141.6</td><td>100</td><td>-0.0108</td><td>-0.62&deg;</td><td>-1.08 mm</td></tr>
-
-              </table>
-            </div>
-            <p>The XZ row uses the XY side length, because the file does not define a separate one and Marlin falls back to it. The largest error is in the YZ plane, about 1 mm over 100 mm before correction.</p>
-
-            <h3 id="print">Print profile</h3>
-            <p>The one sliced job kept in the project is a set of LM8UU bearing clips, generated with PrusaSlicer 2.1.1 on 25 January 2020 using printer, print and filament profiles all named "Rasputin". Its header and footer record the settings the printer was running with at that point.</p>
-            <div class="table-wrap">
-              <table>
-                <tr><th>Setting</th><th>Value</th></tr>
-                <tr><td>Material and temperatures</td><td>PET, 240 &deg;C nozzle, 75 &deg;C bed</td></tr>
-                <tr><td>Nozzle and layers</td><td>0.4 mm nozzle, 0.2 mm layers, 0.32 mm first layer</td></tr>
-                <tr><td>Walls and infill</td><td>3 perimeters, 3 top and 3 bottom layers, 40% rectilinear infill</td></tr>
-                <tr><td>Speeds</td><td>60 mm/s perimeters and infill, external perimeters at 60% of that, 90 mm/s travel</td></tr>
-                <tr><td>Retraction</td><td>2 mm at 40 mm/s</td></tr>
-                <tr><td>Start sequence</td><td>Heat bed, home all axes (<code>G28</code>), probe the bed (<code>G29</code>), lift 5 mm, heat nozzle</td></tr>
-                <tr><td>Slicer estimate for this job</td><td>1 h 37 min, 4.41 m of filament, 13.3 g</td></tr>
-              </table>
-            </div>
-
-            <h3 id="timeline">Timeline</h3>
+            <h4>Timeline</h4>
             <div class="table-wrap">
               <table>
                 <tr><th>Date</th><th>Event (source)</th></tr>

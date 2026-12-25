@@ -104,16 +104,12 @@
               <b>Contents</b>
               <ol>
                 <li><a href="#what">What it is</a></li>
-                <li><a href="#numbers">Key numbers</a></li>
-                <li><a href="#v1arch">Version 1: FPGA architecture</a></li>
-                <li><a href="#v1scan">Version 1: scan timing</a></li>
-                <li><a href="#v1rtl">Version 1: the modules</a></li>
-                <li><a href="#v1impl">Version 1: build results</a></li>
-                <li><a href="#v2plex">Version 2: charlieplexing</a></li>
-                <li><a href="#v2pcb">Version 2: the PCB</a></li>
-                <li><a href="#v2fw">Version 2: firmware</a></li>
-                <li><a href="#mech">Jig and enclosure</a></li>
-                <li><a href="#calc">Design numbers worked out</a></li>
+                <li><a href="#numbers">At a glance</a></li>
+                <li><a href="#philosophy">Design philosophy</a></li>
+                <li><a href="#idea">The idea in one picture</a></li>
+                <li><a href="#build">How I built it, step by step</a></li>
+                <li><a href="#learned">What I learned</a></li>
+                <li><a href="#calc">Reference: design numbers</a></li>
                 <li><a href="#timeline">Timeline</a></li>
                 <li><a href="#status">Status</a></li>
                 <li><a href="#role">My role and credits</a></li>
@@ -122,26 +118,7 @@
             </div>
 
             <h3 id="what">What it is</h3>
-            <p>A 4 × 4 × 4 RGB LED cube, built twice.</p>
-            <p>The cube has 64 RGB LEDs, and each RGB LED is three separate light sources (red, green, blue) in one package, so there are 192 things to switch. Neither controller has 192 spare pins, so both versions rely on multiplexing: only a few LEDs are driven at any instant, and the controller steps through all of them fast enough that the eye sees a steady image. The two versions solve that problem in two different ways, one with an FPGA and external logic, the other with nothing but the pins of a small microcontroller.</p>
-
-            <h3>How it works</h3>
-            <ul>
-              <li><strong>Version 1</strong> drives the cube straight from an FPGA (Xilinx Artix-7). The SystemVerilog design scans the cube one LED at a time: it selects a column through a shift register, selects a layer, and applies 8-bit PWM to each colour channel.</li>
-              <li><strong>Version 2</strong> puts the cube on a custom KiCad PCB with an Arduino Nano, running a charlieplexing library and a set of animations.</li>
-            </ul>
-
-            <h3 id="numbers">Key numbers</h3>
-            <div class="stats">
-              <div class="stat"><b>64</b><span>RGB LEDs, 192 individual colour channels</span></div>
-              <div class="stat"><b>60 Hz</b><span>whole-cube refresh in version 1 (240 layers per second)</span></div>
-              <div class="stat"><b>24 bit</b><span>colour per LED in the version 1 frame buffer</span></div>
-              <div class="stat"><b>104 / 118</b><span>FPGA lookup tables / flip-flops used by version 1</span></div>
-              <div class="stat"><b>16 pins</b><span>drive all 192 channels in version 2</span></div>
-              <div class="stat"><b>0</b><span>driver chips on the version 2 board</span></div>
-            </div>
-            <p>Sources: the refresh rate follows from the 5 MHz clock and the <code>MAX_CYCELS_PER_PLANE</code> parameter (worked out below); the logic counts are from the Vivado utilisation report; the pin count is from the KiCad schematic.</p>
-
+            <p>A 4 × 4 × 4 cube of RGB LEDs has 64 LEDs, and each one is three light sources in one package, so there are 192 things to switch and no controller with 192 spare pins. I built a driver for this cube twice. In January 2022 an FPGA drove it through a chain of shift registers using eleven pins, with 24-bit colour and a 60 Hz refresh. In July and August 2022 I rebuilt it so that 16 pins of an Arduino Nano drive all 192 channels directly, with no driver chips on the board at all.</p>
             <div class="fig-row">
               <figure>
                 <img src="../assets/img/projects/galina/v1_cube_red.jpg" alt="The cube lit red while driven by the FPGA">
@@ -152,9 +129,109 @@
                 <figcaption>Version 1 wiring: jumper wires run from the cube to the breadboards that sit between it and the FPGA board (frame from the results video).</figcaption>
               </figure>
             </div>
+            <p>The change from the first version to the second is the subject of this page. Both rely on multiplexing: only a few LEDs are driven at any instant, and the controller steps through all of them fast enough that the eye sees a steady image. The two versions do it in two different ways, and the second one moves nearly all of the difficulty out of the parts and into the choice of which pin goes where.</p>
 
-            <h3 id="v1arch">Version 1: FPGA architecture</h3>
-            <p>Version 1 targets a Xilinx Artix-7 XC7A100T in the CSG324 package, with the pin constraints of a Nexys A7 / Nexys 4 DDR board. The cube connects through two of the board's Pmod headers (12-pin expansion connectors). Seven signals leave the FPGA on header JA and four on header JB.</p>
+            <h3 id="numbers">At a glance</h3>
+            <div class="stats">
+              <div class="stat"><b>64</b><span>RGB LEDs, 192 individual colour channels</span></div>
+              <div class="stat"><b>60 Hz</b><span>whole-cube refresh in version 1 (240 layers per second)</span></div>
+              <div class="stat"><b>24 bit</b><span>colour per LED in the version 1 frame buffer</span></div>
+              <div class="stat"><b>104 / 118</b><span>FPGA lookup tables / flip-flops used by version 1</span></div>
+              <div class="stat"><b>16 pins</b><span>drive all 192 channels in version 2</span></div>
+              <div class="stat"><b>0</b><span>driver chips on the version 2 board</span></div>
+            </div>
+            <p>Sources: the refresh rate follows from the 5 MHz clock and the <code>MAX_CYCELS_PER_PLANE</code> parameter (worked out below); the logic counts are from the Vivado utilisation report; the pin count is from the KiCad schematic. Version 1's timing figures on this page are calculated from the code, not measured.</p>
+
+            <h3 id="philosophy">Design philosophy</h3>
+            <p>Six principles run through the two versions. Each one is visible in the code or the board.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Principle</th><th>How I applied it</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Spend pins and parts sparingly.</strong></td><td>Version 1 reaches 192 channels through eleven FPGA pins by putting the sixteen column lines behind a serial shift register chain. Version 2 goes further: sixteen microcontroller pins and no other parts.</td></tr>
+                  <tr><td><strong>Keep the picture separate from the scanning.</strong></td><td>In version 1 the image lives in one packed array, <code>led_cube[3:0][15:0][23:0]</code>, and the driver only reads it. Changing what the cube shows means writing the array; the scan logic is untouched. Version 2 keeps the same split with a draw buffer and a display interrupt.</td></tr>
+                  <tr><td><strong>Derive every timing constant from the refresh target.</strong></td><td>60 Hz and four layers give 240 layers per second; at 5 MHz that is 20,833 clocks per layer and 1302 per LED. Those numbers appear in the code as parameters, written as the arithmetic that produced them (<code>1302 - 12</code>).</td></tr>
+                  <tr><td><strong>Small modules, each with its own testbench.</strong></td><td>The shift-register writer, the PWM generator, the scan controller and the top level are separate files, and each has a testbench and a saved waveform layout.</td></tr>
+                  <tr><td><strong>Move complexity out of hardware and into the pin assignment.</strong></td><td>Version 2's board is copper only. What makes it work is the rule that no two columns share more than one pin, which I verified on the exported netlist.</td></tr>
+                  <tr><td><strong>Build on proven code and fit the hardware to it.</strong></td><td>Version 2 uses Asher Glick's open-source charlieplexing library. I wired the board to that library's pin map, so its mapping file runs unchanged.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 id="idea">The idea in one picture</h3>
+            <p>Version 1 treats the cube as a grid. Every LED sits where one of sixteen column lines crosses one of four layer lines, and three more lines carry red, green and blue for whichever LED is selected. Twenty-three lines reach 192 channels, and a shift register chain cuts the sixteen column lines down to four FPGA pins. Version 2 has no grid. Each LED channel sits between two microcontroller pins, and which channel lights depends on which pin is high and which is low.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Version 1 and version 2 compared" font-family="Open Sans, Arial, sans-serif">
+                <defs><marker id="gl-arr5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="760" height="300" fill="#fff"/>
+                <text x="20" y="28" font-size="14" font-weight="700" fill="#173b6c">Version 1, January 2022</text>
+                <rect x="20" y="45" width="110" height="60" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="75" y="71" text-anchor="middle" font-size="13" fill="#272829">FPGA</text>
+                <text x="75" y="89" text-anchor="middle" font-size="11" fill="#5a6570">11 pins used</text>
+                <rect x="200" y="45" width="170" height="60" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="285" y="66" text-anchor="middle" font-size="12" fill="#272829">shift register chain,</text>
+                <text x="285" y="82" text-anchor="middle" font-size="12" fill="#272829">layer and colour switching</text>
+                <text x="285" y="97" text-anchor="middle" font-size="11" fill="#5a6570">on breadboards</text>
+                <rect x="440" y="45" width="130" height="60" rx="6" fill="#fff" stroke="#149ddd" stroke-width="2"/>
+                <text x="505" y="71" text-anchor="middle" font-size="13" fill="#272829">LED cube</text>
+                <text x="505" y="89" text-anchor="middle" font-size="11" fill="#5a6570">16 + 4 + 3 lines</text>
+                <line x1="130" y1="75" x2="198" y2="75" stroke="#173b6c" stroke-width="1.5" marker-end="url(#gl-arr5)"/>
+                <line x1="370" y1="75" x2="438" y2="75" stroke="#173b6c" stroke-width="1.5" marker-end="url(#gl-arr5)"/>
+                <text x="590" y="66" font-size="12" fill="#272829">one LED on at a time,</text>
+                <text x="590" y="84" font-size="12" fill="#272829">64 equal time slots</text>
+                <line x1="20" y1="140" x2="740" y2="140" stroke="#e6ecf2" stroke-width="1.5"/>
+                <text x="20" y="172" font-size="14" font-weight="700" fill="#173b6c">Version 2, July to August 2022</text>
+                <rect x="20" y="190" width="170" height="60" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="105" y="216" text-anchor="middle" font-size="13" fill="#272829">Arduino Nano</text>
+                <text x="105" y="234" text-anchor="middle" font-size="11" fill="#5a6570">16 pins: high, low or floating</text>
+                <rect x="260" y="190" width="170" height="60" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="345" y="216" text-anchor="middle" font-size="13" fill="#272829">carrier PCB</text>
+                <text x="345" y="234" text-anchor="middle" font-size="11" fill="#5a6570">copper only, no chips</text>
+                <rect x="500" y="190" width="130" height="60" rx="6" fill="#fff" stroke="#149ddd" stroke-width="2"/>
+                <text x="565" y="216" text-anchor="middle" font-size="13" fill="#272829">LED cube</text>
+                <text x="565" y="234" text-anchor="middle" font-size="11" fill="#5a6570">4 wires per column</text>
+                <line x1="190" y1="220" x2="258" y2="220" stroke="#173b6c" stroke-width="1.5" marker-end="url(#gl-arr5)"/>
+                <line x1="430" y1="220" x2="498" y2="220" stroke="#173b6c" stroke-width="1.5" marker-end="url(#gl-arr5)"/>
+                <text x="20" y="282" font-size="12" fill="#272829">one channel on at a time, with the time shared only among the channels that are lit</text>
+              </svg>
+              <figcaption>The two signal chains side by side, drawn from the port list of <code>top_level.sv</code> and the KiCad board file.</figcaption>
+            </figure>
+
+            <h3 id="build">How I built it, step by step</h3>
+            <p>Steps 1 to 4 are version 1 and took place between 10 and 26 January 2022. Steps 5 to 8 are version 2, from 30 July to 19 August 2022. Dates come from the headers Vivado writes into each source file, file timestamps and KiCad's automatic backups.</p>
+
+            <h4>Step 1: Turn 192 channels into a grid (10 January)</h4>
+            <p><strong>Goal.</strong> Decide how a controller with a few dozen spare pins can reach 192 light sources.</p>
+            <p><strong>The concept.</strong> Row and column multiplexing wires the LEDs so that each one sits at the crossing of two shared lines. Selecting one line of each kind selects one LED. In this cube the sixteen vertical columns each share a line, the four horizontal layers each share a line, and the three colours share one line each. Picking column 5, layer 2 and the red line lights the red channel of exactly one LED.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Row and column multiplexing in version 1" font-family="Open Sans, Arial, sans-serif">
+                <rect width="760" height="270" fill="#fff"/>
+                <text x="150" y="24" font-size="13" font-weight="700" fill="#173b6c">Column select: 16 lines from the shift register chain, one active</text>
+                <g font-size="11" fill="#272829" text-anchor="middle">
+                  <text x="168" y="46">0</text><text x="204" y="46">1</text><text x="240" y="46">2</text><text x="276" y="46">3</text><text x="312" y="46">4</text><text x="348" y="46" font-weight="700" fill="#149ddd">5</text><text x="384" y="46">6</text><text x="420" y="46">7</text><text x="456" y="46">8</text><text x="492" y="46">9</text><text x="528" y="46">10</text><text x="564" y="46">11</text><text x="600" y="46">12</text><text x="636" y="46">13</text><text x="672" y="46">14</text><text x="708" y="46">15</text>
+                </g>
+                <rect x="150" y="54" width="576" height="120" fill="#fff" stroke="#e6ecf2"/>
+                <rect x="330" y="54" width="36" height="120" fill="#f5f8fd"/>
+                <rect x="150" y="114" width="576" height="30" fill="#f5f8fd"/>
+                <rect x="330" y="114" width="36" height="30" fill="#149ddd"/>
+                <g stroke="#e6ecf2" stroke-width="1">
+                  <line x1="150" y1="84" x2="726" y2="84"/><line x1="150" y1="114" x2="726" y2="114"/><line x1="150" y1="144" x2="726" y2="144"/>
+                  <line x1="186" y1="54" x2="186" y2="174"/><line x1="222" y1="54" x2="222" y2="174"/><line x1="258" y1="54" x2="258" y2="174"/><line x1="294" y1="54" x2="294" y2="174"/><line x1="330" y1="54" x2="330" y2="174"/><line x1="366" y1="54" x2="366" y2="174"/><line x1="402" y1="54" x2="402" y2="174"/><line x1="438" y1="54" x2="438" y2="174"/><line x1="474" y1="54" x2="474" y2="174"/><line x1="510" y1="54" x2="510" y2="174"/><line x1="546" y1="54" x2="546" y2="174"/><line x1="582" y1="54" x2="582" y2="174"/><line x1="618" y1="54" x2="618" y2="174"/><line x1="654" y1="54" x2="654" y2="174"/><line x1="690" y1="54" x2="690" y2="174"/>
+                </g>
+                <g font-size="12" fill="#272829" text-anchor="end">
+                  <text x="140" y="74">layer 0</text><text x="140" y="104">layer 1</text><text x="140" y="134" font-weight="700" fill="#149ddd">layer 2</text><text x="140" y="164">layer 3</text>
+                </g>
+                <text x="20" y="74" font-size="12" fill="#173b6c" font-weight="700">Layer</text>
+                <text x="20" y="90" font-size="12" fill="#173b6c" font-weight="700">select:</text>
+                <text x="20" y="106" font-size="11" fill="#272829">4 lines,</text>
+                <text x="20" y="121" font-size="11" fill="#272829">one active</text>
+                <text x="150" y="200" font-size="12" fill="#272829">Shift register word for column 5: <tspan font-family="monospace">0000_0000_0010_0000</tspan>. Layer select on JB: <tspan font-family="monospace">0100</tspan>.</text>
+                <text x="150" y="222" font-size="12" fill="#272829">The red, green and blue lines then carry that one LED's three brightness values as PWM.</text>
+                <text x="150" y="250" font-size="12" fill="#5a6570">16 column lines + 4 layer lines + 3 colour lines = 23 lines for 16 × 4 × 3 = 192 channels</text>
+              </svg>
+              <figcaption>Selecting one LED in version 1. The bit patterns are the ones in <code>led_driver_fsm.sv</code> and <code>top_level.sv</code>.</figcaption>
+            </figure>
+            <p><strong>What I did.</strong> I targeted a Xilinx Artix-7 XC7A100T in the CSG324 package, with the pin constraints of a Nexys A7 / Nexys 4 DDR board, and started with <code>top_level.sv</code>. The cube connects through two of the board's Pmod headers (12-pin expansion connectors). Seven signals leave the FPGA on header JA and four on header JB, eleven pins in all. The picture to display is held as one packed array, <code>led_cube[3:0][15:0][23:0]</code>: four layers, sixteen LEDs per layer, 24 bits of colour per LED, 1536 bits in total. The driver reads the array combinationally, so whatever is in the buffer is what the next scan shows.</p>
             <figure class="wide">
               <svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Version 1 block diagram" font-family="Open Sans, Arial, sans-serif">
                 <defs><marker id="gl-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
@@ -212,10 +289,58 @@
               </svg>
               <figcaption>Version 1 block diagram, drawn from the module instantiations and port lists in <code>top_level.sv</code> and <code>led_driver_fsm.sv</code>.</figcaption>
             </figure>
-            <p>The top level holds the picture to display as one packed array, <code>led_cube[3:0][15:0][23:0]</code>: four layers, sixteen LEDs per layer, 24 bits of colour per LED, 1536 bits in total. A small pattern generator fills it. With switch 0 on, it steps through all-white, all-red, all-green and all-blue frames, changing every 4,000,000 clock cycles; the centre button resets it to white. The driver reads the array combinationally, so whatever is in the buffer is what the next scan shows.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>FPGA port</th><th>Signal</th></tr></thead>
+                <tbody>
+                  <tr><td><code>ja[0]</code></td><td>Shift register serial data</td></tr>
+                  <tr><td><code>ja[1]</code></td><td>Shift clock</td></tr>
+                  <tr><td><code>ja[2]</code></td><td>Shift register clear (active low)</td></tr>
+                  <tr><td><code>ja[3]</code></td><td>Output latch</td></tr>
+                  <tr><td><code>ja[4]</code>, <code>ja[5]</code>, <code>ja[6]</code></td><td>Red, green, blue PWM</td></tr>
+                  <tr><td><code>jb[3:0]</code></td><td>One-hot layer select, layers 0 to 3</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p><strong>Why.</strong> Sixteen column lines would use sixteen pins. A serial-in, parallel-out shift register takes its bits one at a time on a single data pin and presents them side by side on its outputs, so sixteen column lines cost four pins: data, clock, clear and latch.</p>
+            <p><strong>Result.</strong> A top level with a frame buffer and a pin plan, and three modules to write.</p>
 
-            <h3 id="v1scan">Version 1: scan timing</h3>
-            <p>The driver lights exactly one LED at a time. For that LED it first loads a 16-bit pattern with a single 1 into the shift register chain, which selects one of the sixteen columns, and then runs the three PWM outputs for a fixed number of clock cycles using that LED's red, green and blue bytes. Then it moves on to the next LED in the layer. A separate counter advances the layer select every 20,833 clock cycles.</p>
+            <h4>Step 2: Shift the column select out on four wires (17 January)</h4>
+            <p><strong>Goal.</strong> Put a 16-bit pattern with a single 1 onto the shift register outputs without the columns ever showing a half-shifted pattern.</p>
+            <p><strong>What I did.</strong> <code>write.sv</code> is a small state machine: one clock with the clear line low, sixteen clocks of data, then a pulse on the latch line. The column pattern is one-hot: LED index 0 gives <code>0000_0000_0000_0001</code>, index 1 gives <code>0000_0000_0000_0010</code>, and so on up to index 15. The four wires are named in the port comments after the usual pins of a serial-in, parallel-out shift register. The shift clock is the inverted system clock, gated so that it only runs during the sixteen data bits.</p>
+            <pre><code>// write.sv
+assign data_clk = (state == write) ? !clk : 0;
+assign data_out = (state == write) ? data_in[index] : 0;</code></pre>
+            <p><strong>Why.</strong> Inverting the clock means data changes on the rising edge of the system clock and is sampled by the shift register half a period later, 100 ns at 5 MHz, so the data is stable when it is sampled. The outputs of the shift register only change when the latch line pulses at the end, which is what keeps a half-shifted pattern off the columns.</p>
+            <p><strong>Result.</strong> <code>write_tb.sv</code>, created the same day, exercises the module in the Vivado simulator, and a waveform layout for it is saved with the project.</p>
+
+            <h4>Step 3: Mix colour with PWM (17 January)</h4>
+            <p><strong>Goal.</strong> Give each colour channel 256 brightness levels from a pin that is only on or off.</p>
+            <p><strong>The concept.</strong> PWM (pulse-width modulation) sets brightness by switching an LED on for a fraction of a fixed period, faster than the eye can follow.</p>
+            <p><strong>What I did.</strong> <code>pwm.sv</code> runs a free 8-bit counter and compares it against the red, green and blue bytes of the current pixel. Each channel is on while the counter is below its byte. The outputs are active low: a 0 turns the channel on.</p>
+            <pre><code>// pwm.sv
+if (pwm_count &lt; pixel[7:0]) begin
+    pwm_red_out &lt;= 0;   // Active Low 0 here
+end else begin
+    pwm_red_out &lt;= 1;
+end</code></pre>
+            <p><strong>Result.</strong> One PWM period is 256 clocks, 51.2 µs at 5 MHz, or about 19.5 kHz. <code>pwm_tb.sv</code> and its waveform layout are in the project.</p>
+
+            <h4>Step 4: The scan controller and its time budget (17 to 26 January)</h4>
+            <p><strong>Goal.</strong> Visit all 64 LEDs sixty times a second.</p>
+            <p><strong>What I did.</strong> <code>led_driver_fsm.sv</code> lights exactly one LED at a time. For that LED it runs the writer from step 2, then the PWM module from step 3 for a fixed number of clocks using that LED's three bytes, then moves to the next LED in the layer. A separate counter advances the layer select every 20,833 clock cycles. The time budget works backwards from the refresh rate:</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Budget step</th><th>Working</th><th>Value in the code</th></tr></thead>
+                <tbody>
+                  <tr><td>Layers per second for a 60 Hz cube</td><td>60 × 4</td><td>240</td></tr>
+                  <tr><td>Clocks per layer</td><td>5,000,000 / 240</td><td><code>MAX_CYCELS_PER_PLANE = 20833</code></td></tr>
+                  <tr><td>Clocks per LED slot</td><td>20,833 / 16</td><td>1302</td></tr>
+                  <tr><td>PWM clocks per slot, leaving room for the writer</td><td>1302 − 12</td><td><code>max_cycles = 1302 - 12</code> = 1290</td></tr>
+                  <tr><td>PWM periods per slot</td><td>1290 / 256</td><td>about 5</td></tr>
+                </tbody>
+              </table>
+            </div>
             <p>Counting states through the three modules, one LED slot takes about 1312 clocks, so sixteen slots take about 21,000 clocks against the 20,833 of the layer timer. The two counters are independent, so the LED index drifts slowly relative to the layer boundary instead of restarting with each layer.</p>
             <figure class="wide">
               <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scan timing" font-family="Open Sans, Arial, sans-serif">
@@ -263,8 +388,6 @@
               </svg>
               <figcaption>Scan timing at three zoom levels, computed from the parameters in <code>led_driver_fsm.sv</code>, <code>write.sv</code> and <code>pwm.sv</code>.</figcaption>
             </figure>
-
-            <h3 id="v1rtl">Version 1: the modules</h3>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>File</th><th>Lines</th><th>Role</th></tr></thead>
@@ -277,37 +400,9 @@
                 </tbody>
               </table>
             </div>
-            <h4>Shifting out the column select</h4>
-            <p>The column pattern is one-hot: LED index 0 gives <code>0000_0000_0000_0001</code>, index 1 gives <code>0000_0000_0000_0010</code>, and so on up to index 15. The writer sends it with four wires, named in the port comments after the usual pins of a serial-in, parallel-out shift register: serial data, shift clock, clear and latch. The shift clock is the inverted system clock, gated so that it only runs during the sixteen data bits. Data therefore changes on the rising edge of the system clock and is sampled by the shift register half a period later.</p>
-            <pre><code>// write.sv
-assign data_clk = (state == write) ? !clk : 0;
-assign data_out = (state == write) ? data_in[index] : 0;</code></pre>
-            <p>The outputs of the shift register only change when the latch line pulses at the end, so the columns never show a half-shifted pattern.</p>
-            <h4>PWM for colour</h4>
-            <p>PWM (pulse-width modulation) sets brightness by switching an LED on for a fraction of a fixed period. Each colour channel is on while an 8-bit counter is below that channel's byte, which gives 256 brightness levels per colour. The outputs are active low: a 0 turns the channel on.</p>
-            <pre><code>// pwm.sv
-if (pwm_count &lt; pixel[7:0]) begin
-    pwm_red_out &lt;= 0;   // Active Low 0 here
-end else begin
-    pwm_red_out &lt;= 1;
-end</code></pre>
-            <h4>Pmod pinout</h4>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>FPGA port</th><th>Signal</th></tr></thead>
-                <tbody>
-                  <tr><td><code>ja[0]</code></td><td>Shift register serial data</td></tr>
-                  <tr><td><code>ja[1]</code></td><td>Shift clock</td></tr>
-                  <tr><td><code>ja[2]</code></td><td>Shift register clear (active low)</td></tr>
-                  <tr><td><code>ja[3]</code></td><td>Output latch</td></tr>
-                  <tr><td><code>ja[4]</code>, <code>ja[5]</code>, <code>ja[6]</code></td><td>Red, green, blue PWM</td></tr>
-                  <tr><td><code>jb[3:0]</code></td><td>One-hot layer select, layers 0 to 3</td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <h3 id="v1impl">Version 1: build results</h3>
-            <p>The project was built in Vivado 2019.2. The numbers below are from the reports of the last implementation run, dated 26 January 2022.</p>
+            <p>A small pattern generator in the top level fills the frame buffer. With switch 0 on, it steps through all-white, all-red, all-green and all-blue frames, changing every 4,000,000 clock cycles (0.8 s); the centre button resets it to white.</p>
+            <p><strong>Why.</strong> Fixing the refresh rate first and deriving the rest means one clock, from the Xilinx clocking wizard (100 MHz in, 5 MHz out), sets every time in the design.</p>
+            <p><strong>Result.</strong> The project was built in Vivado 2019.2. The repository keeps four bitstreams from that month, each a different demo pattern: <code>Checker</code> (17 January), <code>Brightness</code> and <code>EitherSide</code> (18 January) and <code>Full_Cube_Flash</code> (25 January). The numbers below are from the reports of the last implementation run, dated 26 January 2022. The stills at the top of the page and the results video show the cube running from the FPGA.</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Item</th><th>Value</th><th>Report</th></tr></thead>
@@ -323,15 +418,82 @@ end</code></pre>
                 </tbody>
               </table>
             </div>
-            <p>The repository also keeps four bitstreams from that month, each a different demo pattern: <code>Checker</code>, <code>Brightness</code>, <code>EitherSide</code> and <code>Full_Cube_Flash</code>.</p>
-            <h4>Simulation</h4>
-            <p>Each module has its own testbench (<code>write_tb</code>, <code>pwm_tb</code>, <code>led_driver_fsm_tb</code>, <code>top_level_tb</code>) and a saved waveform layout for the Vivado simulator. The driver testbench loads an all-white frame, pulses start, and lets the scan run so the shift and PWM waveforms can be inspected.</p>
+            <p>Each module has its own testbench (<code>write_tb</code>, <code>pwm_tb</code>, <code>led_driver_fsm_tb</code>, <code>top_level_tb</code>) and a saved waveform layout. The driver testbench loads an all-white frame, pulses start, and lets the scan run so the shift and PWM waveforms can be inspected.</p>
+            <div class="note">Version 1 met its targets with 0.16 % of the FPGA's lookup tables and 195 ns of timing slack. Its two costs are structural: the logic between the FPGA and the cube lives on breadboards, and scanning one LED at a time gives each LED 1290 of every 83,332 clocks, about 1.5 % of the time. Version 2 removes both.</div>
 
-            <h3 id="v2plex">Version 2: charlieplexing</h3>
-            <p>Version 2 removes the FPGA, the shift registers and the layer drivers. An Arduino Nano drives the LEDs directly using charlieplexing. In general, charlieplexing uses the fact that a microcontroller pin has three states: driven high, driven low, or switched to an input so that it floats. To light one LED, one pin is driven high, one is driven low and all the others float. Because an LED only conducts in one direction, each ordered pair of pins can address its own LED, so N pins can address N × (N − 1) LEDs.</p>
-            <p>This cube uses sixteen pins, D2 to D13 and A0 to A3. Sixteen pins could address 240 LEDs; the cube needs 192.</p>
-            <h4>How the pins are shared out</h4>
-            <p>Each of the sixteen vertical columns of the cube has four wires, and each column's connector gets a different set of four pins. The sets are chosen so that every column takes exactly one pin from each of four groups, and no two columns have more than one pin in common. I checked both properties against the netlist exported from the schematic.</p>
+            <h4>Step 5: A different way to address LEDs: charlieplexing (30 July)</h4>
+            <p><strong>Goal.</strong> Drive the same 192 channels with no external logic at all.</p>
+            <p><strong>The concept.</strong> In general, charlieplexing uses the fact that a microcontroller pin has three states: driven high, driven low, or switched to an input so that it floats. To light one LED, one pin is driven high, one is driven low and all the others float. Because an LED only conducts in one direction, each ordered pair of pins can address its own LED, so N pins can address N × (N − 1) LEDs. Two pins address two LEDs wired back to back; three pins address six; sixteen address 240.</p>
+            <p><strong>What I did.</strong> I based version 2 on Asher Glick's open-source charlieplexed cube library, whose files appear in the project on 30 July. It uses sixteen pins of an Arduino Nano, D2 to D13 and A0 to A3. Sixteen pins could address 240 LEDs; the cube needs 192. Each of the cube's sixteen vertical columns gets four wires. Inside one column there are four RGB LEDs, so twelve colour channels, and four wires give exactly 4 × 3 = 12 ordered pairs. The figure shows one real column.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The twelve LED channels between the four wires of column J0,0" font-family="Open Sans, Arial, sans-serif">
+                <defs>
+                  <marker id="gl-arr6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#149ddd"/></marker>
+                </defs>
+                <rect width="760" height="340" fill="#fff"/>
+                <text x="20" y="24" font-size="13" font-weight="700" fill="#173b6c">Column J0,0: four wires, twelve channels</text>
+                <g stroke="#e6ecf2" stroke-width="2.5">
+                  <line x1="90" y1="80" x2="90" y2="280"/><line x1="410" y1="80" x2="410" y2="280"/><line x1="90" y1="280" x2="410" y2="280"/>
+                  <line x1="90" y1="80" x2="410" y2="280"/><line x1="410" y1="80" x2="90" y2="280"/>
+                </g>
+                <line x1="118" y1="80" x2="380" y2="80" stroke="#149ddd" stroke-width="3.5" marker-end="url(#gl-arr6)"/>
+                <g font-size="11" fill="#272829" text-anchor="middle">
+                  <text x="250" y="68" font-weight="700" fill="#149ddd">D5 → D9: z0 blue</text>
+                  <text x="250" y="98">D9 → D5: z1 red</text>
+                  <rect x="196" y="262" width="108" height="36" fill="#fff"/>
+                  <text x="250" y="276">D13 → A3: z2 blue</text>
+                  <text x="250" y="292">A3 → D13: z3 red</text>
+                  <rect x="36" y="162" width="108" height="36" fill="#fff"/>
+                  <text x="90" y="176">A3 → D5: z1 blue</text>
+                  <text x="90" y="192">D5 → A3: z2 red</text>
+                  <rect x="356" y="162" width="108" height="36" fill="#fff"/>
+                  <text x="410" y="176">D13 → D9: z0 red</text>
+                  <text x="410" y="192">D9 → D13: z3 blue</text>
+                  <rect x="112" y="112" width="116" height="36" fill="#fff"/>
+                  <text x="170" y="126">D13 → D5: z1 green</text>
+                  <text x="170" y="142">D5 → D13: z3 green</text>
+                  <rect x="272" y="112" width="116" height="36" fill="#fff"/>
+                  <text x="330" y="126">A3 → D9: z0 green</text>
+                  <text x="330" y="142">D9 → A3: z2 green</text>
+                </g>
+                <g font-size="13" font-weight="700" text-anchor="middle">
+                  <circle cx="90" cy="80" r="26" fill="#149ddd"/><text x="90" y="85" fill="#fff">D5</text>
+                  <circle cx="410" cy="80" r="26" fill="#173b6c"/><text x="410" y="85" fill="#fff">D9</text>
+                  <circle cx="410" cy="280" r="26" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="410" y="285" fill="#173b6c">D13</text>
+                  <circle cx="90" cy="280" r="26" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="90" y="285" fill="#173b6c">A3</text>
+                </g>
+                <rect x="500" y="60" width="240" height="240" rx="8" fill="#f5f8fd"/>
+                <text x="516" y="86" font-size="13" font-weight="700" fill="#173b6c">Worked example</text>
+                <text x="516" y="108" font-size="12" fill="#272829">Light the blue channel of the</text>
+                <text x="516" y="124" font-size="12" fill="#272829">bottom LED (z = 0):</text>
+                <text x="516" y="152" font-size="12" fill="#272829"><tspan font-weight="700" fill="#149ddd">D5</tspan>: output, high</text>
+                <text x="516" y="172" font-size="12" fill="#272829"><tspan font-weight="700" fill="#173b6c">D9</tspan>: output, low</text>
+                <text x="516" y="192" font-size="12" fill="#272829">other 14 pins: inputs (floating)</text>
+                <text x="516" y="222" font-size="12" fill="#272829">The LED wired the other way</text>
+                <text x="516" y="238" font-size="12" fill="#272829">across the same two wires</text>
+                <text x="516" y="254" font-size="12" fill="#272829">(z1 red, D9 → D5) is reverse</text>
+                <text x="516" y="270" font-size="12" fill="#272829">biased and stays dark.</text>
+              </svg>
+              <figcaption>Each line between two wires carries two LED channels, one in each direction. Labels read "high pin → low pin". The pairs are from the <code>flushBuffer()</code> table in the library, translated to Arduino pin names through <code>mappings.h</code>.</figcaption>
+            </figure>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>LED height in the column</th><th>Blue: high → low</th><th>Green: high → low</th><th>Red: high → low</th></tr></thead>
+                <tbody>
+                  <tr><td>z = 0</td><td>D5 → D9</td><td>A3 → D9</td><td>D13 → D9</td></tr>
+                  <tr><td>z = 1</td><td>A3 → D5</td><td>D13 → D5</td><td>D9 → D5</td></tr>
+                  <tr><td>z = 2</td><td>D13 → A3</td><td>D9 → A3</td><td>D5 → A3</td></tr>
+                  <tr><td>z = 3</td><td>D9 → D13</td><td>D5 → D13</td><td>A3 → D13</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Each LED's three colours share one wire as their low side and use the other three wires as their high sides, and each of the four LEDs in the column takes a different wire as its low side.</p>
+            <p><strong>Why the other LEDs stay dark.</strong> With D5 high and D9 low there are also roundabout paths from D5 to D9 through a third, floating wire, for example D5 to A3 and then A3 to D9. Each such path passes through two LEDs in series. In general, two LEDs in series need roughly twice the forward voltage of one, and the single LED directly across the two driven pins holds the voltage between them below that, so the indirect paths carry almost no current.</p>
+            <p><strong>Result.</strong> A wiring rule: four wires per column and three states per pin. The rest of the work is choosing which four pins each column gets.</p>
+
+            <h4>Step 6: Put the pin assignment into copper (3 to 16 August)</h4>
+            <p><strong>Goal.</strong> A board that connects sixteen four-wire columns to sixteen Nano pins so that the library's pin map is true.</p>
+            <p><strong>What I did.</strong> Each column's connector gets a different set of four pins. The sets are chosen so that every column takes exactly one pin from each of four groups, and no two columns have more than one pin in common. I checked both properties against the netlist exported from the schematic.</p>
             <figure class="wide">
               <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pin sets for each cube column" font-family="Open Sans, Arial, sans-serif">
                 <rect width="760" height="330" fill="#fff"/>
@@ -359,22 +521,8 @@ end</code></pre>
               </svg>
               <figcaption>The four Arduino pins on each column connector, read from the KiCad netlist. Rows share a pin from D2 to D5, columns share a pin from D6 to D9, and the last two pins are arranged so that no pair repeats.</figcaption>
             </figure>
-            <p>Inside one column there are four RGB LEDs, so twelve colour channels, and four wires give exactly 4 × 3 = 12 ordered pairs. The firmware's mapping for column J0,0 shows how they are used:</p>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>LED height in the column</th><th>Blue: high → low</th><th>Green: high → low</th><th>Red: high → low</th></tr></thead>
-                <tbody>
-                  <tr><td>z = 0</td><td>D5 → D9</td><td>A3 → D9</td><td>D13 → D9</td></tr>
-                  <tr><td>z = 1</td><td>A3 → D5</td><td>D13 → D5</td><td>D9 → D5</td></tr>
-                  <tr><td>z = 2</td><td>D13 → A3</td><td>D9 → A3</td><td>D5 → A3</td></tr>
-                  <tr><td>z = 3</td><td>D9 → D13</td><td>D5 → D13</td><td>A3 → D13</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p>Each LED's three colours share one wire as their low side and use the other three wires as their high sides, and each of the four LEDs in the column takes a different wire as its low side. (Pin pairs are from the <code>flushBuffer()</code> table in the library, translated to Arduino pin names through <code>mappings.h</code>.)</p>
-
-            <h3 id="v2pcb">Version 2: the PCB</h3>
-            <p>The board is a carrier that turns that pin assignment into copper. It holds a socket for an Arduino Nano and sixteen four-pad positions on the cube's 4 × 4 grid, one under each column, and nothing else: there are no driver chips and no resistors in the board file. Everything that selects an LED happens in the microcontroller.</p>
+            <p>The second property is the one that makes the cube work. A pair of pins identifies one LED channel only if that pair appears together in one column and nowhere else. If two columns shared two pins, driving that pair would light an LED in both. With at most one pin shared, the sixteen columns use 16 × 12 = 192 distinct ordered pairs out of the 240 available, one per channel.</p>
+            <p>The board is a carrier that turns that assignment into copper. It holds a socket for an Arduino Nano and sixteen four-pad positions on the cube's 4 × 4 grid, one under each column, with the four pads of each position at the corners of a 10 mm square, and nothing else: there are no driver chips and no resistors in the board file. Everything that selects an LED happens in the microcontroller.</p>
             <figure class="wide">
               <img src="../assets/img/projects/galina/v2_schematic.png" alt="Schematic of the version 2 carrier board">
               <figcaption>Version 2 schematic, exported from the KiCad project: sixteen column connectors and the Arduino Nano.</figcaption>
@@ -398,13 +546,44 @@ end</code></pre>
                 <figcaption>Top copper (left) and bottom copper (right), rendered from the Gerber files.</figcaption>
               </figure>
               <figure>
-                <img src="../assets/img/projects/galina/v2_pcb_render.png" alt="3D render of the version 2 board">
+                <img src="../assets/img/projects/galina/v2_pcb_render.png" alt="3D render of the bare board from the KiCad file">
                 <figcaption>3D render of the bare board from the KiCad file. The two rows of small pads are the Nano socket.</figcaption>
               </figure>
             </div>
+            <p><strong>Refining the layout for the etcher.</strong> KiCad's automatic backups keep the first complete layout, which I exported on 13 August as a file set for a desktop CNC etcher. Over the next three days I routed every column again with larger pads and without the one via.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th></th><th>First layout (13 to 14 August)</th><th>Final layout (16 August)</th></tr></thead>
+                <tbody>
+                  <tr><td>Column pads</td><td>1.07 × 1.8 mm ovals, 0.9 mm holes</td><td>2.5 mm round, 1.05 mm holes</td></tr>
+                  <tr><td>Vias</td><td>1 (3 mm pad, 1.5 mm hole)</td><td>0</td></tr>
+                  <tr><td>Track segments</td><td>398</td><td>536</td></tr>
+                  <tr><td>Outline</td><td>111 × 96 mm</td><td>111 × 98 mm</td></tr>
+                  <tr><td>Track width</td><td>0.457 mm</td><td>0.457 mm</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <figure class="wide">
+              <img src="../assets/img/projects/galina/v2_pcb_before_after.png" alt="The first and final layouts of the version 2 board side by side">
+              <figcaption>Before and after: the layout in the 14 August backup (left) and the final board (right), both plotted from the KiCad files. Red is top copper, blue is bottom copper. The pads on the right are more than twice as wide.</figcaption>
+            </figure>
+            <p><strong>Why.</strong> The board is wired to suit the library: the copy of <code>mappings.h</code> in the project is unchanged from the day the library was added, and the column table above agrees with it, so the display code runs as it came. On the layout, in general a board made on a desktop etcher has no plating inside its holes, so each pad has to be large enough to solder a wire to by hand and each via has to be bridged with a soldered wire. Larger pads and no vias suit that process.</p>
+            <p><strong>Result.</strong> A two-layer board with one track width, no vias and no components other than the Nano socket. The final Gerber files are dated 16 August.</p>
 
-            <h3 id="v2fw">Version 2: firmware</h3>
-            <p>The firmware is a PlatformIO project for the Arduino Nano (ATmega328P, new bootloader). The display driver and the drawing and animation code are Asher Glick's open-source charlieplexed cube library, which I integrated with this board; see the credits below. This is how it works.</p>
+            <h4>Step 7: Jig, lattice and case (14 to 18 August)</h4>
+            <p><strong>Goal.</strong> Solder 64 LEDs into a straight, free-standing lattice, and give the board a case.</p>
+            <p><strong>What I did.</strong> The cube has no frame: the LED leads are soldered to each other and to straight wires. I drew a soldering jig in SolidWorks that holds the LEDs in a 4 × 4 grid while each layer is soldered. It is three parts (<code>LED_Jig_Base</code>, <code>LED_Holder_Jig</code> and <code>LED_Jig</code>), exported on 14 August as DXF outlines for laser cutting. I also modelled a two-part case and cover for the PCB and exported them as STL files for 3D printing on 18 August.</p>
+            <figure class="narrow">
+              <img src="../assets/img/projects/galina/lattice_led_probe_test.jpg" alt="One LED in the lattice lit by touching a lead to its wires">
+              <figcaption>Checking a single LED in the lattice by touching a powered lead to its wires (frame from a short build clip).</figcaption>
+            </figure>
+            <p><strong>Why.</strong> In general, a jig matters for a build like this because the lattice is its own structure: an LED soldered out of line stays out of line.</p>
+            <p><strong>Result.</strong> A free-standing lattice with four wires coming down from each column to the board.</p>
+
+            <h4>Step 8: Bring up the firmware (30 July to 19 August)</h4>
+            <p><strong>Goal.</strong> Get the library running on my board and confirm the mapping one LED at a time.</p>
+            <p><strong>What I did.</strong> The firmware is a PlatformIO project for the Arduino Nano (ATmega328P, new bootloader). The display driver and the drawing and animation code are Asher Glick's library, which I integrated with this board; see the credits below. For bring-up, <code>Firmware.ino</code> has a single-LED test routine, <code>randomLed()</code>, which draws one LED, flushes the buffer and waits 100 ms. In the saved file it is set to the fixed position (0, 0, 0), so it holds one known LED on.</p>
+            <p>This is how the library drives the cube:</p>
             <ol>
               <li><strong>Draw buffer.</strong> Animations draw into a 192-byte buffer, one brightness byte per colour channel, indexed as <code>colour × 64 + x × 16 + y × 4 + z</code>. The library provides drawing calls for single LEDs, lines, filled boxes, hollow boxes, box outlines and box walls.</li>
               <li><strong>Flush.</strong> <code>flushBuffer()</code> walks the buffer and builds a circular linked list holding only the channels that are lit. Each entry stores the high pin, the low pin and the brightness.</li>
@@ -426,12 +605,20 @@ end</code></pre>
                 </tbody>
               </table>
             </div>
-            <p>In the file as last saved, <code>loop()</code> calls <code>trifade</code>.</p>
+            <p><strong>Why.</strong> The linked list in the flush step is what changes the brightness picture from version 1. Version 1 gave every LED a fixed slot whether it was lit or not. Here a frame with twelve channels lit shares the time among twelve entries, not 192.</p>
+            <p><strong>Result.</strong> Animations running on the board. In the file as last saved, <code>loop()</code> calls <code>trifade</code>.</p>
 
-            <h3 id="mech">Jig and enclosure</h3>
-            <p>The cube itself is free-standing: the LED leads are soldered to each other and to straight wires, with no frame. I drew a soldering jig in SolidWorks that holds the LEDs in a 4 × 4 grid while each layer is soldered. It is three parts (<code>LED_Jig_Base</code>, <code>LED_Holder_Jig</code> and <code>LED_Jig</code>), exported as DXF outlines for laser cutting. For version 2 I also modelled a two-part case and cover for the PCB and exported them as STL files for 3D printing.</p>
+            <h3 id="learned">What I learned</h3>
+            <ul>
+              <li><strong>With one-at-a-time scanning, brightness is set by the number of slots, not by logic speed.</strong> Version 1 met its 60 Hz target with 195 ns of timing slack and each LED still had about 1.5 % of the time. Version 2's display list shares time only among the channels that are lit.</li>
+              <li><strong>Working backwards from the refresh rate gives every other number.</strong> 60 Hz fixed the layer time, the slot time and the PWM window in turn, and the same arithmetic gives the PWM frequency (19.5 kHz) and the five PWM periods per slot.</li>
+              <li><strong>Charlieplexing trades parts for a constraint on the pin assignment.</strong> The FPGA version needed a shift register chain and two breadboards; the second version needs no chips, on the condition that no two columns share more than one pin. I verified that condition on the netlist.</li>
+              <li><strong>Wiring the board to an existing library's pin map keeps the software untouched.</strong> The board's sixteen pin sets follow <code>mappings.h</code>, and that file runs as it came.</li>
+              <li><strong>Pad size and via count belong to the fabrication method.</strong> Preparing the board for a desktop etcher took the layout from 1.07 mm pads and one via to 2.5 mm pads and none, and that meant routing all sixteen columns again.</li>
+              <li><strong>Prove one LED before running an animation.</strong> A routine that holds a single LED at a fixed position is the smallest test that shows a column's wiring and the pin map agree.</li>
+            </ul>
 
-            <h3 id="calc">Design numbers worked out</h3>
+            <h3 id="calc">Reference: design numbers</h3>
             <p>Every row follows from a constant in the source files. For version 2 the timer rates assume the 16 MHz clock that the library's own comments use.</p>
             <div class="table-wrap">
               <table>
@@ -471,7 +658,7 @@ end</code></pre>
               </table>
             </div>
 
-            <h3 id="status">Status</h3>
+<h3 id="status">Status</h3>
             <p>Both versions work. Version 1 has four demo patterns; the version 2 firmware has eight animation routines.</p>
 
             <h3 id="role">My role</h3>

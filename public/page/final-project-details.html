@@ -44,6 +44,7 @@
 
     <!-- Template Main CSS File -->
     <link href="../assets/css/style.css" rel="stylesheet">
+    <link href="../assets/css/project-docs.css" rel="stylesheet">
 </head>
 
 <body>
@@ -121,6 +122,357 @@
         </section>
         <!-- End Main Details Section -->
         <section id="resume" class="resume">
+            <div class="container" style="margin-bottom: 40px;">
+                <div class="project-docs">
+                    <h3 id="summary" style="margin-top: 0;">Project summary</h3>
+                    <div class="toc">
+                        <b>Contents</b>
+                        <ol>
+                            <li><a href="#summary">What it is</a></li>
+                            <li><a href="#glance">At a glance</a></li>
+                            <li><a href="#philosophy">Design philosophy</a></li>
+                            <li><a href="#system">The vehicle in one picture</a></li>
+                            <li><a href="#stages">The build in seven stages</a></li>
+                            <li><a href="#wrong">Problems we solved</a></li>
+                            <li><a href="#learned">What I learned</a></li>
+                            <li><a href="#status">Status, my role and credits</a></li>
+                        </ol>
+                    </div>
+
+                    <p>
+                        Oliya is a full-size electric ATV that my project partner Raiphy and I designed and built
+                        in one semester, starting from a pile of recycled office desks. The desks became a
+                        MIG-welded steel frame of about 50 lb, and the first week of the build was the first time I
+                        had welded.
+                        The first time the finished vehicle moved under its own power, the steering came apart
+                        and there was not enough torque to drive it through a turn. Within 48 hours we had added
+                        a second chain reduction and repaired the steering, and it rode smoothly.
+                    </p>
+                    <figure class="wide">
+                        <img src="../assets/img/progress/final_project/cad/oliya-0.png"
+                            alt="CAD model of the Oliya electric ATV">
+                        <figcaption>The SolidWorks model of the vehicle. The open bay in the middle of the frame
+                            is for the battery.</figcaption>
+                    </figure>
+                    <p>
+                        This summary is a guide to the long build log underneath, which is my original
+                        week-by-week write-up for MIT's How to Make (Almost) Anything (fall 2022). The log has
+                        the photos and videos; this part says what was built, in what order, what failed and
+                        what I took from it.
+                    </p>
+
+                    <h3 id="glance">At a glance</h3>
+                    <div class="stats">
+                        <div class="stat"><b>10 kW</b><span>three-phase brushless motor</span></div>
+                        <div class="stat"><b>about 50 lb</b><span>bare frame, from recycled desk tubing</span></div>
+                        <div class="stat"><b>4</b><span>shock absorbers: two front, two rear</span></div>
+                        <div class="stat"><b>2 stages</b><span>of #50 chain: 9T to 24T, then 10T to 37T</span></div>
+                        <div class="stat"><b>15 mph</b><span>design top speed with the final gearing</span></div>
+                        <div class="stat"><b>48 hours</b><span>from barely drivable to smooth riding</span></div>
+                    </div>
+                    <p>
+                        The design target for the whole vehicle was roughly 250 lb.
+                    </p>
+
+                    <h3 id="philosophy">Design philosophy</h3>
+                    <p>
+                        Six principles shaped the mechanical design. Each one comes from a decision I recorded in the design sections of the log.
+                    </p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Principle</th>
+                                    <th>How I applied it</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><b>Put the strength where the loads enter.</b></td>
+                                    <td>The frame is triangulated around the front and rear shock mounts and is strongest at the front. I over-engineered it on purpose: I had never done a CAD or a structure of this magnitude.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Design for the tools we had.</b></td>
+                                    <td>The frame is recycled box tubing cut on a cold saw and MIG welded. The rear arm needs only simple flat cuts and welds that are easy to make, and the front suspension needs just three mounting points per side.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Keep the powertrain in one moving assembly.</b></td>
+                                    <td>The motor, the chain drive and the axle all sit on the rear suspension arm, because the axle moves relative to the frame. The motor is close to the pivot to limit the arm's rotational inertia.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Buy the hard mechanism and design around it.</b></td>
+                                    <td>I bought a go-kart tie rod steering kit, which gives Ackermann geometry, and modelled the steering assembly around it.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Make the CAD parametric where parts repeat.</b></td>
+                                    <td>One SolidWorks sprocket model generates a sprocket from the chain pitch and tooth count. All three sprockets I cut came from it.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Treat the CAD as a guideline.</b></td>
+                                    <td>At this scale many things had to be designed flexibly. Much of the frame and suspension matches the model almost exactly, and the final fit-up welds were made on the real chassis.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 id="system">The vehicle in one picture</h3>
+                    <p>
+                        The vehicle is four assemblies bolted or welded to one frame. The battery sits in the
+                        frame and feeds a motor controller, which turns its DC into the three-phase drive for
+                        the motor. The motor, both chain stages and the rear axle all sit on the rear suspension
+                        arm, so they move together when the rear wheels go over a bump. The front wheels hang on
+                        two independent arms and are steered from the handlebars through a go-kart tie rod kit.
+                        The dashboard holds the emergency stop, the light and signal switches and the audio
+                        system.
+                    </p>
+                    <figure class="wide">
+                        <svg viewBox="0 0 840 470" xmlns="http://www.w3.org/2000/svg" role="img"
+                            aria-label="System diagram of the ATV" font-family="Arial, Helvetica, sans-serif">
+                            <defs>
+                                <marker id="fpa" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+                                    <path d="M0,0 L9,4.5 L0,9 z" fill="#173b6c" />
+                                </marker>
+                            </defs>
+                            <rect width="840" height="470" fill="#ffffff" />
+                            <!-- regions -->
+                            <rect x="10" y="12" width="296" height="150" rx="8" fill="none" stroke="#e6ecf2" stroke-width="2" />
+                            <rect x="316" y="12" width="514" height="150" rx="8" fill="none" stroke="#e6ecf2" stroke-width="2" />
+                            <rect x="10" y="174" width="820" height="134" rx="8" fill="none" stroke="#e6ecf2" stroke-width="2" />
+                            <rect x="10" y="320" width="820" height="138" rx="8" fill="none" stroke="#e6ecf2" stroke-width="2" />
+                            <g font-size="13" fill="#5a6570">
+                                <text x="22" y="32">Frame: recycled steel box tubing, MIG welded</text>
+                                <text x="328" y="32">Rear suspension arm (two shock absorbers): everything here moves with the axle</text>
+                                <text x="22" y="194">Front end: two independent arms (two shock absorbers) and steering</text>
+                                <text x="22" y="340">Dashboard</text>
+                            </g>
+                            <g fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5">
+                                <rect x="24" y="62" width="110" height="76" rx="6" />
+                                <rect x="330" y="62" width="110" height="76" rx="6" />
+                                <rect x="462" y="62" width="110" height="76" rx="6" />
+                                <rect x="594" y="62" width="110" height="76" rx="6" />
+                                <rect x="726" y="62" width="92" height="76" rx="6" />
+                                <rect x="24" y="214" width="150" height="72" rx="6" />
+                                <rect x="234" y="214" width="170" height="72" rx="6" />
+                                <rect x="464" y="214" width="170" height="72" rx="6" />
+                                <rect x="694" y="214" width="124" height="72" rx="6" />
+                                <rect x="24" y="360" width="200" height="76" rx="6" />
+                                <rect x="284" y="360" width="150" height="76" rx="6" />
+                                <rect x="494" y="360" width="150" height="76" rx="6" />
+                                <rect x="704" y="360" width="114" height="76" rx="6" />
+                            </g>
+                            <rect x="172" y="62" width="122" height="76" rx="6" fill="#173b6c" />
+                            <g fill="#272829" text-anchor="middle" font-size="13">
+                                <text x="79" y="96" font-weight="700">Battery</text>
+                                <text x="79" y="114" font-size="11.5">centre bay</text>
+                                <text x="385" y="90" font-weight="700">Motor</text>
+                                <text x="385" y="107" font-size="11.5">10 kW, 3-phase</text>
+                                <text x="385" y="122" font-size="11.5">brushless</text>
+                                <text x="517" y="90" font-weight="700">Chain stage 1</text>
+                                <text x="517" y="107" font-size="11.5">9T to 24T</text>
+                                <text x="517" y="122" font-size="11.5">#50 chain</text>
+                                <text x="649" y="90" font-weight="700">Chain stage 2</text>
+                                <text x="649" y="107" font-size="11.5">10T to 37T</text>
+                                <text x="649" y="122" font-size="11.5">#50 chain</text>
+                                <text x="772" y="96" font-weight="700">Rear axle</text>
+                                <text x="772" y="114" font-size="11.5">two wheels</text>
+                                <text x="99" y="246" font-weight="700">Handlebars</text>
+                                <text x="99" y="264" font-size="11.5">and stem, from a bike</text>
+                                <text x="319" y="240" font-weight="700">Steering shaft</text>
+                                <text x="319" y="257" font-size="11.5">lathe-turned adapter</text>
+                                <text x="319" y="272" font-size="11.5">in a bearing</text>
+                                <text x="549" y="240" font-weight="700">Go-kart steering kit</text>
+                                <text x="549" y="257" font-size="11.5">rack, pinion and tie rods</text>
+                                <text x="549" y="272" font-size="11.5">Ackermann geometry</text>
+                                <text x="756" y="246" font-weight="700">Front hubs</text>
+                                <text x="756" y="264" font-size="11.5">two wheels</text>
+                                <text x="124" y="386" font-weight="700">Controls on the panel</text>
+                                <text x="124" y="403" font-size="11.5">emergency stop, headlight and</text>
+                                <text x="124" y="418" font-size="11.5">signal switches, aux in, volume</text>
+                                <text x="359" y="392" font-weight="700">Audio control board</text>
+                                <text x="359" y="410" font-size="11.5">input, volume, mixer</text>
+                                <text x="569" y="386" font-weight="700">Amplifier boards</text>
+                                <text x="569" y="403" font-size="11.5">one per speaker,</text>
+                                <text x="569" y="418" font-size="11.5">two bridged LM386s</text>
+                                <text x="761" y="392" font-weight="700">Speakers</text>
+                                <text x="761" y="410" font-size="11.5">in a printed case</text>
+                            </g>
+                            <g fill="#ffffff" text-anchor="middle">
+                                <text x="233" y="90" font-size="13" font-weight="700">Motor controller</text>
+                                <text x="233" y="107" font-size="11.5">invert-her (Raiphy)</text>
+                                <text x="233" y="122" font-size="11.5">VESC firmware</text>
+                            </g>
+                            <g stroke="#173b6c" stroke-width="1.8" fill="none">
+                                <path d="M134,100 H172" marker-end="url(#fpa)" />
+                                <path d="M294,100 H330" marker-end="url(#fpa)" />
+                                <path d="M440,100 H462" marker-end="url(#fpa)" />
+                                <path d="M572,100 H594" marker-end="url(#fpa)" />
+                                <path d="M704,100 H726" marker-end="url(#fpa)" />
+                                <path d="M174,250 H234" marker-end="url(#fpa)" />
+                                <path d="M404,250 H464" marker-end="url(#fpa)" />
+                                <path d="M634,250 H694" marker-end="url(#fpa)" />
+                                <path d="M224,398 H284" marker-end="url(#fpa)" />
+                                <path d="M434,398 H494" marker-end="url(#fpa)" />
+                                <path d="M644,398 H704" marker-end="url(#fpa)" />
+                            </g>
+                            <g fill="#173b6c" font-size="11.5" text-anchor="middle">
+                                <text x="153" y="56">DC</text>
+                                <text x="312" y="56">3-phase</text>
+                            </g>
+                        </svg>
+                        <figcaption>System diagram drawn from the build log and the project's README. The chain
+                            stages are shown as built after the redesign in stage 6.</figcaption>
+                    </figure>
+
+                    <h3 id="stages">The build in seven stages</h3>
+                    <p>
+                        Each stage names the part of the log below that covers it in full.
+                    </p>
+                    <ol>
+                        <li><b>Design the vehicle in CAD</b> (log: "The Design"). I modelled four assemblies in
+                            SolidWorks: frame, front suspension, rear suspension and steering. The frame is
+                            triangulated around the shock mounts and has an open bay sized for the battery. The
+                            front suspension is modelled on a double wishbone, which needs only three mounting
+                            points per side. I put the powertrain on the rear suspension arm, because the axle moves relative to
+                            the frame, and placed the motor close to the arm's pivot to limit the arm's
+                            rotational inertia.</li>
+                        <li><b>Weld the frame</b> (log: Weeks 1 to 6). We cut desks into stock tubing with an
+                            angle grinder, got MIG welding training at D-Lab, cut each tube to length and angle
+                            on a cold saw, and ground the paint off every tube before welding, which took about
+                            20 minutes a piece. I split the frame into eight numbered weld groups plus
+                            connecting tubes called bridges, labelled them in the CAD and tracked them in a
+                            spreadsheet cut list, so that the two of us could work on different groups at the
+                            same time. Raiphy reinforced the suspension mount areas with solid round bar.</li>
+                        <li><b>Build the suspension arms</b> (log: Weeks 7 to 9). I cut, shaped and welded the
+                            rear arm and water-jet cut the suspension arm mounts. Raiphy built the two front
+                            arms. Partway through, welding to the CAD stopped matching the real frame, so we left
+                            the last welds until the chassis was together.</li>
+                        <li><b>Assemble a rolling chassis</b> (log: Week 10). We set a deadline of Thanksgiving
+                            for a chassis that rolls. The arms went on with 1/2 inch threaded rod, the remaining
+                            welds were finished in place, and it rolled on time.</li>
+                        <li><b>Steering, battery and motor controller</b> (log: "Starting Steering" and
+                            "Steering Assembly Complete"). I
+                            water-jet cut a plate that is welded to the front of the frame, turned an adapter on
+                            the lathe so the go-kart steering shaft fits a bearing, and mounted handlebars and a
+                            stem taken from a recycled bike. Raiphy integrated the battery and his motor
+                            controller.</li>
+                        <li><b>First drive and the 48-hour rework</b> (log: "It Moves" and "The Night is Darkest Before the Dawn"). The
+                            first drive exposed the two failures described in the next section. I designed a
+                            second reduction stage that mounts on the motor plate already welded to the arm, and
+                            Raiphy repaired the steering. The sprockets are my own parts: a parametric SolidWorks
+                            model generates one from the chain pitch and tooth count, and I water-jet cut the 9T,
+                            10T and 24T sprockets from 3/8 inch steel plate (log: "Sprocket").</li>
+                        <li><b>Dashboard and audio</b> (log: "Dashboard Mount", "Speaker Case", "Speakers",
+                            "Waveform Display"). I designed the dashboard panel, redesigned my audio boards as
+                            separate modules, milled them, and printed a speaker case in white ABS. The panel fit
+                            the first time it was made.</li>
+                    </ol>
+
+                    <div class="note">
+                        <b>Worked example: the gear ratio before and after.</b> A chain reduction multiplies
+                        torque by the ratio of driven teeth to driving teeth and divides speed by the same
+                        number.
+<pre><code>Before:  37 / 9                    = 4.1 : 1
+After:   (24 / 9) * (37 / 10)      = 2.67 * 3.7 = 9.9 : 1</code></pre>
+                        The second stage gives about 2.4 times the wheel torque of the first design for the same
+                        motor torque, and the same factor less speed. That trade is what we wanted, because the
+                        motor controller limits the motor's maximum speed. The design top speed with the new
+                        gearing is 15 mph.
+                    </div>
+                    <div class="fig-row">
+                        <figure>
+                            <img src="../assets/img/progress/final_project/cad/rear_suspension.png"
+                                alt="Rear suspension CAD with a single chain stage">
+                            <figcaption>Before: the rear arm as first designed, with one chain from the motor to
+                                the axle.</figcaption>
+                        </figure>
+                        <figure>
+                            <img src="../assets/img/progress/final_project/cad/rear_suspension_v2.png"
+                                alt="Rear suspension CAD with two chain stages">
+                            <figcaption>After: the rear arm with the second reduction stage added.</figcaption>
+                        </figure>
+                    </div>
+
+                    <h3 id="wrong">Problems we solved</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Problem</th>
+                                    <th>Cause</th>
+                                    <th>Fix</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>On the first drive the steering failed: the front tyres locked out and the handlebars no longer pointed straight when the wheels did.</td>
+                                    <td>The weight of the vehicle and the torque from the handlebars pushed the pinion gear off the rack and pinion in the go-kart steering kit.</td>
+                                    <td>Raiphy reworked the steering.</td>
+                                    <td>A vehicle that steered and rode smoothly two days later.</td>
+                                </tr>
+                                <tr>
+                                    <td>Not enough torque to drive through a turn or around on the road.</td>
+                                    <td>The single 9T to 37T chain stage, about 4.1 : 1, did not give enough torque at the wheels.</td>
+                                    <td>I designed a second stage that mounts on the existing welded motor plate: 9T to 24T, then 10T to 37T.</td>
+                                    <td>About 2.4 times the gear reduction. Within 48 hours the vehicle went from barely drivable to smooth riding.</td>
+                                </tr>
+                                <tr>
+                                    <td>Welding the suspension from the CAD dimensions stopped matching the real frame.</td>
+                                    <td>The welded frame had deviated from the model.</td>
+                                    <td>We paused those welds and finished them with the parts in place on the chassis.</td>
+                                    <td>A rolling chassis by our Thanksgiving deadline.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 id="learned">What I learned</h3>
+                    <ul>
+                        <li><b>Do the drivetrain arithmetic before cutting metal.</b> With the first gear ratio
+                            the vehicle could not pull itself through a turn. Fixing it meant fitting a second stage onto parts that were already welded. My
+                            note from that week reads: always do your math before you make it.</li>
+                        <li><b>A part used outside what it was made for will fail.</b> The steering kit was made
+                            for a go-kart. Under the weight of this vehicle and the torque from the handlebars, its
+                            pinion came off on the first drive.</li>
+                        <li><b>Break a large weldment into numbered groups and track them.</b> The cut list
+                            spreadsheet, with weld groups labelled in the CAD, let two people cut and weld
+                            independently. In the log I called it an important step in hindsight.</li>
+                        <li><b>Treat the CAD as a guide once welding starts.</b> By the time we reached the
+                            suspension, the real frame had drifted from the model, and the welds that depended on
+                            fit had to be made on the assembled chassis.</li>
+                        <li><b>Split electronics into boards that can be debugged alone.</b> Separating the audio
+                            input and volume control from the amplifiers and the display driver reduced noise, and
+                            the ATV still had working speakers after the display board was lost.</li>
+                    </ul>
+
+                    <h3 id="status">Status, my role and credits</h3>
+                    <p>
+                        <b>Status.</b> The ATV was built and driven in December 2022. The amplifiers, the audio
+                        control board, the speaker case and the dashboard panel are on the vehicle. The waveform
+                        display is not working. The last video in the log shows the final state with the vehicle
+                        stationary.
+                    </p>
+                    <p>
+                        <b>My role.</b> I did the mechanical design: frame, front and rear suspension, steering,
+                        drivetrain and the second reduction stage, the dashboard panel and the speaker case. I
+                        welded the frame with Raiphy, built the rear suspension arm, water-jet cut the sprockets
+                        and mounts, and designed and built the dashboard audio electronics.
+                    </p>
+                    <p>
+                        <b>Raiphy's role.</b> Raiphy did the power electronics: the motor controller, named
+                        invert-her, and the battery integration. The controller is a four-layer board
+                        derived from the open-source Cheap FOCer 2 design and runs the open-source VESC motor
+                        control firmware. He also built the front suspension arms, reinforced the suspension
+                        mounts, designed and machined the motor mount plate, and repaired the steering after the
+                        first drive.
+                    </p>
+                    <p>
+                        <b>Credits.</b> We built the ATV at MIT D-Lab with the support of Dan and Jack there,
+                        and some of the steel came from D-Lab. Anthony from the class staff helped me debug the audio boards. Thanks also to
+                        Neil Gershenfeld and the How to Make (Almost) Anything staff.
+                    </p>
+                </div>
+            </div>
             <div class="section-title">
                 <h2>
                     The Design

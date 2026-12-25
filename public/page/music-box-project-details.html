@@ -99,26 +99,33 @@
               <b>Contents</b>
               <ol>
                 <li><a href="#what">What it is</a></li>
-                <li><a href="#numbers">Key numbers</a></li>
-                <li><a href="#arch">System architecture</a></li>
-                <li><a href="#power">Power: USB-C, charger and rails</a></li>
-                <li><a href="#battery">Battery and fuel gauge</a></li>
-                <li><a href="#mcu">Processor, flash and microSD</a></li>
-                <li><a href="#audio">Audio chain</a></li>
-                <li><a href="#pcb">Board layout and stack-up</a></li>
-                <li><a href="#firmware">Firmware</a></li>
-                <li><a href="#case">Case</a></li>
-                <li><a href="#timeline">Timeline and versions</a></li>
+                <li><a href="#numbers">At a glance</a></li>
+                <li><a href="#philosophy">Design philosophy</a></li>
+                <li><a href="#arch">The idea in one picture</a></li>
+                <li><a href="#build">How I built it, step by step</a></li>
+                <li><a href="#solved">Problems I solved</a></li>
+                <li><a href="#learned">What I learned</a></li>
+                <li><a href="#next">What I would do next</a></li>
                 <li><a href="#status">Status</a></li>
                 <li><a href="#role">My role and credits</a></li>
               </ol>
             </div>
 
             <h3 id="what">What it is</h3>
-            <p>A custom board and a printed case for a music box that plays MP3 files. This is the second version; the first used an ESP32-C3 driving a DFPlayer module. In this version the MP3 decoding moved onto an RP2040 microcontroller, and the charger, the battery fuel gauge and the speaker amplifier all sit on one heart-shaped board that I drew in KiCad.</p>
-            <p>Everything on this page comes from the design files: the KiCad schematic and layout, the JLCPCB production files, the PlatformIO firmware project and the SolidWorks and Bambu Studio case files. The photo and videos at the top of the page show the finished box; the other pictures are renders and exports from the design files.</p>
+            <p>The first version of this music box was a 90 × 30 mm board on which a small processor told a bought MP3 module to play track 1. The second version, shown here, does the work itself. An RP2040 microcontroller reads MP3 files from a microSD card, decodes them and drives a speaker, on a heart-shaped 4-layer board of 60 × 56 mm that also charges its own lithium cell and carries a fuel gauge for it. The board went to manufacture in May 2025 and the box was built: it is the black heart-shaped case below, with the speaker under the lid.</p>
+            <div class="fig-row">
+              <figure>
+                <a href="../assets/img/projects/music_box/music_box_built.jpg"><img src="../assets/img/projects/music_box/music_box_built.jpg" alt="The finished music box, closed"></a>
+                <figcaption>The finished box, closed. The case is 3D printed and the lid has a stone set in it.</figcaption>
+              </figure>
+              <figure>
+                <a href="../assets/img/projects/music_box/music_box_open_still.jpg"><img src="../assets/img/projects/music_box/music_box_open_still.jpg" alt="The finished music box with the lid open, showing the speaker"></a>
+                <figcaption>Lid open (a frame from the second video at the top of the page). The speaker sits in a light inner plate held by two screws, and the lid is hinged at the notch of the heart.</figcaption>
+              </figure>
+            </div>
+            <p class="note">Everything on this page comes from the design files: the KiCad schematic and layout, the JLCPCB production files, the PlatformIO firmware project, the SolidWorks and Bambu Studio case files, the READMEs and the git history. The photo and the videos show the finished box. Numbers are design values read from those files or calculations from them, and calculations are marked as calculated, not measured.</p>
 
-            <h3 id="numbers">Key numbers</h3>
+            <h3 id="numbers">At a glance</h3>
             <div class="stats">
               <div class="stat"><b>4</b><span>copper layers</span></div>
               <div class="stat"><b>60 × 56 mm</b><span>board outline (heart-shaped)</span></div>
@@ -127,9 +134,37 @@
               <div class="stat"><b>1 A</b><span>charge current set by the ISET resistor</span></div>
               <div class="stat"><b>16 MB</b><span>QSPI program flash</span></div>
             </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th></th><th>Version 0</th><th>Version 2 (board Rev 3.1), this page</th></tr></thead>
+                <tbody>
+                  <tr><td>Processor</td><td>Seeed XIAO ESP32-C3 module</td><td>RP2040 with a 16 MB W25Q128 flash chip</td></tr>
+                  <tr><td>MP3 decoding</td><td>Inside a DFPlayer Mini module, which also holds the microSD card and drives the speaker</td><td>In firmware on the RP2040</td></tr>
+                  <tr><td>Audio output</td><td>The module's own amplifier into an 8 Ω speaker</td><td>PWM pin, buffer, RC filter, PAM8302 class-D amplifier</td></tr>
+                  <tr><td>Battery</td><td>Battery connector only: no charger, no monitoring</td><td>BQ25185 charger with power path, BQ27220 fuel gauge</td></tr>
+                  <tr><td>Board</td><td>2 layers, 90 × 30 mm, two modules and 10 passives</td><td>4 layers, 60 × 56 mm heart, 121 footprints</td></tr>
+                  <tr><td>Firmware behaviour</td><td>Sets volume to 30 (the maximum) and plays track 1</td><td>Plays a random MP3 from the card, then another</td></tr>
+                </tbody>
+              </table>
+            </div>
 
-            <h3 id="arch">System architecture</h3>
-            <p>The board has four jobs: take power from USB-C or one lithium cell, hold the processor and its memory, read MP3 files from a microSD card, and drive a small speaker. The schematic is hierarchical, with one sheet for each of those jobs.</p>
+            <h3 id="philosophy">Design philosophy</h3>
+            <p>Five principles shaped the second version. Each one can be seen in the schematic, the layout or the firmware.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Principle</th><th>How I applied it</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Own the whole audio path</strong></td><td>Version 0 handed the card, the decoder and the amplifier to a bought module. In version 2 the RP2040 reads the card and decodes the MP3 itself, and the buffer, filter and class-D amplifier are circuits on my board. The README gives this as the reason version 2 exists: control over playback.</td></tr>
+                  <tr><td><strong>One board, assembled in one pass</strong></td><td>The charger, the fuel gauge, the processor, the card socket and the amplifier share one 60 × 56 mm board. All 121 footprints are on the top side, and every line of the bill of materials carries an LCSC part number, so the board can be machine-assembled from the production files.</td></tr>
+                  <tr><td><strong>Keep the audio reference quiet</strong></td><td>The PWM pulses that become sound pass through a buffer with its own 2.85 V regulator, <code>+2V85A</code>, which feeds nothing else. Inner layer 1 is an unbroken ground plane 0.10 mm under the parts.</td></tr>
+                  <tr><td><strong>Treat the battery as part of the product</strong></td><td>A charger with a power path runs the board from USB while the cell charges. A fuel gauge with a 10 mΩ sense resistor sits in the battery path, and the charger's status drives an LED at the tip of the heart.</td></tr>
+                  <tr><td><strong>Build on proven software, and make the board easy to probe</strong></td><td>The firmware adapts a working example from the BackgroundAudio library and keeps its decoder and ID3 parser. Thirteen labelled test points bring out every rail and the audio, mute, card-detect and charger-status signals.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 id="arch">The idea in one picture</h3>
+            <p>The board has four jobs: take power from USB-C or one lithium cell, hold the processor and its memory, read MP3 files from a microSD card, and drive a small speaker. The schematic is hierarchical, with one sheet for each of those jobs, and the steps below follow the same split. Read the diagram from the top left: power comes in and is regulated along the top row, the RP2040 sits in the middle, the card feeds it from the left and the audio leaves down the right-hand side.</p>
             <figure class="wide">
               <svg viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block diagram of the Music Box board" font-family="Open Sans, Arial, sans-serif" font-size="13">
                 <defs><marker id="mb-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
@@ -187,8 +222,76 @@
               <figcaption>Block diagram, drawn from the netlist of the KiCad project (<code>electrical/mp3-project-v2</code>).</figcaption>
             </figure>
 
-            <h3 id="power">Power: USB-C, charger and rails</h3>
-            <p>USB-C brings in 5 V. The two CC pins each have a 5.1 kΩ resistor to ground, which is how a USB-C device asks a charger for the default 5 V. The data pair goes through an SMF05C diode array for static protection and two 27 Ω series resistors to the RP2040. A red LED on the 5 V rail shows that USB power is present.</p>
+            <h3 id="build">How I built it, step by step</h3>
+            <p>The order below is the order the files support. Version 0 came first; its test files are dated October 2023. Git then records the second version as a start on 27 April 2025 and a finished layout on 12 May 2025, with nothing in between, so inside the board design I follow the path the power and the signal take through the schematic and do not claim a day-by-day order.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Event (from the git history and file dates)</th></tr></thead>
+                <tbody>
+                  <tr><td>Oct 2023</td><td>Version 0 audio test files: a WAV file converted to a C array for PWM playback.</td></tr>
+                  <tr><td>27 Apr 2025</td><td>First commit of the RP2040 design: a KiCad project made from a schematic template and a firmware project that only prints a hello message.</td></tr>
+                  <tr><td>12 May 2025</td><td>Commit "pcb done". The same day's commits add the MP3 firmware.</td></tr>
+                  <tr><td>14 May 2025</td><td>Commit "sent out": final Gerbers, BOM and placement file.</td></tr>
+                  <tr><td>Jun 2025</td><td>Case CAD, slicer project and the last firmware build.</td></tr>
+                  <tr><td>Sep 2026</td><td>Repository reorganised and documented.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4>Step 1: Version 0, and why it was replaced</h4>
+            <p><strong>Goal.</strong> Get a box that plays a tune when powered, with as little design work as possible.</p>
+            <p><strong>What I did.</strong> The earliest files are an experiment in playing sound with no decoder at all. A Python script, <code>audio.py</code>, converts a WAV file into a C array of 8-bit samples so that a microcontroller can copy the samples one by one to a PWM output. The README records that this was used to test raw PWM playback from flash before I switched to a DFPlayer Mini, a ready-made module that takes its own microSD card, decodes MP3 and drives a speaker. Version 0 as built was then a XIAO ESP32-C3 module that sends serial commands to the DFPlayer at 9600 baud, on a 2-layer board I drew in KiCad.</p>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/music_box/music_box_v0_board.png" alt="Top side of the version 0 board">
+                <figcaption>Before: the version 0 board, top side, 90 × 30 mm. The two large footprints are the DFPlayer module (M1) and the XIAO ESP32-C3 (U1).</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/music_box/music_box_board.png" alt="Rev 3.1 bare board, top and bottom">
+                <figcaption>After: the Rev 3.1 board of version 2, top and bottom, rendered from the Gerbers.</figcaption>
+              </figure>
+            </div>
+            <p><strong>Why it was replaced.</strong> The version 0 README gives the reason in three parts: the DFPlayer made the build easy, but the board was large, there was no charging or battery monitoring, and I had limited control over playback. The firmware shows the last point: it sets the volume and plays track 1, and the module decides everything else.</p>
+            <p><strong>Result.</strong> A working first version and a list of three things to fix. Version 2 moves the MP3 decoding onto the processor and puts a charger, a fuel gauge and an amplifier on one custom board.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Version 0 and version 2 compared" font-family="Open Sans, Arial, sans-serif" font-size="13">
+                <defs><marker id="mb-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="760" height="250" fill="#fff"/>
+                <text x="14" y="26" fill="#173b6c" font-weight="700">Version 0: the module does the audio</text>
+                <text x="14" y="146" fill="#173b6c" font-weight="700">Version 2: the board does the audio</text>
+                <g fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5">
+                  <rect x="14" y="40" width="150" height="58" rx="6"/>
+                  <rect x="230" y="40" width="300" height="58" rx="6" fill="#e3f3fc"/>
+                  <rect x="596" y="40" width="150" height="58" rx="6"/>
+                  <rect x="14" y="160" width="110" height="58" rx="6"/>
+                  <rect x="150" y="160" width="150" height="58" rx="6" fill="#e3f3fc"/>
+                  <rect x="326" y="160" width="130" height="58" rx="6"/>
+                  <rect x="482" y="160" width="120" height="58" rx="6"/>
+                  <rect x="628" y="160" width="118" height="58" rx="6"/>
+                </g>
+                <g fill="#272829" text-anchor="middle">
+                  <text x="89" y="65" font-weight="700">XIAO ESP32-C3</text><text x="89" y="83" font-size="11.5">sends "play track 1"</text>
+                  <text x="380" y="65" font-weight="700">DFPlayer Mini module</text><text x="380" y="83" font-size="11.5">own microSD, MP3 decoder and amplifier</text>
+                  <text x="671" y="65" font-weight="700">Speaker</text><text x="671" y="83" font-size="11.5">8 Ω</text>
+                  <text x="69" y="185" font-weight="700">microSD</text><text x="69" y="203" font-size="11.5">MP3 files</text>
+                  <text x="225" y="185" font-weight="700">RP2040</text><text x="225" y="203" font-size="11.5">reads, decodes, PWM</text>
+                  <text x="391" y="185" font-weight="700">Buffer + filter</text><text x="391" y="203" font-size="11.5">PWM to audio</text>
+                  <text x="542" y="185" font-weight="700">PAM8302</text><text x="542" y="203" font-size="11.5">class-D amplifier</text>
+                  <text x="687" y="185" font-weight="700">Speaker</text><text x="687" y="203" font-size="11.5">1 W on the sheet</text>
+                </g>
+                <g stroke="#173b6c" stroke-width="1.5" fill="none" marker-end="url(#mb-v)">
+                  <path d="M164 69H228"/><path d="M530 69H594"/>
+                  <path d="M124 189H148"/><path d="M300 189H324"/><path d="M456 189H480"/><path d="M602 189H626"/>
+                </g>
+                <text x="196" y="60" fill="#5a6570" font-size="11.5" text-anchor="middle">serial</text>
+                <text x="380" y="240" fill="#5a6570" font-size="11.5" text-anchor="middle">Plus, on the same board: USB-C, BQ25185 charger, BQ27220 fuel gauge and three regulators.</text>
+              </svg>
+              <figcaption>What moved between the versions. In version 0 everything that touches audio is inside a bought module; in version 2 each of those functions is a circuit on my board.</figcaption>
+            </figure>
+
+            <h4>Step 2: Power in, charging and the rails</h4>
+            <p><strong>Goal.</strong> Run the board from USB-C or from one lithium cell, charge the cell from USB, and give the processor and the audio circuit separate clean supplies.</p>
+            <p><strong>What I did.</strong> USB-C brings in 5 V. The two CC pins each have a 5.1 kΩ resistor to ground, which is how a USB-C device asks a charger for the default 5 V. The data pair goes through an SMF05C diode array for static protection and two 27 Ω series resistors to the RP2040. A red LED on the 5 V rail shows that USB power is present.</p>
             <p>The charger is a TI BQ25185, a linear single-cell charger with a power path. A power path means the charger has a separate system output (SYS) next to the battery pin, so the board can run from USB while the cell charges and from the cell when USB is removed. The schematic carries the note "Charger with Power Path Management". Three resistors set its behaviour, and the values can be checked against the BQ25185 datasheet that is stored with the project:</p>
             <div class="table-wrap">
               <table>
@@ -201,6 +304,7 @@
                 </tbody>
               </table>
             </div>
+            <div class="note"><strong>Worked example: charge current and charge time (calculated, not measured).</strong> The charger sets its current from one resistor: I<sub>CHG</sub> = 300 AΩ / 300 Ω = 1 A. The battery symbol in the schematic is labelled "21700 5000mah". At a constant 1 A, 5000 mAh takes 5000 mAh / 1000 mA = 5 hours, and a real charge takes longer because the current tapers off near 4.2 V. So the design value is a charge rate of one fifth of the cell's capacity per hour.</div>
             <p>The charger's two open-drain status pins, STAT1 and STAT2, go to RP2040 GPIO2 and GPIO3 with 10 kΩ pull-ups, to two test points, and to the gates of two 2N7002 transistors that switch two of the three colours of an LED at the bottom tip of the heart. The firmware does not read these pins yet.</p>
             <p>Between the charger's system output (net <code>VSYS_T</code>) and the rest of the board (net <code>VSYS</code>) there are two pads, J5 and J4, drawn in the schematic with a normally-closed reed switch across them. A reed switch is a contact that a magnet opens or closes. That contact is the on/off switch for everything after the charger.</p>
             <figure class="wide">
@@ -251,7 +355,9 @@
               </svg>
               <figcaption>Power tree. Net names are the ones used in the schematic. The 1.1 V core rail comes from the RP2040's own regulator, fed from +2V85.</figcaption>
             </figure>
-            <p>Two TLV733 2.85 V linear regulators hang off VSYS, each with its enable pin tied to its input. One makes <code>+2V85</code> for the RP2040 I/O, the flash, the microSD socket and the fuel gauge. The other makes <code>+2V85A</code>, which feeds only the audio buffer, so the PWM edges that become the audio signal are referenced to a rail with no digital load on it. A third regulator, an XC6206, makes 3.3 V directly from the USB 5 V and feeds only the RP2040's USB and ADC supply pins; the schematic block is titled "3.3V LDO for USB". The amplifier takes its supply straight from VSYS.</p>
+            <p>Two TLV733 2.85 V linear regulators hang off VSYS, each with its enable pin tied to its input. One makes <code>+2V85</code> for the RP2040 I/O, the flash, the microSD socket and the fuel gauge. The other makes <code>+2V85A</code>, which feeds only the audio buffer. A third regulator, an XC6206, makes 3.3 V directly from the USB 5 V and feeds only the RP2040's USB and ADC supply pins; the schematic block is titled "3.3V LDO for USB". The amplifier takes its supply straight from VSYS.</p>
+            <p><strong>Why.</strong> The reason for the second 2.85 V regulator follows from how the audio is made, which is explained in Step 5: the audio signal is a square wave whose high level is the buffer's supply voltage, so any noise on that supply goes straight into the sound. Giving the buffer a rail with no digital load on it keeps the processor's switching current off that reference.</p>
+            <p><strong>Result.</strong> One sheet for the USB-C input and one for power generation, both below.</p>
             <figure class="wide">
               <a href="../assets/img/projects/music_box/music_box_sch_power.png"><img src="../assets/img/projects/music_box/music_box_sch_power.png" alt="Power generation schematic sheet"></a>
               <figcaption>Sheet 5, power generation: the BQ25185 with its programming resistors, the reed-switch pads, the three regulators and the charge LED. The yellow note records a cheaper charger family (BQ2407x) that I found for a later revision.</figcaption>
@@ -261,17 +367,20 @@
               <figcaption>Sheet 4, USB-C input with CC resistors, ESD protection and the power LED.</figcaption>
             </figure>
 
-            <h3 id="battery">Battery and fuel gauge</h3>
-            <p>The battery symbol in the schematic is labelled "21700 5000mah", and the cell connects through a 2-pin JST XH header marked BATTERY with + and − on the silkscreen. The cell's positive terminal reaches the charger through RU71, a 10 mΩ resistor in a 1206 package. A TI BQ27220 fuel gauge measures the voltage across that resistor (pins SRP and SRN) to count charge going in and out of the cell, and reports the result over I²C, a two-wire bus. Its SDA and SCL lines go to RP2040 GPIO0 and GPIO1 with 10 kΩ pull-ups. At the 1 A charge current the drop across the shunt is 1 A × 10 mΩ = 10 mV.</p>
-            <p>In this revision the gauge's GPOUT interrupt pin is tied to ground and is not routed to the processor, and the firmware does not talk to the gauge yet.</p>
+            <h4>Step 3: Battery and fuel gauge</h4>
+            <p><strong>Goal.</strong> Connect one cell and make it possible to know how full it is.</p>
+            <p><strong>What I did.</strong> The battery symbol in the schematic is labelled "21700 5000mah", and the cell connects through a 2-pin JST XH header marked BATTERY with + and − on the silkscreen. The cell's positive terminal reaches the charger through RU71, a 10 mΩ resistor in a 1206 package. A TI BQ27220 fuel gauge measures the voltage across that resistor (pins SRP and SRN) to count charge going in and out of the cell, and reports the result over I²C, a two-wire bus. Its SDA and SCL lines go to RP2040 GPIO0 and GPIO1 with 10 kΩ pull-ups.</p>
+            <p><strong>Why.</strong> Battery voltage alone is a poor measure of charge for a lithium cell, because the voltage stays nearly flat over much of the discharge. In general, a gauge that integrates current through a small sense resistor (coulomb counting) is the usual answer. The resistor is small so that it wastes little: at the 1 A charge current the drop across it is 1 A × 10 mΩ = 10 mV, which is 10 mW.</p>
+            <p><strong>Result.</strong> The gauge is on the board and on the I²C bus. In this revision its GPOUT interrupt pin is tied to ground and is not routed to the processor, and the firmware does not talk to the gauge yet.</p>
             <figure class="narrow">
               <a href="../assets/img/projects/music_box/music_box_sch_battery.png"><img src="../assets/img/projects/music_box/music_box_sch_battery.png" alt="Battery and fuel gauge schematic sheet"></a>
               <figcaption>Sheet 7, battery connector and BQ27220 fuel gauge with the 10 mΩ sense resistor.</figcaption>
             </figure>
 
-            <h3 id="mcu">Processor, flash and microSD</h3>
-            <p>The processor is an RP2040 in a 56-pin QFN package. It has no program memory of its own, so a W25Q128JVS 16 MB flash chip sits next to it on the QSPI pins. A crystal with two 33 pF load capacitors and a 1 kΩ series resistor provides the clock. There are two push buttons: RESET pulls the RUN pin low, and BOOT pulls the flash chip-select low, which is how an RP2040 is put into its USB bootloader. A three-pin SWD debug header is on the board but marked do-not-fit.</p>
-            <p>The microSD socket is wired with all four data lines, the command line and the clock, each with a 47 kΩ pull-up, plus a card-detect switch on GPIO23. The firmware uses the card in SPI mode; a note on the sheet records that the chip select in that mode is the DAT3 pin.</p>
+            <h4>Step 4: Processor, flash and microSD</h4>
+            <p><strong>Goal.</strong> A processor fast enough to decode MP3 in software, somewhere to keep its program, and a card socket for the music.</p>
+            <p><strong>What I did.</strong> The processor is an RP2040 in a 56-pin QFN package. It has no program memory of its own, so a W25Q128JVS 16 MB flash chip sits next to it on the QSPI pins. A crystal with two 33 pF load capacitors and a 1 kΩ series resistor provides the clock. There are two push buttons: RESET pulls the RUN pin low, and BOOT pulls the flash chip-select low, which is how an RP2040 is put into its USB bootloader. A three-pin SWD debug header is on the board but marked do-not-fit.</p>
+            <p>The microSD socket is wired with all four data lines, the command line and the clock, each with a 47 kΩ pull-up, plus a card-detect switch on GPIO23. A microSD card can be driven in its native mode, which uses all four data lines, or in SPI mode, which uses one line in each direction and is slower but needs only a standard SPI peripheral. The firmware uses SPI mode; a note on the sheet records that the chip select in that mode is the DAT3 pin.</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>RP2040 pin</th><th>Net</th><th>Goes to</th></tr></thead>
@@ -291,13 +400,35 @@
               </table>
             </div>
             <p>The other sixteen GPIO pins, including the four ADC inputs, are unconnected in this revision. Thirteen labelled test points on the top side bring out the rails (GND, 5V, 3V3, 2V85, 2V85A, 1V1, VSYS) and the signals STAT1, STAT2, AUDIO_L, AUDIO_R, MUTE and SD_DET.</p>
+            <p><strong>Why.</strong> The card is wired for the four-bit mode even though the firmware uses SPI, and the same pins serve both, so the choice of mode stays a firmware decision.</p>
+            <p><strong>Result.</strong> The pin numbers in the firmware (Step 7) match this table, which is the check that the netlist and the code agree.</p>
             <figure class="wide">
               <a href="../assets/img/projects/music_box/music_box_sch_mcu.png"><img src="../assets/img/projects/music_box/music_box_sch_mcu.png" alt="MCU schematic sheet"></a>
               <figcaption>Sheet 6, the RP2040 with its decoupling, flash, crystal, buttons, microSD socket and test points. Click to enlarge. A few block titles and text notes on this sheet are left over from the schematic template I started from.</figcaption>
             </figure>
 
-            <h3 id="audio">Audio chain</h3>
-            <p>The RP2040 has no analog output, so the audio leaves it as PWM, a fast square wave whose duty cycle follows the audio waveform. Two PWM pins are wired, labelled left and right. Each goes through one half of an NC7WZ16 dual buffer powered from the quiet 2.85 V rail, then through a resistor network that reduces the level and removes the PWM carrier, and then into one input of a PAM8302 mono class-D amplifier. The left channel feeds the amplifier's inverting input and the right channel feeds its non-inverting input.</p>
+            <h4>Step 5: Turning a digital pin into sound</h4>
+            <p><strong>Goal.</strong> Get an audio signal out of a chip that has no analog output, and make it loud enough for a small speaker.</p>
+            <p><strong>The concept.</strong> The RP2040 can only drive a pin high or low. PWM (pulse-width modulation) gets around that: the pin switches at a fixed rate far above the audio band, and the fraction of each period it spends high, the duty cycle, follows the audio waveform. A low-pass filter then averages the pulses, and what is left is the audio.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How PWM encodes an audio level" font-family="Open Sans, Arial, sans-serif" font-size="13">
+                <rect width="760" height="210" fill="#fff"/>
+                <g stroke="#e6ecf2" stroke-width="1"><path d="M60 50H740"/><path d="M60 150H740"/></g>
+                <text x="52" y="54" text-anchor="end" fill="#5a6570" font-size="11.5">2.85 V</text>
+                <text x="52" y="154" text-anchor="end" fill="#5a6570" font-size="11.5">0 V</text>
+                <path fill="none" stroke="#173b6c" stroke-width="2" d="M60 150V50H80V150H140V50H160V150H220V50H240V150H300 V50H340V150H380V50H420V150H460V50H500V150H540 V50H600V150H620V50H680V150H700V50H740"/>
+                <path fill="none" stroke="#149ddd" stroke-width="2.5" stroke-dasharray="7 5" d="M60 125H290C300 125 300 100 310 100H530C540 100 540 75 550 75H740"/>
+                <g fill="#272829" text-anchor="middle">
+                  <text x="180" y="180">25 % high</text><text x="420" y="180">50 % high</text><text x="640" y="180">75 % high</text>
+                </g>
+                <g fill="#149ddd" text-anchor="middle" font-size="11.5">
+                  <text x="180" y="200">average 0.71 V</text><text x="420" y="200">average 1.43 V</text><text x="640" y="200">average 2.14 V</text>
+                </g>
+                <text x="60" y="30" fill="#173b6c" font-weight="700">Pin voltage (solid) and its average after a low-pass filter (dashed)</text>
+              </svg>
+              <figcaption>The principle of PWM audio, drawn for the 2.85 V buffer supply on this board. The averages are duty cycle × 2.85 V. The drawing is an illustration, not a capture from the board.</figcaption>
+            </figure>
+            <p><strong>What I did.</strong> Two PWM pins are wired, labelled left and right. Each goes through one half of an NC7WZ16 dual buffer powered from the quiet 2.85 V rail, then through a resistor network that reduces the level and removes the PWM carrier, and then into one input of a PAM8302 mono class-D amplifier. The left channel feeds the amplifier's inverting input and the right channel feeds its non-inverting input.</p>
             <figure class="wide">
               <svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Audio signal chain" font-family="Open Sans, Arial, sans-serif" font-size="13">
                 <defs><marker id="mb-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
@@ -331,21 +462,49 @@
               </svg>
               <figcaption>Audio chain from the <code>output_audio</code> sheet.</figcaption>
             </figure>
-            <h4>Filter values</h4>
-            <p>These follow directly from the resistor and capacitor values on the sheet, taking each stage on its own and ignoring the loading of the next one:</p>
-            <ul>
-              <li><strong>Level:</strong> the 220 Ω series resistor and the 100 Ω resistor to ground form a divider of 100 / (220 + 100) = 0.31, so a 2.85 V PWM swing becomes about 0.89 V.</li>
-              <li><strong>Low-pass:</strong> the 100 nF capacitor sees 220 Ω in parallel with 100 Ω, which is 68.75 Ω. The corner is 1 / (2π × 68.75 Ω × 100 nF) ≈ 23 kHz, just above the audio band.</li>
-              <li><strong>DC blocking:</strong> the 47 µF series capacitor with the 1.8 kΩ resistor to ground gives a high-pass corner of 1 / (2π × 1.8 kΩ × 47 µF) ≈ 1.9 Hz.</li>
-            </ul>
+            <div class="note"><strong>Worked example: the filter values (calculated from the schematic, each stage on its own, ignoring the loading of the next one).</strong>
+              <ul>
+                <li><strong>Level:</strong> the 220 Ω series resistor and the 100 Ω resistor to ground form a divider of 100 / (220 + 100) = 0.31, so a 2.85 V PWM swing becomes about 0.89 V.</li>
+                <li><strong>Low-pass:</strong> the 100 nF capacitor sees 220 Ω in parallel with 100 Ω, which is 68.75 Ω. The corner is 1 / (2π × 68.75 Ω × 100 nF) ≈ 23 kHz, just above the audio band.</li>
+                <li><strong>DC blocking:</strong> the 47 µF series capacitor with the 1.8 kΩ resistor to ground gives a high-pass corner of 1 / (2π × 1.8 kΩ × 47 µF) ≈ 1.9 Hz.</li>
+              </ul>
+            </div>
+            <figure class="wide">
+              <svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Calculated frequency response of the audio filter" font-family="Open Sans, Arial, sans-serif" font-size="12">
+                <rect width="760" height="290" fill="#fff"/>
+                <rect x="213.1" y="30" width="330" height="200" fill="#f5f8fd"/>
+                <g stroke="#e6ecf2" stroke-width="1">
+                  <path d="M70 30H730M70 70H730M70 110H730M70 150H730M70 190H730M70 230H730"/>
+                  <path d="M70 30V230M180 30V230M290 30V230M400 30V230M510 30V230M620 30V230M730 30V230"/>
+                </g>
+                <path fill="none" stroke="#149ddd" stroke-width="2.5" d="M70.0,96.7 L75.5,93.6 L81.0,90.8 L86.5,88.1 L92.0,85.7 L97.5,83.4 L103.0,81.5 L108.5,79.7 L114.0,78.1 L119.5,76.8 L125.0,75.7 L130.5,74.7 L136.0,73.9 L141.5,73.2 L147.0,72.7 L152.5,72.3 L158.0,71.9 L163.5,71.6 L169.0,71.4 L174.5,71.2 L180.0,71.0 L185.5,70.9 L191.0,70.8 L196.5,70.7 L202.0,70.7 L207.5,70.6 L213.0,70.6 L218.5,70.5 L224.0,70.5 L229.5,70.5 L235.0,70.5 L240.5,70.5 L246.0,70.5 L251.5,70.4 L257.0,70.4 L262.5,70.4 L268.0,70.4 L273.5,70.4 L279.0,70.4 L284.5,70.4 L290.0,70.4 L295.5,70.4 L301.0,70.4 L306.5,70.4 L312.0,70.4 L317.5,70.4 L323.0,70.4 L328.5,70.4 L334.0,70.4 L339.5,70.4 L345.0,70.4 L350.5,70.4 L356.0,70.4 L361.5,70.4 L367.0,70.4 L372.5,70.4 L378.0,70.4 L383.5,70.4 L389.0,70.4 L394.5,70.4 L400.0,70.4 L405.5,70.5 L411.0,70.5 L416.5,70.5 L422.0,70.5 L427.5,70.5 L433.0,70.5 L438.5,70.6 L444.0,70.6 L449.5,70.7 L455.0,70.7 L460.5,70.8 L466.0,70.9 L471.5,71.0 L477.0,71.2 L482.5,71.4 L488.0,71.7 L493.5,72.0 L499.0,72.3 L504.5,72.8 L510.0,73.4 L515.5,74.1 L521.0,74.9 L526.5,75.9 L532.0,77.1 L537.5,78.5 L543.0,80.1 L548.5,81.9 L554.0,83.9 L559.5,86.2 L565.0,88.7 L570.5,91.4 L576.0,94.3 L581.5,97.4 L587.0,100.6 L592.5,104.0 L598.0,107.4 L603.5,111.0 L609.0,114.7 L614.5,118.4 L620.0,122.2 L625.5,126.0 L631.0,129.8 L636.5,133.7 L642.0,137.6 L647.5,141.5 L653.0,145.5 L658.5,149.4 L664.0,153.4 L669.5,157.4 L675.0,161.3 L680.5,165.3 L686.0,169.3 L691.5,173.3 L697.0,177.3 L702.5,181.3 L708.0,185.3 L713.5,189.3 L719.0,193.3 L724.5,197.3 L730.0,201.3"/>
+                <g stroke="#173b6c" stroke-width="1" stroke-dasharray="4 4"><path d="M100.2 30V230"/><path d="M550.1 30V230"/></g>
+                <g fill="#5a6570" text-anchor="end">
+                  <text x="62" y="34">0 dB</text><text x="62" y="74">−10</text><text x="62" y="114">−20</text><text x="62" y="154">−30</text><text x="62" y="194">−40</text><text x="62" y="234">−50</text>
+                </g>
+                <g fill="#5a6570" text-anchor="middle">
+                  <text x="70" y="248">1 Hz</text><text x="180" y="248">10 Hz</text><text x="290" y="248">100 Hz</text><text x="400" y="248">1 kHz</text><text x="510" y="248">10 kHz</text><text x="620" y="248">100 kHz</text><text x="730" y="248">1 MHz</text>
+                </g>
+                <g fill="#173b6c" font-weight="700">
+                  <text x="106" y="222">1.9 Hz</text><text x="556" y="46">23 kHz</text>
+                </g>
+                <text x="378" y="212" text-anchor="middle" fill="#5a6570">audio band, 20 Hz to 20 kHz</text>
+                <text x="378" y="62" text-anchor="middle" fill="#272829">flat at −10.1 dB (the 0.31 divider)</text>
+                <text x="400" y="276" text-anchor="middle" fill="#272829">Frequency. Vertical axis: filter output relative to the PWM swing.</text>
+              </svg>
+              <figcaption>Frequency response calculated from the three values in the worked example (two first-order stages multiplied). This is a calculation from the schematic, not a measurement of the board. Above the 23 kHz corner the response falls by 20 dB for every tenfold rise in frequency, which is what removes the PWM switching frequency.</figcaption>
+            </figure>
             <p>The PAM8302 block is titled "PAM8302A 2.5W Class D Amp" and the architecture sheet shows a 1 W speaker. A class-D amplifier switches its output instead of driving it linearly, which keeps heat low on a battery. Each output leg passes through a ferrite bead (600 Ω at 100 MHz) with a 220 pF capacitor to ground before the speaker pads, to keep the switching edges off the speaker wires. The net called MUTE lands on the amplifier's active-low shutdown pin, so a high level turns the amplifier on.</p>
+            <p><strong>Why.</strong> The buffer is there so that the pulses going into the filter swing between ground and the quiet <code>+2V85A</code> rail, and not between ground and the processor's own supply. The divider is there because 2.85 V is far more signal than the amplifier input needs.</p>
+            <p><strong>Result.</strong> The <code>output_audio</code> sheet below.</p>
             <figure class="wide">
               <a href="../assets/img/projects/music_box/music_box_sch_audio.png"><img src="../assets/img/projects/music_box/music_box_sch_audio.png" alt="Audio output schematic sheet"></a>
               <figcaption>Sheet 8, audio output: buffer and filter on the left, amplifier and speaker connection on the right. (The sheet's title text still reads "Sensor - Battery" from the sheet it was copied from.)</figcaption>
             </figure>
 
-            <h3 id="pcb">Board layout and stack-up</h3>
-            <p>The outline is a heart, 60.0 mm wide and 55.9 mm tall, with two grounded mounting holes on the left and right. Every part is on the top side, which keeps assembly to one pass. The USB-C socket sits in the notch at the top of the heart, the microSD socket is rotated 45° into the upper-left lobe, the amplifier and speaker pads are in the upper-right lobe, the RP2040 is in the centre, and the battery connector and charge LED are at the bottom tip.</p>
+            <h4>Step 6: Fitting it into a heart (layout, 12 May 2025)</h4>
+            <p><strong>Goal.</strong> Place 121 parts inside a heart-shaped outline with the connectors where the case needs them, and release it for machine assembly.</p>
+            <p><strong>What I did.</strong> The outline is a heart, 60.0 mm wide and 55.9 mm tall, with two grounded mounting holes on the left and right. Every part is on the top side. The USB-C socket sits in the notch at the top of the heart, the microSD socket is rotated 45° into the upper-left lobe, the amplifier and speaker pads are in the upper-right lobe, the RP2040 is in the centre, and the battery connector and charge LED are at the bottom tip.</p>
             <figure class="wide">
               <a href="../assets/img/projects/music_box/music_box_top_annotated.jpg"><img src="../assets/img/projects/music_box/music_box_top_annotated.jpg" alt="Annotated render of the top of the board"></a>
               <figcaption>Top side, rendered from the KiCad board file. 1 USB-C. 2 microSD socket. 3 RP2040. 4 W25Q128 flash. 5 BQ25185 charger. 6 BQ27220 fuel gauge and sense resistor. 7 battery connector. 8 PAM8302 amplifier. 9 speaker pads. 10 NC7WZ16 audio buffer. 11 XC6206 3.3 V regulator. 12 TLV733 for +2V85A. 13 TLV733 for +2V85. 14 reed-switch pads (VSYS and VSYS_T). 15 charge LED.</figcaption>
@@ -376,10 +535,13 @@
                 </tbody>
               </table>
             </div>
-            <p>The table is the stack-up as entered in the KiCad board setup, which totals 1.66 mm with solder mask. The production files in <code>jlcpcb/</code> are a Gerber set for the four copper layers plus a bill of materials and a placement file for machine assembly. The bill of materials has 42 lines, and every line carries an LCSC part number.</p>
+            <p>The table is the stack-up as entered in the KiCad board setup, which totals 1.66 mm with solder mask.</p>
+            <p><strong>Why.</strong> Keeping every part on one side keeps machine assembly to one pass. In general, the reason to give a small mixed-signal board an unbroken ground plane directly under the component layer is that every signal then has a short return path beneath it; here the plane is 0.10 mm below the top copper.</p>
+            <p><strong>Result.</strong> The commit of 14 May 2025 is titled "sent out". The production files in <code>jlcpcb/</code> are a Gerber set for the four copper layers plus a bill of materials and a placement file for machine assembly. The bill of materials has 42 lines, and every line carries an LCSC part number.</p>
 
-            <h3 id="firmware">Firmware</h3>
-            <p>The firmware is a PlatformIO project for the Arduino-Pico core. It is a short adaptation of the <em>NotSoSimpleMP3Shuffle</em> example that ships with Earle Philhower's BackgroundAudio library: I set the pins for this board, sized the decoder buffer at 128 KB with 16 KB reads, and added control of the amplifier's shutdown pin. The ID3 tag parser (<code>ID3.cpp</code>, <code>ID3Callback.cpp</code>) is his code, unchanged in purpose: it reads the tag block at the start of an MP3 file so that playback can start at the audio data.</p>
+            <h4>Step 7: Firmware</h4>
+            <p><strong>Goal.</strong> On power-up, play a random MP3 from the card, and when it ends play another.</p>
+            <p><strong>What I did.</strong> The firmware is a PlatformIO project for the Arduino-Pico core. It is a short adaptation of the <em>NotSoSimpleMP3Shuffle</em> example that ships with Earle Philhower's BackgroundAudio library: I set the pins for this board, sized the decoder buffer at 128 KB with 16 KB reads, and added control of the amplifier's shutdown pin. The ID3 tag parser (<code>ID3.cpp</code>, <code>ID3Callback.cpp</code>) is his code, unchanged in purpose: it reads the tag block at the start of an MP3 file so that playback can start at the audio data.</p>
             <figure class="wide">
               <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Firmware flow" font-family="Open Sans, Arial, sans-serif" font-size="13">
                 <defs><marker id="mb-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
@@ -409,44 +571,70 @@
               <figcaption>Flow of <code>firmware/mp3-firmware-v2/src/main.cpp</code>.</figcaption>
             </figure>
             <p>The library decodes in the background, pulling compressed data from a 128 KB buffer and writing samples to a PWM output on GPIO12. The main loop only has to keep that buffer topped up from the card in 16 KB reads. When a read returns fewer bytes than requested the file is finished, and the next pass through the loop picks another random track. The project builds with <code>-O3</code> against BackgroundAudio 1.3.2 or later, and the last build on my machine is a 218 KB binary dated June 2025.</p>
-            <p>The pin constants at the top of the file match the netlist above:</p>
+            <p>The repository keeps the original example next to my version (as <code>main_t.cpp</code>, commented out), so the changes can be listed exactly:</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Setting</th><th>Library example</th><th>My version</th></tr></thead>
+                <tbody>
+                  <tr><td>PWM audio pin</td><td>GPIO9</td><td>GPIO12 (net AUDIO_L)</td></tr>
+                  <tr><td>SD chip select</td><td>GPIO11</td><td>GPIO22 (net DAT3)</td></tr>
+                  <tr><td>Decoder buffer</td><td>16 KB</td><td>128 KB</td></tr>
+                  <tr><td>Read size from the card</td><td>512 bytes</td><td>16 KB</td></tr>
+                  <tr><td>Amplifier shutdown pin</td><td>Not used</td><td>GPIO14, driven high when a track is opened</td></tr>
+                  <tr><td>Decoder gain</td><td>Library default</td><td><code>BMP.setGain(14)</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The pin constants at the top of the file match the netlist in Step 4:</p>
 <pre><code>// SPI pins for the Pico (SPI0)
 const int _MISO = 16, _MOSI = 19, _CS = 22, _SCK = 18;
 const int _MUTE = 14;
 
 PWMAudio audio(12, false);
 BackgroundAudioMP3Class&lt;RawDataBuffer&lt;128 * 1024&gt;&gt; BMP(audio);</code></pre>
-            <p>What the firmware does not do yet: read the fuel gauge, read the charger status pins, use the card-detect switch, or respond to any button other than reset.</p>
+            <p><strong>Why.</strong> The example carries its own comment on buffer size: it makes the buffer larger "because SD cards can sometime take a long time to read". The decoder keeps playing from the buffer while the main loop is blocked in a card read, so the buffer has to cover the longest stall. I raised it from 16 KB to 128 KB, eight times the example's, and the read size from 512 bytes to 16 KB.</p>
+            <p><strong>Result.</strong> The README status line for the firmware is: plays random MP3s from the SD card through PWM audio, with no buttons, user interface or battery reporting yet. What the firmware does not do yet: read the fuel gauge, read the charger status pins, use the card-detect switch, or respond to any button other than reset.</p>
 
-            <h3 id="case">Case</h3>
-            <p>The enclosure is modelled in SolidWorks as an assembly of a case, a base, a switch, a switch latch and the board's 3D model. For printing there is a Bambu Studio project with four plates, set up for a Bambu Lab X1 Carbon at a 0.08 mm layer height, and STL and STEP exports of the case.</p>
-            <figure class="narrow">
-              <img src="../assets/img/projects/music_box/music_box_case_parts.png" alt="Printed case parts as arranged in the slicer project">
-              <figcaption>The heart-shaped case parts, from the plate preview stored in the slicer project (<code>mechanical/cam/mp3_bambu.3mf</code>).</figcaption>
-            </figure>
+            <h4>Step 8: Case and assembly (June 2025)</h4>
+            <p><strong>Goal.</strong> A box in the same heart shape as the board, with the speaker facing up under a lid.</p>
+            <p><strong>What I did.</strong> The enclosure is modelled in SolidWorks as an assembly of a case, a base, a switch, a switch latch and the board's 3D model, which KiCad exported as a STEP file for that purpose. For printing there is a Bambu Studio project with four plates, set up for a Bambu Lab X1 Carbon with a 0.4 mm nozzle at a 0.08 mm layer height, with a PLA profile, three wall loops, 15 % infill and supports enabled, and STL and STEP exports of the case.</p>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/music_box/music_box_case_parts.png" alt="Printed case parts as arranged in the slicer project">
+                <figcaption>The heart-shaped case parts, from the plate preview stored in the slicer project (<code>mechanical/cam/mp3_bambu.3mf</code>).</figcaption>
+              </figure>
+              <figure>
+                <video controls muted playsinline preload="metadata"><source src="../assets/img/projects/music_box/music_box_opening.mp4" type="video/mp4"></video>
+                <figcaption>The finished box being opened by hand (silent video).</figcaption>
+              </figure>
+            </div>
+            <p><strong>Result.</strong> The box was built. The photo at the top of the page shows it closed, and the videos show it open: a hinged lid, the speaker in an inner plate fixed with two screws, and the body in black.</p>
 
-            <h3 id="timeline">Timeline and versions</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Date</th><th>Event (from the git history and file dates)</th></tr></thead>
-                <tbody>
-                  <tr><td>27 Apr 2025</td><td>First commit of the RP2040 design.</td></tr>
-                  <tr><td>12 May 2025</td><td>Commit "pcb done".</td></tr>
-                  <tr><td>14 May 2025</td><td>Commit "sent out": final Gerbers, BOM and placement file.</td></tr>
-                  <tr><td>Jun 2025</td><td>Case CAD, slicer project and the last firmware build.</td></tr>
-                  <tr><td>Sep 2026</td><td>Repository reorganised and documented.</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Version</th><th>Hardware</th></tr></thead>
-                <tbody>
-                  <tr><td>v0</td><td>Seeed XIAO ESP32-C3 sending serial commands to a DFPlayer Mini module, which decoded the MP3s and drove the speaker. 2-layer board, 90 × 30 mm, no charger and no battery monitoring.</td></tr>
-                  <tr><td>v2 (Rev 3.1)</td><td>RP2040, BQ25185, BQ27220, PAM8302, heart-shaped 4-layer board. This page.</td></tr>
-                </tbody>
-              </table>
-            </div>
+            <h3 id="solved">Problems I solved</h3>
+            <h4>1. A module that played music but left me no control</h4>
+            <p><strong>Problem.</strong> Version 0 worked, and its README lists what it could not do: the board was large, there was no charging or battery monitoring, and I had limited control over playback.</p>
+            <p><strong>Cause.</strong> Everything that touched the audio was inside a bought module, and the board was built around two modules.</p>
+            <p><strong>Fix.</strong> Version 2 moves MP3 decoding onto an RP2040 and puts a charger, a fuel gauge and a class-D amplifier on one custom board.</p>
+            <p><strong>Result.</strong> A 60 × 56 mm board in place of a 90 × 30 mm one, a battery that charges from USB-C, and firmware that chooses the track: it plays a random MP3 from the card and then another.</p>
+            <h4>2. Getting sound out of a microcontroller in the first place</h4>
+            <p><strong>Problem.</strong> The first experiment played uncompressed 8-bit samples from a C array in program memory through a PWM pin. The README records that I used this to test raw PWM playback before switching approach.</p>
+            <p><strong>Fix.</strong> Play compressed MP3 from a card instead: first with the DFPlayer module in version 0, then with a software decoder on the RP2040 in version 2.</p>
+            <p><strong>Result.</strong> The PWM idea from that first test is still how version 2 makes its audio signal (Step 5); what changed is that the samples now come from a decoder reading a microSD card.</p>
+
+            <h3 id="learned">What I learned</h3>
+            <ul>
+              <li><strong>A playback module decides more than the audio.</strong> Version 0 was quick to build because the DFPlayer held the card, the decoder and the amplifier. Taking control of playback meant taking over all of the module's jobs at once: the second board needed external flash, a card socket, a PWM buffer, a filter and an amplifier, and went from 2 layers with two modules and 10 passives to 4 layers with 121 footprints. (Problem 1; the version 0 README.)</li>
+              <li><strong>With PWM audio, the supply of the last digital gate is part of the audio path.</strong> Decoding on the RP2040 means the sound leaves the chip as pulses whose height is a supply voltage. That is why this board has a second 2.85 V regulator that feeds nothing but the buffer, and a filter whose corner works out to 23 kHz from the values on the sheet. (Step 5; the audio and power sheets.)</li>
+              <li><strong>A power-path charger lets one connector do two jobs.</strong> With the BQ25185's separate system output, the same USB-C socket charges the cell and runs the board, and one resistor sets the 1 A charge current. (Step 2; the power sheet and its design note.)</li>
+              <li><strong>A good library example can be most of the firmware.</strong> The decoder and tag parser are Earle Philhower's; my part was the pin map for this board, an eight times larger buffer and control of the amplifier. The board played music with a short <code>main.cpp</code>. (Step 7.)</li>
+            </ul>
+
+            <h3 id="next">What I would do next</h3>
+            <p>Only items that the files themselves name:</p>
+            <ul>
+              <li>The power sheet carries the note "Found cheaper alternative with slower charging BQ2407x for next revision", so a next board revision would change the charger.</li>
+              <li>The README lists the firmware as having no buttons, user interface or battery reporting yet. The hardware for battery reporting (the BQ27220 on GPIO0 and GPIO1, and the charger status on GPIO2 and GPIO3) is already on the board.</li>
+            </ul>
 
             <h3 id="status">Status</h3>
             <ul>

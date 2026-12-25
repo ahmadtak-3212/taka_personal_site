@@ -105,28 +105,45 @@
                     <div class="toc">
                         <b>Contents</b>
                         <ol>
-                            <li><a href="#summary">What I built</a></li>
-                            <li><a href="#architecture">How the board is organised</a></li>
-                            <li><a href="#schematic">Schematic, part by part</a></li>
-                            <li><a href="#layout">Board layout and milling</a></li>
-                            <li><a href="#firmware">Firmware</a></li>
-                            <li><a href="#results">Results</a></li>
+                            <li><a href="#summary">What it is</a></li>
+                            <li><a href="#glance">At a glance</a></li>
+                            <li><a href="#philosophy">Design philosophy</a></li>
+                            <li><a href="#architecture">The idea in one picture</a></li>
+                            <li><a href="#steps">How I built it, step by step</a></li>
+                            <li><a href="#wrong">Problems I solved</a></li>
+                            <li><a href="#learned">What I learned</a></li>
+                            <li><a href="#results">Status</a></li>
                             <li><a href="#timeline">Timeline</a></li>
                             <li><a href="#tools">Tools, materials and credits</a></li>
                         </ol>
                     </div>
 
                     <p>
-                        This is a small microcontroller board that I designed in KiCad, milled out of single-sided
-                        copper-clad stock and soldered by hand during the electronics design week of MIT's How to
-                        Make (Almost) Anything (fall 2022). It carries an ATtiny1614 (a 14-pin 8-bit AVR
-                        microcontroller), a push button, a programming header, a serial header and a 4-pin header
-                        for a 0.96 inch SSD1306 OLED module. I designed it as the first version of the audio
-                        display for the dashboard of the electric ATV that was my final project. The class
-                        requirement was a board that could run the "echo hello world" serial sketch; the display
-                        connector and my own display test firmware go beyond that requirement.
+                        This is a 53.8 × 40 mm microcontroller board with an OLED display that I designed in
+                        the electronics design week, routed on a single copper layer at the 16 mil
+                        limit of a desktop mill and soldered by hand. It worked, but not at first. After I had
+                        soldered every part, the board had shorts, and I took the parts back off before finding
+                        that the cause was a sliver of copper the mill had left behind, not my soldering.
+                    </p>
+                    <figure class="narrow">
+                        <img src="../assets/img/progress/week-5/final-board.jpg"
+                            alt="The finished board with the OLED module plugged in">
+                        <figcaption>The finished board with the OLED module on its header. The button is at the
+                            top left, the serial header on the right and the programming header at the
+                            bottom.</figcaption>
+                    </figure>
+                    <p>
+                        I designed it in KiCad, milled it out of single-sided copper-clad stock and assembled it
+                        during the electronics design week of MIT's How to Make (Almost) Anything (fall 2022). It
+                        carries an ATtiny1614 (a 14-pin 8-bit AVR microcontroller), a push button, a programming
+                        header, a serial header and a 4-pin header for a 0.96 inch SSD1306 OLED module. I designed
+                        it as the first version of the audio display for the dashboard of the electric ATV that
+                        was my final project. The class requirement was a board that could run the "echo hello
+                        world" serial sketch; the display connector and my own display test firmware go beyond
+                        that requirement.
                     </p>
 
+                    <h3 id="glance">At a glance</h3>
                     <div class="stats">
                         <div class="stat"><b>53.8 × 40 mm</b><span>board outline in the KiCad file</span></div>
                         <div class="stat"><b>1 layer</b><span>front copper only, with a ground pour and no vias</span></div>
@@ -135,7 +152,44 @@
                         <div class="stat"><b>3</b><span>headers: I2C, UPDI, serial</span></div>
                     </div>
 
-                    <h3 id="architecture">How the board is organised</h3>
+                    <h3 id="philosophy">Design philosophy</h3>
+                    <p>
+                        Five principles shaped this board. Each one comes from a decision recorded in my notes from the week.
+                    </p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Principle</th>
+                                    <th>How I applied it</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><b>Design for the machine that will make it.</b></td>
+                                    <td>Before routing a single trace I entered the mill's limits, 16 mil track width and clearance, as design rules, and routed everything on the one copper layer the mill can cut.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Use the chip's hardware peripherals.</b></td>
+                                    <td>The display is on the ATtiny1614's hardware I2C pins and the serial header on its serial port pins, so the firmware needs no pin configuration for either.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Need as little tooling as possible.</b></td>
+                                    <td>The board is programmed over UPDI, which works through an ordinary USB to serial adapter, so the same adapter uploads code and carries the serial text.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Let the copper do the work.</b></td>
+                                    <td>The unrouted copper is a ground pour: it connects every ground pin without extra traces and leaves the mill less material to remove.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Build for the next project.</b></td>
+                                    <td>I designed the board as the first version of the ATV's dashboard display, and added a button whose job could be decided later.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 id="architecture">The idea in one picture</h3>
                     <p>
                         Everything on the board hangs off the microcontroller. Two headers connect it to a
                         computer: one for programming and one for serial text. One header connects it to the
@@ -200,13 +254,49 @@
                             microcontroller port pins each block connects to.</figcaption>
                     </figure>
 
-                    <h3 id="schematic">Schematic, part by part</h3>
+                    <h3 id="steps">How I built it, step by step</h3>
+
+                    <h4>Step 1: Choose the parts</h4>
+                    <p>
+                        <b>Goal.</b> Pick a microcontroller and a display, and work out how the board would be
+                        programmed and how it would talk to a computer.
+                    </p>
+                    <p>
+                        <b>What I did.</b> I started with the microcontroller and picked the ATtiny1614. Then I
+                        found a standard 0.96 inch SSD1306 OLED module in the lab, which Anthony gave me. From the
+                        ATtiny1614 datasheet I found that the chip is programmed through UPDI and has an ordinary
+                        serial port. UPDI is a one-wire programming interface on the same pin as reset. On the
+                        wire it is serial with the transmit and receive lines tied together, so the same USB to
+                        serial adapter can both program the board and exchange text with it.
+                    </p>
+                    <p>
+                        <b>Why.</b> The reasons in my notes for the ATtiny1614 are its 20 MHz clock and that it
+                        runs from either a 3.3 V or a 5 V supply. The programming choice meant I needed no
+                        dedicated programmer, only the USB to serial adapters already in the EDS lab.
+                    </p>
+                    <p>
+                        <b>Result.</b> A parts list of one chip, one display module, three headers and a button,
+                        which "can be configured to do something later", as I wrote at the time.
+                    </p>
+
+                    <h4>Step 2: Draw the schematic</h4>
+                    <p>
+                        <b>Goal.</b> Connect every part to the right microcontroller pin.
+                    </p>
                     <figure class="wide">
                         <img src="../assets/img/progress/week-5/schematic_kicad_export.png"
                             alt="Schematic of the ATtiny1614 OLED board exported from KiCad">
                         <figcaption>The schematic, exported from the KiCad project file
                             (<code>Misha_Project.kicad_sch</code>).</figcaption>
                     </figure>
+                    <p>
+                        <b>What I did.</b> The table lists each part, what it connects to and what it is for.
+                        Two ideas explain most of it. First, the display talks I2C, a two-wire bus (clock and
+                        data) on which devices only ever pull a line low, so each line needs a pull-up resistor to
+                        bring it back high. Second, a button wired to ground needs something to hold the pin high
+                        while the button is open; this board uses the pull-up resistor inside the chip instead of
+                        an external one.
+                    </p>
 
                     <div class="table-wrap">
                         <table>
@@ -271,16 +361,37 @@
                         </table>
                     </div>
 
-                    <h3 id="layout">Board layout and milling</h3>
                     <p>
-                        The board is routed on one copper layer because the mill cuts single-sided stock. All 68
-                        track segments in the board file are 0.4064 mm (16 mil) wide, and the project's design
-                        rules set the same 16 mil figure as the minimum track width and minimum clearance, which
-                        is the limit found for the mill in an earlier week of the class. The unrouted copper is a
-                        ground pour, so the mill only has to remove thin isolation channels around each trace.
-                        Where two nets had to cross on the single layer I bridged them with 0 Ω 1206 resistors used
-                        as jumpers. The board file as archived has three jumper footprints, on the button net, on
-                        one serial line and on ground.
+                        The display is on PB0 and PB1, the chip's hardware I2C
+                        pins. That paid off in step 7: the firmware needed no pin configuration for the
+                        display at all.
+                    </p>
+
+                    <h4>Step 3: Set the design rules and route the board</h4>
+                    <p>
+                        <b>Goal.</b> A layout the mill can actually cut, on one copper layer.
+                    </p>
+                    <p>
+                        <b>What I did.</b> Before routing anything I entered the mill's limits into KiCad as
+                        design rules: 16 mil (0.4064 mm) minimum track width and minimum clearance. That figure
+                        came from the group assignment two weeks earlier, in which we milled a test board with a
+                        range of trace sizes and gaps and found that 16 mil was the limit for the 1/64 inch end
+                        mill. All 68 track segments in the board file are 16 mil wide.
+                    </p>
+                    <p>
+                        The board is routed on one copper layer because the mill cuts single-sided stock. With
+                        one layer, two nets cannot cross. Where they had to, I bridged them with 0 Ω 1206
+                        resistors used as jumpers: a jumper is a part that carries one net over another. The
+                        board file as archived has three jumper footprints, on the button net, on one serial line
+                        and on ground. The
+                        unrouted copper is a ground pour, a filled area tied to ground. It connects all the ground
+                        pins without extra traces and means the mill only has to remove thin isolation channels
+                        around each trace. Last, I ran KiCad's design rule check (DRC), which compares every
+                        track and gap with the rules.
+                    </p>
+                    <p>
+                        <b>Result.</b> The DRC came back with three errors, all of them at the jumpers, and
+                        nothing else.
                     </p>
                     <div class="fig-row">
                         <figure>
@@ -296,25 +407,83 @@
                                 renderer.</figcaption>
                         </figure>
                     </div>
+
+                    <h4>Step 4: Mill the board</h4>
+                    <p>
+                        <b>Goal.</b> Turn the Gerber files into a board.
+                    </p>
+                    <p>
+                        <b>What I did.</b> I exported Gerber files and cut the board on the Bantam desktop mill
+                        with three tools: a 1/64 inch end mill for the traces (with the mill's conservative PCB
+                        setting), a 1/32 inch flat end mill, and a 1/8 inch flat end mill.
+                    </p>
+                    <p>
+                        <b>Result.</b> The board came off the mill looking clean enough that I did not sand it,
+                        which I had needed to do with my previous board. That decision caused the problem in
+                        step 5.
+                    </p>
+
+                    <h4>Step 5: Solder the parts</h4>
+                    <p>
+                        <b>Goal.</b> Assemble the board by hand: 1206 parts, the 14-pin SOIC chip and the headers.
+                    </p>
+                    <p>
+                        <b>What I did.</b> On my previous board, two weeks earlier, I had soldered with one of
+                        the bigger irons, and wrote afterwards that I had not done a great job and would use
+                        flux next time. This time I waited for a proper soldering
+                        station and used flux with only a small amount of solder.
+                    </p>
+                    <p>
+                        <b>Result.</b> The joints came out well, and the board had shorts anyway. I assumed my
+                        soldering was at fault and removed the components. With the parts off, I found a small
+                        piece of copper left by the mill that joined two nets.
+                    </p>
                     <div class="fig-row">
                         <figure>
                             <img src="../assets/img/progress/week-5/mill-result.jpg" alt="The board after milling">
-                            <figcaption>The board as it came off the mill.</figcaption>
+                            <figcaption>Before: the board as it came off the mill, unsanded.</figcaption>
                         </figure>
                         <figure>
                             <img src="../assets/img/progress/week-5/final-board.jpg"
                                 alt="The board with components soldered">
-                            <figcaption>The board after soldering.</figcaption>
+                            <figcaption>After: the assembled board.</figcaption>
                         </figure>
                     </div>
 
-                    <h3 id="firmware">Firmware</h3>
+                    <h4>Step 6: Prove the board with the echo sketch</h4>
                     <p>
-                        The board ran two programs. The first was the class echo sketch, which repeats back
-                        whatever is typed over the serial port and proves that the microcontroller, the
-                        programming header and the serial header all work. The second is my display test,
-                        <code>firmware.ino</code>, which uses the Adafruit GFX and Adafruit SSD1306 Arduino
-                        libraries. Its structure is:
+                        <b>Goal.</b> Show that the microcontroller, the programming header and the serial header
+                        all work, using the class's standard test.
+                    </p>
+                    <p>
+                        <b>What I did.</b> I set up the Arduino IDE for this chip family, following Anthony's
+                        instructions:
+                    </p>
+                    <ol>
+                        <li>Add Spence Konde's board package address to File &gt; Preferences &gt; Additional
+                            Board Manager URLs.</li>
+                        <li>Install the package from Tools &gt; Board &gt; Boards Manager.</li>
+                        <li>Select the ATtiny1614 as the board and chip.</li>
+                        <li>Select "Serial UPDI - SLOW" as the programmer.</li>
+                    </ol>
+                    <p>
+                        Then I connected the USB to serial adapter to the UPDI header, compiled and uploaded the
+                        class echo sketch, moved the adapter to the serial header and typed into the serial
+                        monitor.
+                    </p>
+                    <p>
+                        <b>Result.</b> The board repeated back what I typed. The terminal screenshot in the build
+                        log below shows the replies.
+                    </p>
+
+                    <h4>Step 7: Write the display firmware</h4>
+                    <p>
+                        <b>Goal.</b> Exercise the two parts the echo test does not touch: the display and the
+                        button.
+                    </p>
+                    <p>
+                        <b>What I did.</b> I wrote <code>firmware.ino</code> using the Adafruit GFX and Adafruit
+                        SSD1306 Arduino libraries. Its structure is:
                     </p>
                     <ol>
                         <li>Open the serial port at 9600 baud.</li>
@@ -345,8 +514,60 @@ void loop() {
     delay(200);
   }
 }</code></pre>
+                    <p>
+                        <b>Result.</b> The OLED is white while the button is released and goes black while it is
+                        held. The video in the build log below shows it.
+                    </p>
 
-                    <h3 id="results">Results</h3>
+                    <h3 id="wrong">Problems I solved</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Problem</th>
+                                    <th>Cause</th>
+                                    <th>Fix</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>The assembled board had shorts.</td>
+                                    <td>A sliver of copper left by the mill joined two nets. I had skipped sanding because the board looked clean.</td>
+                                    <td>I removed the soldered parts, found the sliver and reassembled the board.</td>
+                                    <td>The board passed the echo test and ran the display firmware.</td>
+                                </tr>
+                                <tr>
+                                    <td>The single-layer route would not close.</td>
+                                    <td>One copper layer cannot cross two nets, and I had been trying to route with as few jumpers as possible.</td>
+                                    <td>I used 0 Ω resistors as jumpers where nets had to cross.</td>
+                                    <td>A complete route. The design rule check reported only the jumpers.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 id="learned">What I learned</h3>
+                    <ul>
+                        <li><b>Sand and inspect a milled board before soldering it.</b> The short on this board
+                            was a copper sliver from the mill. I found it only after desoldering parts, and I
+                            would have caught it if I had sanded the bare board.</li>
+                        <li><b>Flux and less solder make better joints than a bigger iron.</b> On my previous board
+                            I used a bigger iron and no flux and was not satisfied with the result. On this one I waited for a
+                            proper station, used flux and a small amount of solder, and the joints were not the
+                            problem.</li>
+                        <li><b>On a single-layer board, plan for jumpers from the start.</b> I spent time trying
+                            to route the board with as few jumpers as possible before accepting them. The design
+                            rule check then reported the jumpers as errors, and those were its only errors.</li>
+                        <li><b>Put peripherals on the pins the chip's hardware expects.</b> Because the display
+                            sits on the ATtiny1614's hardware I2C pins, the display firmware needed no pin setup:
+                            I installed the libraries, compiled and uploaded.</li>
+                        <li><b>UPDI is serial on one wire.</b> Reading the datasheet showed that programming
+                            needs only a USB to serial adapter, so one adapter did both the upload and the echo
+                            test.</li>
+                    </ul>
+
+                    <h3 id="results">Status</h3>
                     <ul>
                         <li>The echo sketch uploaded over UPDI and the board sent and received text over the serial
                             header (terminal screenshot in the build log below).</li>

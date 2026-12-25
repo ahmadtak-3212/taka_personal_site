@@ -98,37 +98,52 @@
                     <div class="toc">
                         <b>Contents</b>
                         <ol>
-                            <li><a href="#summary">What I built</a></li>
-                            <li><a href="#chain">Signal chain</a></li>
-                            <li><a href="#firstboard">The first board</a></li>
-                            <li><a href="#motherboard">The input and display board</a></li>
-                            <li><a href="#mixer">Mixer values across revisions</a></li>
-                            <li><a href="#amplifier">Speaker amplifier</a></li>
-                            <li><a href="#firmware">Firmware</a></li>
-                            <li><a href="#results">Results and status</a></li>
-                            <li><a href="#timeline">Timeline</a></li>
+                            <li><a href="#summary">What it is</a></li>
+                            <li><a href="#glance">At a glance</a></li>
+                            <li><a href="#philosophy">Design philosophy</a></li>
+                            <li><a href="#chain">The idea in one picture</a></li>
+                            <li><a href="#steps">How I built it, step by step</a></li>
+                            <li><a href="#wrong">Problems I solved</a></li>
+                            <li><a href="#learned">What I learned</a></li>
+                            <li><a href="#next">What I would do next</a></li>
+                            <li><a href="#results">Status</a></li>
+                            <li><a href="#reference">Reference: revisions and timeline</a></li>
                             <li><a href="#tools">Tools, materials and credits</a></li>
                         </ol>
                     </div>
 
                     <p>
-                        This project is an audio board set that I designed for the dashboard of the electric ATV
-                        that was my final project in MIT's How to Make (Almost) Anything (fall 2022). It takes
-                        stereo audio from a phone's headphone jack, sets the volume, drives a speaker, and shows
-                        the audio signal on a 32 × 8 LED matrix driven by a MAX7219. It started in the embedded
+                        The first board I designed for this project had a SAMD21E microcontroller, an LM4871
+                        speaker amplifier and an op-amp mixer on it. It had no shorts, every chip had its supply
+                        voltage, there was a signal on the speaker output, and the speaker stayed silent. I never
+                        found out why. I got to a working build by throwing that approach away: a breakout board
+                        that takes five minutes to mill, a breadboard, and one circuit proven at a time. The end
+                        result plays stereo audio from a phone through an 8 Ω speaker and draws the live waveform
+                        on a 32 × 8 LED matrix, sampled 1,000 times a second by an ATtiny1614.
+                    </p>
+                    <div class="fig-row">
+                        <figure>
+                            <img src="../assets/img/progress/week-9/breadboard-result.jpg"
+                                alt="Breadboard with the LED matrix, amplifier and speaker">
+                            <figcaption>The working build on a breadboard: LED matrix at the top, mixer and
+                                amplifier on the breadboard, speaker at the bottom.</figcaption>
+                        </figure>
+                        <figure>
+                            <img src="../assets/img/progress/week-7/hello-screen.jpg"
+                                alt="LED matrix showing the word Hello">
+                            <figcaption>The first thing the LED matrix displayed, driven from the ATtiny1614
+                                breakout board.</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        I designed this audio board set for the dashboard of the electric ATV that was my final
+                        project in MIT's How to Make (Almost) Anything (fall 2022). It started in the embedded
                         programming week (this page) and continued through the input devices and output devices
                         weeks. This summary covers the whole build; the build log underneath is my original
                         write-up of the first week.
                     </p>
-                    <p>
-                        The work went through three hardware stages. The first was a single board with a SAMD21E
-                        microcontroller, an LM4871 speaker amplifier and an op-amp mixer, which did not work. The
-                        second was a small ATtiny1614 breakout board plus a breadboard, on which I got the display,
-                        the mixer and the amplifier working one at a time. The third was a pair of milled boards:
-                        a 50 × 50 mm input and display board and a 50 × 50 mm amplifier board built around two
-                        LM386 amplifier chips.
-                    </p>
 
+                    <h3 id="glance">At a glance</h3>
                     <div class="stats">
                         <div class="stat"><b>32 × 8</b><span>LED matrix pixels (MAX7219)</span></div>
                         <div class="stat"><b>1 kHz</b><span>audio sampling rate in the display firmware</span></div>
@@ -136,8 +151,57 @@
                         <div class="stat"><b>5 V</b><span>single supply from a micro-USB connector</span></div>
                         <div class="stat"><b>8 Ω</b><span>speaker, driven by two bridged LM386s</span></div>
                     </div>
+                    <p>
+                        The work went through three hardware stages. The first was the single board described
+                        above, which did not work. The second was a small ATtiny1614 breakout board plus a
+                        breadboard, on which I got the display, the mixer and the amplifier working one at a
+                        time. The third was a pair of milled boards: a 50 × 50 mm input and display board and a
+                        50 × 50 mm amplifier board built around two LM386 amplifier chips. Those were redesigned
+                        once more for the ATV.
+                    </p>
 
-                    <h3 id="chain">Signal chain</h3>
+                    <h3 id="philosophy">Design philosophy</h3>
+                    <p>
+                        Six principles shaped this build. Each one comes from a decision recorded in my notes from the class.
+                    </p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Principle</th>
+                                    <th>How I applied it</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><b>Write the requirements first.</b></td>
+                                    <td>Before drawing a schematic I set two design rules: the music had to be louder than my phone, and I wanted to see the audio on a display in real time. Every later board was judged against those two.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Work in circles.</b></td>
+                                    <td>Each stage is a small system that works on its own and that the next stage builds on: a breakout board that prints text, then the display, then the mixer, then the amplifier.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Test on a breadboard before cutting copper.</b></td>
+                                    <td>The mixer and the amplifier were both built and tuned on a breadboard, where a part can be swapped in seconds, before I laid out their boards.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>One supply, biased at its midpoint.</b></td>
+                                    <td>The whole set runs from a single 5 V rail. The mixer is biased at 2.5 V so that it needs no negative supply, and its output sits in the middle of the ADC range.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Stop noise at each chip.</b></td>
+                                    <td>Each LM386 has three bypass capacitors of different values at its supply pins, and the ATV amplifier boards have a larger ground plane.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Keep the boards modular.</b></td>
+                                    <td>For the ATV the input and volume control, the display driver and each speaker amplifier are separate boards, so each one can be tested and replaced on its own.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 id="chain">The idea in one picture</h3>
                     <p>
                         The audio takes two paths after the volume control. One path goes to the power amplifier
                         and the speaker. The other goes to a mixer that adds the left and right channels into one
@@ -212,10 +276,17 @@
                             projects. IN_1, IN_2 and S_IN are the net names used in the schematics.</figcaption>
                     </figure>
 
-                    <h3 id="firstboard">The first board</h3>
+                    <h3 id="steps">How I built it, step by step</h3>
+
+                    <h4>Step 1: Set the requirements and draw the first board</h4>
                     <p>
-                        The schematic and layout shown in the build log below are the first attempt, dated
-                        2022-10-24 in the schematic's title block. Read from that schematic, the design was:
+                        <b>Goal.</b> I wrote two design rules before drawing anything: the music had to be louder
+                        than my phone, and I wanted to see the real-time frequency spectrum of the audio.
+                    </p>
+                    <p>
+                        <b>What I did.</b> I read the datasheets of three parts and drew one schematic that
+                        contained all of them. It is dated 2022-10-24 in its title block and is the schematic
+                        shown in the build log below. Read from that schematic, the design was:
                     </p>
                     <ul>
                         <li><b>Input:</b> a 3.5 mm stereo jack feeding two nets, Channel_1 and Channel_2.</li>
@@ -233,232 +304,178 @@
                             reaches the ADC pin PA02 through a second 1 MΩ divider.</li>
                     </ul>
                     <p>
-                        I milled and assembled the analog half of this board and it did not drive the speaker,
-                        as the Debugging section of the log describes. I did not find the cause on that board.
-                        Instead I changed approach: a breakout board that only carries the microcontroller, and
-                        the analog circuits rebuilt on a breadboard where parts can be swapped quickly. I also
-                        changed the microcontroller to the ATtiny1614, the amplifier to the LM386 and the op-amp
-                        to an LM358.
+                        An inverting adder is an op-amp circuit in which each input drives current through its own
+                        resistor into one shared node, and the op-amp's feedback resistor turns the sum of those
+                        currents into the output voltage. That is how two stereo channels become one signal for
+                        the display. The bias exists because the circuit has only a single positive supply: audio
+                        swings above and below zero, so I centred the output at 2.5 V instead.
                     </p>
-
-                    <h3 id="motherboard">The input and display board</h3>
                     <p>
-                        This is the board that came out of the breadboard work, drawn in the input devices week.
-                        It is 50 × 50 mm, single-sided, with a ground pour, and routed with 0.508 mm and 0.762 mm
-                        tracks. It holds everything except the power amplifiers.
+                        <b>Why.</b> My notes give the reason for the LM4871: it is a class AB amplifier that the
+                        datasheet rates at up to 1.5 W into an 8 Ω speaker, which is the speaker I had. I
+                        simulated parts of the audio circuit in CircuitJS (the saved simulation files are dated
+                        October 23 and 24), and Anthony and Alec from the class staff looked over the design
+                        before I laid it out.
                     </p>
-                    <figure class="wide">
-                        <img src="../assets/img/progress/week-7/motherboard_schematic.png"
-                            alt="Schematic of the input and display board exported from KiCad">
-                        <figcaption>Schematic of the input and display board, exported from the KiCad project
-                            (<code>nyusha_main.kicad_sch</code>).</figcaption>
-                    </figure>
+                    <p>
+                        <b>Result.</b> A reviewed schematic and a routed single-sided layout, both shown in the
+                        log below.
+                    </p>
 
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Block</th>
-                                    <th>Parts</th>
-                                    <th>What it does</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Power</td>
-                                    <td>J7 micro-USB, CI_3 100 µF, CI_4 0.1 µF, D1 with RI_3 5 k</td>
-                                    <td>5 V comes from the USB connector's VBUS pin; the data pins are not used. The
-                                        LED shows that the board has power.</td>
-                                </tr>
-                                <tr>
-                                    <td>Audio input</td>
-                                    <td>J6 3.5 mm jack, R1 and R2 50 k, C1 and C2 10 µF</td>
-                                    <td>Each channel has a 50 k resistor to ground and a 10 µF series capacitor that
-                                        blocks DC from the source.</td>
-                                </tr>
-                                <tr>
-                                    <td>Volume</td>
-                                    <td>RV1 dual 10 k potentiometer</td>
-                                    <td>One section per channel, wired as a voltage divider to ground. The wipers
-                                        are the nets IN_1 and IN_2.</td>
-                                </tr>
-                                <tr>
-                                    <td>Amplifier connectors</td>
-                                    <td>J3, J4 (3 pins each)</td>
-                                    <td>Each carries one audio channel, ground and 5 V to one amplifier board.</td>
-                                </tr>
-                                <tr>
-                                    <td>Mixer</td>
-                                    <td>U7 LM358, RO_1 and RO_2 1 k, CO_2 1000 µF, RO_3 10 k, RO_4 to RO_7 1 k</td>
-                                    <td>Adds the two channels, amplifies the sum and centres it at 2.5 V. Its
-                                        output is the net S_IN. The second op-amp in the package is unused, with its
-                                        inputs grounded.</td>
-                                </tr>
-                                <tr>
-                                    <td>Microcontroller</td>
-                                    <td>U5 ATtiny1614, CU1 1 µF</td>
-                                    <td>Reads S_IN on PA4 and drives the display.</td>
-                                </tr>
-                                <tr>
-                                    <td>Display connector</td>
-                                    <td>J2 (5 pins)</td>
-                                    <td>5 V, ground, DIN on PA1, CS on PA2 and CLK on PA3. PA1 and PA3 are the
-                                        chip's hardware SPI data-out and clock pins.</td>
-                                </tr>
-                                <tr>
-                                    <td>Programming and debug</td>
-                                    <td>J1 UPDI (2 pins), J5 serial (6 pins)</td>
-                                    <td>UPDI on PA0 for uploading code; serial on PB2 and PB3 for debug prints.</td>
-                                </tr>
-                                <tr>
-                                    <td>Decoupling</td>
-                                    <td>CO_3 10 µF, CO_4 1 µF, CO_5 0.1 µF</td>
-                                    <td>Supply bypass capacitors of three different values.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <h4>Step 2: Mill, solder and test the first board</h4>
+                    <p>
+                        <b>Goal.</b> Hear audio from the speaker before adding the microcontroller.
+                    </p>
+                    <p>
+                        <b>What I did.</b> I exported Gerber files, milled the board and soldered only the mixer
+                        and amplifier half. Then I played audio into it. Nothing came out of the speaker, so I
+                        went through the checks in this order: continuity for shorts, supply voltage at each chip
+                        with a multimeter, and then the signal path with an oscilloscope.
+                    </p>
+                    <p>
+                        <b>Result.</b> No shorts, and every chip had its supply. On the oscilloscope the signal was
+                        clean at the audio cable and noisy at the board's connector. There was a signal on the
+                        speaker output, and it did not move the speaker. Reversing the speaker wires changed
+                        nothing. The stage failed, and I did not find the cause on this board.
+                    </p>
+                    <div class="fig-row">
+                        <figure>
+                            <img src="../assets/img/progress/week-7/result.jpg"
+                                alt="The first milled board with the analog half soldered">
+                            <figcaption>Before: the first board, with everything on one piece of copper. It
+                                never produced sound.</figcaption>
+                        </figure>
+                        <figure>
+                            <img src="../assets/img/progress/week-7/break-out-result.jpg"
+                                alt="The ATtiny1614 breakout board">
+                            <figcaption>After: the breakout board that replaced it. It carries only the
+                                microcontroller, a power LED and a capacitor; everything else moved to a
+                                breadboard.</figcaption>
+                        </figure>
                     </div>
 
-                    <h4>Design calculations</h4>
+                    <h4>Step 3: Shrink the problem to a breakout board</h4>
                     <p>
-                        The mixer is an inverting summing amplifier. For that circuit the output is the bias
-                        voltage minus the sum of the inputs scaled by the ratio of the feedback resistor to each
-                        input resistor:
+                        <b>Goal.</b> The week's assignment only required programming a board to do something. I
+                        cut the plan down to that: a board that can be programmed, proven on its own.
                     </p>
+                    <p>
+                        <b>What I did.</b> I changed the microcontroller to the ATtiny1614, a 14-pin chip, and
+                        drew a breakout board for it: the chip's pins brought out to the board edges, a status LED that shows
+                        when power reaches the board, and a bypass capacitor across the supply. I milled it,
+                        soldered it, checked it for shorts and uploaded <code>HelloWorld.ino</code>, which prints
+                        "Hello World" over serial at 115200 baud once a second.
+                    </p>
+                    <p>
+                        <b>Why.</b> In my notes from that week I wrote that I had been trying to do too much at
+                        once and needed to work in circles, each one a small working system that the next one
+                        builds on. A later note adds the practical reason: it is easier to replace one tiny board
+                        that takes five minutes to mill than to replace the main design.
+                    </p>
+                    <p>
+                        <b>Result.</b> The first milling attempt failed and the second worked. The board printed
+                        its message to the serial monitor.
+                    </p>
+
+                    <h4>Step 4: Put text on the LED matrix</h4>
+                    <p>
+                        <b>Goal.</b> Drive the display from the breakout board.
+                    </p>
+                    <p>
+                        <b>What I did.</b> I chose a 32 × 8 LED matrix built around the MAX7219, a chip that
+                        scans a grid of LEDs and takes its data over a three-wire serial link (data, clock and
+                        chip select). I wired it to the breakout on a breadboard and used the U8g2 graphics
+                        library, which already has a driver for this matrix. The whole test sketch,
+                        <code>Test_Screen.ino</code>, is one constructor and four drawing calls:
+                    </p>
+<pre><code>U8G2_MAX7219_32X8_1_4W_HW_SPI u8g2(U8G2_R0, /* cs=*/ 6, U8X8_PIN_NONE, U8X8_PIN_NONE);
+
+void loop(void) {
+  u8g2.clearBuffer();                  // clear the internal memory
+  u8g2.setFont(u8g2_font_ncenB08_tr);  // choose a suitable font
+  u8g2.drawStr(0, 8, "Hello World!");  // write something to the internal memory
+  u8g2.sendBuffer();                   // transfer internal memory to the display
+  delay(1000);
+}</code></pre>
+                    <p>
+                        <code>HW_SPI</code> in the constructor name selects the chip's hardware serial
+                        peripheral for data and clock, so only the chip select pin (Arduino pin 6) has to be
+                        named. The library draws into a buffer in memory, and nothing appears until
+                        <code>sendBuffer()</code> copies that buffer to the display.
+                    </p>
+                    <p>
+                        <b>Why.</b> My notes give the reason for the display choice: OLED screens were too small
+                        for a dashboard and anything bigger was a TV display, and the MAX7219 matrix was the
+                        right size. I got the matrix from the EDS lab.
+                    </p>
+                    <p>
+                        <b>Result.</b> The matrix lit up with text, as the photo at the top of this page shows.
+                        The string is "Hello World!" and the matrix is 32 pixels wide, so the photo shows only
+                        "Hello".
+                    </p>
+
+                    <h4>Step 5: Rebuild the analog circuit on a breadboard</h4>
+                    <p>
+                        <b>Goal.</b> Get the input stage, the mixer and one amplifier channel working together,
+                        with values I had tested instead of values I had only calculated.
+                    </p>
+                    <p>
+                        <b>What I did.</b> In the input devices week (November 2 to 9) I took the new schematic,
+                        split it in half so that it handled one channel instead of two, and built it on a
+                        breadboard next to the breakout board and the matrix. I changed the op-amp to an LM358
+                        and the amplifier to the LM386. The signal path was:
+                    </p>
+                    <ul>
+                        <li><b>Input filter.</b> Each channel passes through a 10 µF series capacitor, which
+                            blocks any DC voltage between the phone and the board. My notes give two reasons for
+                            it: to clean up what the potentiometer sees, and to protect the phone.</li>
+                        <li><b>Volume.</b> One section of a dual 10 k potentiometer per channel, wired as a
+                            voltage divider to ground. Scaling the input voltage scales the output, which is the
+                            volume control.</li>
+                        <li><b>Mixer.</b> The same inverting adder as before, with new values. My notes list what
+                            it buys: it amplifies the signal so that the ADC can resolve it, it separates the
+                            microcontroller pin from the audio circuit, and it does not take power away from the
+                            speaker. Both op-amp inputs are biased so that the circuit works from a single supply
+                            with no negative rail.</li>
+                    </ul>
+                    <div class="note">
+                        <b>Worked example: the mixer and the input filter.</b> For an inverting adder the output is
+                        the bias voltage minus the sum of the inputs, scaled by the ratio of the feedback resistor
+                        to each input resistor. With the values that ended up on the board:
 <pre><code>V_out = V_bias - (R_f / R_in) * (V_1 + V_2)
 
 R_f   = RO_3 = 10 k,   R_in = RO_1 = RO_2 = 1 k    ->  gain = 10 per channel
 V_bias = 5 V * RO_6 / (RO_6 + RO_7) = 5 V * 1 k / 2 k = 2.5 V</code></pre>
-                    <p>
-                        These are nominal figures from the resistor values; they ignore the source resistance of
-                        the potentiometer in front of the mixer. The series capacitor and the volume
-                        potentiometer form a high-pass filter, which passes audio and blocks DC. Taking the
+                        The series capacitor and the volume potentiometer form a high-pass filter. Taking the
                         potentiometer's full 10 k as the load:
-                    </p>
 <pre><code>f_c = 1 / (2 * pi * R * C) = 1 / (2 * pi * 10 k * 10 µF) = 1.6 Hz</code></pre>
-
-                    <div class="fig-row">
-                        <figure>
-                            <img src="../assets/img/progress/week-7/motherboard_copper_plot.png"
-                                alt="Copper plot of the input and display board">
-                            <figcaption>Front copper of the input and display board, plotted from the KiCad
-                                board file. The audio jack and potentiometer are at the top, the ATtiny1614 at the
-                                lower left and the USB connector at the lower right.</figcaption>
-                        </figure>
-                        <figure>
-                            <img src="../assets/img/progress/week-7/motherboard_render_top.png"
-                                alt="Rendered top view of the input and display board">
-                            <figcaption>Top view rendered from the same file with KiCad's renderer.</figcaption>
-                        </figure>
-                    </div>
-
-                    <h3 id="mixer">Mixer values across revisions</h3>
-                    <p>
-                        The mixer kept the same topology from the first board to the last, but its values changed
-                        as I tested it. The three versions in the project files are:
-                    </p>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Revision</th>
-                                    <th>Op-amp</th>
-                                    <th>Input resistors</th>
-                                    <th>Feedback resistor</th>
-                                    <th>Nominal gain per channel</th>
-                                    <th>Bias divider</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>First board (schematic dated October 24)</td>
-                                    <td>AD8615</td>
-                                    <td>1 k</td>
-                                    <td>499 Ω</td>
-                                    <td>0.5</td>
-                                    <td>1 MΩ and 1 MΩ, on the inverting input</td>
-                                </tr>
-                                <tr>
-                                    <td>All-in-one board (last saved November 8)</td>
-                                    <td>LM358</td>
-                                    <td>10 Ω</td>
-                                    <td>50 Ω</td>
-                                    <td>5</td>
-                                    <td>1 k and 1 k, on both inputs</td>
-                                </tr>
-                                <tr>
-                                    <td>Input and display board (started November 8)</td>
-                                    <td>LM358</td>
-                                    <td>1 k</td>
-                                    <td>10 k</td>
-                                    <td>10</td>
-                                    <td>1 k and 1 k, on both inputs</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        These are nominal figures from the resistor values. They ignore the source resistance of
+                        the potentiometer in front of the mixer.
                     </div>
                     <p>
-                        The all-in-one board in the middle row is a 126 × 60 mm layout that put the input stage,
-                        the mixer, the ATtiny1614 and four LM386 amplifiers (two per speaker) on one board. I
-                        then split it into the smaller input board and separate amplifier boards.
+                        The mixer values did not start there. The first board had a gain of 0.5, an intermediate
+                        layout had 5, and the tested design has 10. The
+                        <a href="#reference">revision table</a> near the end of this summary lists all three.
+                    </p>
+                    <p>
+                        <b>Why.</b> On a breadboard a resistor or capacitor can be swapped in seconds. My notes
+                        from that week say that this let me fix noise at its source, add bypass capacitors (small
+                        capacitors across a chip's supply pins that absorb fast current changes) close to each
+                        chip, and find the resistor values for the adder by trying them.
+                    </p>
+                    <p>
+                        <b>Result.</b> Volume control, mixer, one LM386 amplifier channel, the speaker and the
+                        LED matrix ran together. The video at the end of this page shows that setup. I went through two microcontroller breakout boards and one LED
+                        matrix while building it, and each breakout took five minutes to replace.
                     </p>
 
-                    <h3 id="amplifier">Speaker amplifier</h3>
+                    <h4>Step 6: Write the waveform firmware</h4>
                     <p>
-                        Each speaker has its own 50 × 50 mm amplifier board with two LM386 audio amplifier chips
-                        in a bridged arrangement. The audio input goes to the non-inverting input of one chip and
-                        to the inverting input of the other, so the two outputs move in opposite directions. The
-                        speaker is connected between the two outputs, each through a 1000 µF capacitor, so it sees
-                        the difference between them. Around each chip the schematic has a 10 k resistor and
-                        0.033 µF capacitor between pins 1 and 5 (bass boost), a 10 µF capacitor on the bypass pin,
-                        a 0.1 µF capacitor and 10 Ω resistor from the output to ground, and 0.1 µF, 1 µF and
-                        10 µF capacitors across the supply. The output devices page of this build log series
-                        explains those choices in more detail.
+                        <b>Goal.</b> Show the audio on the matrix while it plays.
                     </p>
-                    <figure class="narrow">
-                        <img src="../assets/img/progress/week-7/amplifier_copper_plot.png"
-                            alt="Copper plot of the bridged LM386 amplifier board">
-                        <figcaption>Front copper of the amplifier board, plotted from the KiCad board file
-                            (<code>nyusha_speaker.kicad_pcb</code>). The two 8-pin LM386 footprints are stacked
-                            vertically, and the speaker terminal is on the right edge.</figcaption>
-                    </figure>
-
-                    <h3 id="firmware">Firmware</h3>
                     <p>
-                        Three sketches were written for this build, all in the Arduino environment for the
-                        ATtiny1614.
-                    </p>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>File</th>
-                                    <th>What it does</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><code>HelloWorld.ino</code></td>
-                                    <td>Prints "Hello World" over serial at 115200 baud once a second. Used to prove
-                                        the breakout board.</td>
-                                </tr>
-                                <tr>
-                                    <td><code>Test_Screen.ino</code></td>
-                                    <td>Creates a U8g2 display object for a 32 × 8 MAX7219 matrix on hardware SPI
-                                        with chip select on Arduino pin 6, and writes "Hello World!" to it once a
-                                        second.</td>
-                                </tr>
-                                <tr>
-                                    <td><code>nyusha_v1.ino</code></td>
-                                    <td>The waveform display: samples the mixer output and draws it as 32 vertical
-                                        bars.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <p>
-                        The waveform sketch has no delays. Its loop checks two timers built on
-                        <code>micros()</code>, the microsecond clock:
+                        <b>What I did.</b> The sketch <code>nyusha_v1.ino</code> has no delays. Its loop checks two
+                        timers built on <code>micros()</code>, the microsecond clock:
                     </p>
                     <ol>
                         <li><b>Sampling.</b> Every 1000 µs it reads the ADC on channel A4 (pin PA4), subtracts 512
@@ -549,12 +566,332 @@ if ( (micros() - last_refresh_time) >=  REFRESH_PER &amp;&amp; samples_index == 
                             the display.</figcaption>
                     </figure>
                     <p>
-                        This firmware draws the signal against time. The first week's goal also named a frequency
-                        spectrum, which needs a Fourier transform step between sampling and drawing; that step is
-                        not in this sketch.
+                        <b>Result.</b> The matrix follows the music in the breadboard video. This firmware draws
+                        the signal against time. The first week's goal also named a frequency spectrum, which
+                        needs a Fourier transform step between sampling and drawing; that step is not in this
+                        sketch.
+                    </p>
+                    <p>
+                        Three sketches were written for this build, all in the Arduino environment for the
+                        ATtiny1614.
+                    </p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>File</th>
+                                    <th>What it does</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>HelloWorld.ino</code></td>
+                                    <td>Prints "Hello World" over serial at 115200 baud once a second. Used to prove
+                                        the breakout board.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Test_Screen.ino</code></td>
+                                    <td>Creates a U8g2 display object for a 32 × 8 MAX7219 matrix on hardware SPI
+                                        with chip select on Arduino pin 6, and writes "Hello World!" to it once a
+                                        second.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>nyusha_v1.ino</code></td>
+                                    <td>The waveform display: samples the mixer output and draws it as 32 vertical
+                                        bars.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h4>Step 7: Lay out the input and display board</h4>
+                    <p>
+                        <b>Goal.</b> Move the tested breadboard circuit onto copper, with both stereo channels.
+                    </p>
+                    <p>
+                        <b>What I did.</b> I drew the board as a motherboard for the whole system: it holds
+                        everything except the power amplifiers, and has a connector for each amplifier board. It
+                        is 50 × 50 mm, single-sided, with a ground pour, and routed with 0.508 mm and 0.762 mm
+                        tracks. I planned for the boards to stack into a cube with this one as the base.
+                    </p>
+                    <figure class="wide">
+                        <img src="../assets/img/progress/week-7/motherboard_schematic.png"
+                            alt="Schematic of the input and display board exported from KiCad">
+                        <figcaption>Schematic of the input and display board, exported from the KiCad project
+                            (<code>nyusha_main.kicad_sch</code>).</figcaption>
+                    </figure>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Block</th>
+                                    <th>Parts</th>
+                                    <th>What it does</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Power</td>
+                                    <td>J7 micro-USB, CI_3 100 µF, CI_4 0.1 µF, D1 with RI_3 5 k</td>
+                                    <td>5 V comes from the USB connector's VBUS pin; the data pins are not used. The
+                                        LED shows that the board has power.</td>
+                                </tr>
+                                <tr>
+                                    <td>Audio input</td>
+                                    <td>J6 3.5 mm jack, R1 and R2 50 k, C1 and C2 10 µF</td>
+                                    <td>Each channel has a 50 k resistor to ground and a 10 µF series capacitor that
+                                        blocks DC from the source.</td>
+                                </tr>
+                                <tr>
+                                    <td>Volume</td>
+                                    <td>RV1 dual 10 k potentiometer</td>
+                                    <td>One section per channel, wired as a voltage divider to ground. The wipers
+                                        are the nets IN_1 and IN_2.</td>
+                                </tr>
+                                <tr>
+                                    <td>Amplifier connectors</td>
+                                    <td>J3, J4 (3 pins each)</td>
+                                    <td>Each carries one audio channel, ground and 5 V to one amplifier board.</td>
+                                </tr>
+                                <tr>
+                                    <td>Mixer</td>
+                                    <td>U7 LM358, RO_1 and RO_2 1 k, CO_2 1000 µF, RO_3 10 k, RO_4 to RO_7 1 k</td>
+                                    <td>Adds the two channels, amplifies the sum and centres it at 2.5 V. Its
+                                        output is the net S_IN. The second op-amp in the package is unused, with its
+                                        inputs grounded.</td>
+                                </tr>
+                                <tr>
+                                    <td>Microcontroller</td>
+                                    <td>U5 ATtiny1614, CU1 1 µF</td>
+                                    <td>Reads S_IN on PA4 and drives the display.</td>
+                                </tr>
+                                <tr>
+                                    <td>Display connector</td>
+                                    <td>J2 (5 pins)</td>
+                                    <td>5 V, ground, DIN on PA1, CS on PA2 and CLK on PA3. PA1 and PA3 are the
+                                        chip's hardware SPI data-out and clock pins.</td>
+                                </tr>
+                                <tr>
+                                    <td>Programming and debug</td>
+                                    <td>J1 UPDI (2 pins), J5 serial (6 pins)</td>
+                                    <td>UPDI on PA0 for uploading code; serial on PB2 and PB3 for debug prints.</td>
+                                </tr>
+                                <tr>
+                                    <td>Decoupling</td>
+                                    <td>CO_3 10 µF, CO_4 1 µF, CO_5 0.1 µF</td>
+                                    <td>Supply bypass capacitors of three different values.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="fig-row">
+                        <figure>
+                            <img src="../assets/img/progress/week-7/motherboard_copper_plot.png"
+                                alt="Copper plot of the input and display board">
+                            <figcaption>Front copper of the input and display board, plotted from the KiCad
+                                board file. The audio jack and potentiometer are at the top, the ATtiny1614 at the
+                                lower left and the USB connector at the lower right.</figcaption>
+                        </figure>
+                        <figure>
+                            <img src="../assets/img/progress/week-7/motherboard_render_top.png"
+                                alt="Rendered top view of the input and display board">
+                            <figcaption>Top view rendered from the same file with KiCad's renderer.</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        <b>Result.</b> The board was milled in the input devices week but not soldered that week.
                     </p>
 
-                    <h3 id="results">Results and status</h3>
+                    <h4>Step 8: Build a louder amplifier from two LM386s</h4>
+                    <p>
+                        <b>Goal.</b> My target for the output devices week (November 9 to 16) was at least 2 W
+                        into the 8 Ω speaker, on a board that plugs into the input board.
+                    </p>
+                    <p>
+                        <b>What I did.</b> Each speaker gets its own 50 × 50 mm amplifier board with two LM386
+                        audio amplifier chips in a bridged arrangement. The audio input goes to the non-inverting
+                        input of one chip and to the inverting input of the other, so the two outputs move in
+                        opposite directions. The speaker is connected between the two outputs, each through a
+                        1000 µF capacitor, so it sees the difference between them. In general, a bridged speaker
+                        sees about twice the voltage swing that one amplifier could give it from the same supply.
+                    </p>
+                    <figure class="wide">
+                        <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img"
+                            aria-label="Bridged amplifier concept" font-family="Arial, Helvetica, sans-serif">
+                            <defs>
+                                <marker id="w7b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+                                    <path d="M0,0 L9,4.5 L0,9 z" fill="#173b6c" />
+                                </marker>
+                            </defs>
+                            <rect width="760" height="250" fill="#ffffff" />
+                            <rect x="20" y="95" width="130" height="60" rx="6" fill="#f5f8fd" stroke="#173b6c"
+                                stroke-width="1.5" />
+                            <text x="85" y="121" text-anchor="middle" font-size="14" font-weight="700"
+                                fill="#272829">Audio in</text>
+                            <text x="85" y="140" text-anchor="middle" font-size="12" fill="#272829">one channel</text>
+                            <polygon points="270,25 270,95 350,60" fill="#173b6c" />
+                            <polygon points="270,155 270,225 350,190" fill="#173b6c" />
+                            <text x="292" y="65" font-size="13" fill="#ffffff" font-weight="700">386</text>
+                            <text x="292" y="195" font-size="13" fill="#ffffff" font-weight="700">386</text>
+                            <text x="256" y="48" font-size="14" fill="#173b6c" text-anchor="end">+</text>
+                            <text x="256" y="212" font-size="14" fill="#173b6c" text-anchor="end">−</text>
+                            <g stroke="#173b6c" stroke-width="1.8" fill="none">
+                                <path d="M150,125 H200 V43 H270" marker-end="url(#w7b)" />
+                                <path d="M200,125 V207 H270" marker-end="url(#w7b)" />
+                                <path d="M350,60 H560 V95" marker-end="url(#w7b)" />
+                                <path d="M350,190 H560 V155" marker-end="url(#w7b)" />
+                            </g>
+                            <circle cx="200" cy="125" r="3.5" fill="#173b6c" />
+                            <rect x="500" y="95" width="120" height="60" rx="6" fill="#f5f8fd" stroke="#173b6c"
+                                stroke-width="1.5" />
+                            <text x="560" y="121" text-anchor="middle" font-size="14" font-weight="700"
+                                fill="#272829">Speaker</text>
+                            <text x="560" y="140" text-anchor="middle" font-size="12" fill="#272829">8 Ω</text>
+                            <path d="M385,48 q10,-16 20,0 t20,0 t20,0" fill="none" stroke="#149ddd"
+                                stroke-width="2.5" />
+                            <path d="M385,178 q10,16 20,0 t20,0 t20,0" fill="none" stroke="#149ddd"
+                                stroke-width="2.5" />
+                            <text x="470" y="40" font-size="12" fill="#5a6570">output follows the input</text>
+                            <text x="470" y="215" font-size="12" fill="#5a6570">output is the input, inverted</text>
+                            <text x="640" y="121" font-size="12" fill="#5a6570">sees the difference</text>
+                            <text x="640" y="138" font-size="12" fill="#5a6570">of the two outputs</text>
+                        </svg>
+                        <figcaption>The bridged arrangement, simplified from the amplifier schematic
+                            (<code>nyusha_speaker.kicad_sch</code>). Coupling capacitors and filters are left
+                            out.</figcaption>
+                    </figure>
+                    <p>
+                        Around each chip the schematic has a 10 k resistor and 0.033 µF capacitor between pins 1
+                        and 5 (bass boost), a 10 µF capacitor on the bypass pin, a 0.1 µF capacitor and 10 Ω
+                        resistor from the output to ground, and 0.1 µF, 1 µF and 10 µF capacitors across the
+                        supply. The output devices page of this build log series explains those choices in more
+                        detail. As in step 5, I built the circuit on a breadboard first and refined the capacitor
+                        and resistor values there.
+                    </p>
+                    <p>
+                        <b>Why.</b> My notes give two reasons for the LM386: it is easy to use, and the earlier
+                        amplifier chip had been a source of trouble. The LM386 is sensitive to supply noise, which
+                        is why each chip has three bypass capacitors of different values.
+                    </p>
+                    <figure class="narrow">
+                        <img src="../assets/img/progress/week-7/amplifier_copper_plot.png"
+                            alt="Copper plot of the bridged LM386 amplifier board">
+                        <figcaption>Front copper of the amplifier board, plotted from the KiCad board file
+                            (<code>nyusha_speaker.kicad_pcb</code>). The two 8-pin LM386 footprints are stacked
+                            vertically, and the speaker terminal is on the right edge.</figcaption>
+                    </figure>
+                    <p>
+                        <b>Result.</b> The breadboard version drove the speaker, and in my notes the bridged pair
+                        seemed to outperform the LM4871 it replaced. That week's demonstration used the breadboard amplifier, and the amplifier boards I
+                        milled for the ATV in step 9 are the version that was installed.
+                    </p>
+
+                    <h4>Step 9: Redesign the set for the ATV</h4>
+                    <p>
+                        <b>Goal.</b> A version that could be mounted on the vehicle and debugged one board at a
+                        time.
+                    </p>
+                    <p>
+                        <b>What I did.</b> In December I split the system into three board types: a 75 × 27.5 mm
+                        control board with the audio jack, the volume potentiometer and the mixer; a
+                        22.5 × 42.5 mm display driver board with the ATtiny1614; and a 50 × 50 mm amplifier
+                        module, one per speaker. The control board breaks out 5 V and the left, right and mixed
+                        audio channels. The amplifier module has a larger ground plane and more gain than the
+                        November board, because the ATV's speakers were more powerful; the trade-off I noted is
+                        more distortion. The schematics of the control and display driver boards each contain an
+                        NCP1117 5 V linear regulator and a +12V supply symbol. I also
+                        designed a speaker case and printed it in white ABS.
+                    </p>
+                    <figure class="wide">
+                        <img src="../assets/img/progress/week-7/v2_boards_copper.png"
+                            alt="Copper of the three ATV boards">
+                        <figcaption>Top copper of the three ATV boards, left to right: control board, display
+                            driver board, amplifier module. Not to scale with each other.</figcaption>
+                    </figure>
+                    <p>
+                        <b>Why.</b> My notes say that separating the input control from the amplifier and the
+                        display driver reduced noise, made debugging easier and made the set easier to mount.
+                    </p>
+                    <p>
+                        <b>Result.</b> The amplifier modules, the control board and the speaker case were
+                        installed on the ATV and played music. Running the ATV without the LED matrix also showed
+                        that much of the low audio quality of the earlier build had come from the display.
+                    </p>
+
+                    <h3 id="wrong">Problems I solved</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Problem</th>
+                                    <th>Cause</th>
+                                    <th>Fix</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>The first board produced no sound. There were no shorts, every chip had its supply and there was a signal on the speaker output.</td>
+                                    <td>One board carried three circuits I had never built before, so the fault could not be isolated.</td>
+                                    <td>I changed approach: a breakout board for the microcontroller and the analog circuits on a breadboard, with an ATtiny1614, an LM358 and LM386s.</td>
+                                    <td>Working text on the display that week, and working audio with a live waveform two weeks later.</td>
+                                </tr>
+                                <tr>
+                                    <td>The first milling attempt of the breakout board failed.</td>
+                                    <td>A milling fault.</td>
+                                    <td>I milled it again; the board takes about five minutes to cut.</td>
+                                    <td>A working breakout that ran the serial and display tests.</td>
+                                </tr>
+                                <tr>
+                                    <td>Noise in the audio on the breadboard.</td>
+                                    <td>Noise sources that I traced on the breadboard.</td>
+                                    <td>I added bypass capacitors close to each chip and changed resistor and capacitor values.</td>
+                                    <td>In my notes: a very clear sounding amplifier.</td>
+                                </tr>
+                                <tr>
+                                    <td>The first milled amplifier board had short after short once the parts were on, ending with one between the audio input and ground.</td>
+                                    <td>The mill had left small copper slivers between traces.</td>
+                                    <td>I resoldered the board twice, then set it aside, used the breadboard amplifier for that week and milled new amplifier boards for the ATV.</td>
+                                    <td>The new amplifier boards were installed on the ATV and played music.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 id="learned">What I learned</h3>
+                    <ul>
+                        <li><b>Proving one block at a time is faster than building everything at once.</b> The
+                            build moved forward as soon as I cut it down to a breakout board that could print
+                            "Hello World" and added one circuit at a time to it.</li>
+                        <li><b>The part most likely to be replaced should be the cheapest to replace.</b> The
+                            microcontroller sat on a five-minute breakout board, so replacing one during the
+                            breadboard work cost minutes.</li>
+                        <li><b>Analog values are best settled on a breadboard.</b> The mixer gain went from 0.5
+                            on the first schematic to 10 on the tested design, and the amplifier gained bypass
+                            capacitors at each chip. Those changes came from swapping parts on the
+                            breadboard.</li>
+                        <li><b>A milled board should be inspected for copper slivers before soldering.</b> The
+                            shorts on the first amplifier board came from slivers the mill had left, which are
+                            far easier to find on a bare board.</li>
+                        <li><b>A regulator's output should be measured before it powers anything.</b> On the
+                            last display driver board the 5 V regulator put out 9 V, which is how I lost that
+                            board's microcontroller.</li>
+                        <li><b>A display can be an audio noise source.</b> When the ATV ran without the LED
+                            matrix, I found that much of the low audio quality of the earlier build had come from
+                            the display.</li>
+                    </ul>
+
+                    <h3 id="next">What I would do next</h3>
+                    <p>
+                        My notes from the input and output devices weeks list the next steps I had in mind:
+                        Bluetooth input, the second channel for full stereo, a 3D printed case, building the
+                        amplifier boards, and dealing with the remaining noise. The ATV redesign covered the
+                        case and the per-speaker amplifier boards.
+                    </p>
+
+                    <h3 id="results">Status</h3>
                     <ul>
                         <li>The first all-in-one board (SAMD21E, LM4871, AD8615) did not produce sound.</li>
                         <li>The ATtiny1614 breakout worked on its second milling attempt and ran the serial and
@@ -572,7 +909,58 @@ if ( (micros() - last_refresh_time) >=  REFRESH_PER &amp;&amp; samples_index == 
                             driver board put out 9 V during debugging and destroyed the microcontroller.</li>
                     </ul>
 
-                    <h3 id="timeline">Timeline</h3>
+                    <h3 id="reference">Reference: revisions and timeline</h3>
+                    <h4>Mixer values across revisions</h4>
+                    <p>
+                        The mixer kept the same topology from the first board to the last, but its values changed
+                        as I tested it. The three versions in the project files are:
+                    </p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Revision</th>
+                                    <th>Op-amp</th>
+                                    <th>Input resistors</th>
+                                    <th>Feedback resistor</th>
+                                    <th>Nominal gain per channel</th>
+                                    <th>Bias divider</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>First board (schematic dated October 24)</td>
+                                    <td>AD8615</td>
+                                    <td>1 k</td>
+                                    <td>499 Ω</td>
+                                    <td>0.5</td>
+                                    <td>1 MΩ and 1 MΩ, on the inverting input</td>
+                                </tr>
+                                <tr>
+                                    <td>All-in-one board (last saved November 8)</td>
+                                    <td>LM358</td>
+                                    <td>10 Ω</td>
+                                    <td>50 Ω</td>
+                                    <td>5</td>
+                                    <td>1 k and 1 k, on both inputs</td>
+                                </tr>
+                                <tr>
+                                    <td>Input and display board (started November 8)</td>
+                                    <td>LM358</td>
+                                    <td>1 k</td>
+                                    <td>10 k</td>
+                                    <td>10</td>
+                                    <td>1 k and 1 k, on both inputs</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>
+                        The all-in-one board in the middle row is a 126 × 60 mm layout that put the input stage,
+                        the mixer, the ATtiny1614 and four LM386 amplifiers (two per speaker) on one board. I
+                        then split it into the smaller input board and separate amplifier boards.
+                    </p>
+                    <h4 id="timeline">Timeline</h4>
                     <div class="table-wrap">
                         <table>
                             <thead>

@@ -94,37 +94,19 @@
               <b>Contents</b>
               <ol>
                 <li><a href="#what">What it is</a></li>
-                <li><a href="#numbers">Key numbers</a></li>
-                <li><a href="#views">The three views</a></li>
-                <li><a href="#architecture">Architecture</a></li>
-                <li><a href="#model">The astronomical model</a></li>
-                <li><a href="#frames">From orbit to horizon</a></li>
-                <li><a href="#riseset">Rise, set and daily paths</a></li>
-                <li><a href="#render">The sky renderer</a></li>
-                <li><a href="#math">Math without a C library</a></li>
-                <li><a href="#boundary">The C and JavaScript boundary</a></li>
-                <li><a href="#build">Build</a></li>
+                <li><a href="#numbers">At a glance</a></li>
+                <li><a href="#philosophy">Design philosophy</a></li>
+                <li><a href="#architecture">The idea in one picture</a></li>
+                <li><a href="#build">How I built it, step by step</a></li>
+                <li><a href="#solved">Problems I solved</a></li>
+                <li><a href="#learned">What I learned</a></li>
                 <li><a href="#status">Status and accuracy</a></li>
                 <li><a href="#role">My role and credits</a></li>
               </ol>
             </div>
 
             <h3 id="what">What it is</h3>
-            <p>A small web app with three views of the same moment: a first-person sky you can drag around, Earth's position on its yearly orbit, and the Moon's position on its monthly orbit with its phase.</p>
-            <p>You pick a place (nine presets or your own latitude, longitude and UTC offset), a date and a clock time. The app then answers where the Sun and Moon are in the sky from that spot, when each rises and sets that day, how far Earth is around its orbit and what phase the Moon is in. A play button runs time forward through a day, a month or a year.</p>
-            <p>All of the astronomy and all of the 3D drawing is C that I compiled to WebAssembly, a compact binary format that browsers run at close to native speed. The C does not use the C standard library and the compiled module imports nothing from the page.</p>
-
-            <h3 id="numbers">Key numbers</h3>
-            <div class="stats">
-              <div class="stat"><b>16 KB</b><span>WebAssembly module (16,065 bytes in the committed build)</span></div>
-              <div class="stat"><b>0</b><span>imports into the module</span></div>
-              <div class="stat"><b>8</b><span>exported C functions</span></div>
-              <div class="stat"><b>439</b><span>lines of C, including the header</span></div>
-              <div class="stat"><b>145</b><span>samples per day for paths, rise and set</span></div>
-              <div class="stat"><b>698</b><span>stars: 48 catalogued, 650 filler</span></div>
-            </div>
-
-            <h3 id="views">The three views</h3>
+            <p>Pick a place, a date and a time, and this viewer shows where the Sun and Moon are in the sky and why the Moon looks the way it does. The whole answer is computed by a 16,065-byte WebAssembly module that imports nothing from the page. The module is 439 lines of C with no standard library: it has its own sine, cosine and arctangent, a model of the Sun's and Moon's orbits, and a ray caster that draws the sky one pixel at a time.</p>
             <div class="fig-row">
               <figure>
                 <img src="../assets/img/projects/orbit/sky_day.png" alt="The sky view in daytime, facing the Sun over a gridded plain" loading="lazy">
@@ -135,17 +117,33 @@
                 <figcaption>From the ground, Boston, 18 December 2026 at 19:00, facing the Moon. The lit side of the Moon comes from the Sun's direction, not from a stored image.</figcaption>
               </figure>
             </div>
-            <figure class="wide">
-              <img src="../assets/img/projects/orbit/orbit_diagrams.png" alt="The two diagrams: Earth's orbit around the Sun and the Moon's orbit around the Earth" loading="lazy">
-              <figcaption>The two diagrams for the same December evening. Left: Earth's place on its orbit, with the blue arc showing the distance travelled since 1 January. Right: the Moon's place on its orbit, the observer's position on the spinning Earth, and the phase as seen from that spot.</figcaption>
-            </figure>
-            <ul>
-              <li><strong>From the ground.</strong> You stand on a flat plain with a 5 m grid and lines running north to south and east to west through your feet. You drag to look around. Two buttons turn the camera to the Sun or the Moon, and a checkbox makes the ground see-through so you can find a body that is below the horizon.</li>
-              <li><strong>From above the solar system.</strong> Earth on its orbit with month ticks, the solstices and equinoxes, and a caption giving the season at the chosen place and the current distance to the Sun.</li>
-              <li><strong>From above the Earth.</strong> The Moon on its orbit with sunlight coming from the right, a red dot for the observer carried around once a day, and a larger disc showing the phase.</li>
-            </ul>
+            <p>It is a small web app with three views of the same moment: a first-person sky you can drag around, Earth's position on its yearly orbit, and the Moon's position on its monthly orbit with its phase. You pick a place (nine presets or your own latitude, longitude and UTC offset), a date and a clock time. The app then answers where the Sun and Moon are in the sky from that spot, when each rises and sets that day, how far Earth is around its orbit and what phase the Moon is in. A play button runs time forward through a day, a month or a year.</p>
+            <p>WebAssembly is a compact binary format that browsers run at close to native speed. All of the astronomy and all of the 3D drawing is C that I compiled to it.</p>
 
-            <h3 id="architecture">Architecture</h3>
+            <h3 id="numbers">At a glance</h3>
+            <div class="stats">
+              <div class="stat"><b>16 KB</b><span>WebAssembly module (16,065 bytes in the committed build)</span></div>
+              <div class="stat"><b>0</b><span>imports into the module</span></div>
+              <div class="stat"><b>8</b><span>exported C functions</span></div>
+              <div class="stat"><b>439</b><span>lines of C, including the header</span></div>
+              <div class="stat"><b>145</b><span>samples per day for paths, rise and set</span></div>
+              <div class="stat"><b>698</b><span>stars: 48 catalogued, 650 filler</span></div>
+            </div>
+
+            <h3 id="philosophy">Design philosophy</h3>
+            <p>Five principles shaped the design. Each one is visible in the source.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Principle</th><th>How I applied it</th></tr>
+                <tr><td><strong>The C does the thinking, JavaScript is a thin shell</strong></td><td>All astronomy and the 3D sky are in the C module. <code>app.js</code> handles the controls and draws the two flat diagrams as SVG from numbers the C returns.</td></tr>
+                <tr><td><strong>Import nothing</strong></td><td>The module is built freestanding with no C library. <code>mathlib.c</code> supplies sin, cos, atan2 and asin, so the page instantiates the module with an empty import object.</td></tr>
+                <tr><td><strong>Derive, do not look up</strong></td><td>The Moon is a sphere lit from the Sun's direction, so its phase and the tilt of its bright edge come out of the geometry. The stars are turned by the same two rotations as the Sun and Moon, so they wheel with the Earth.</td></tr>
+                <tr><td><strong>Only numbers cross the boundary</strong></td><td>JavaScript passes doubles and integers in, and reads results straight out of the module's memory through typed-array views. The framebuffer goes to the canvas without a copy.</td></tr>
+                <tr><td><strong>It should run from a folder</strong></td><td>The module ships as a base64 string inside a script, so the site is four static files and works when <code>index.html</code> is opened straight from disk with no server.</td></tr>
+              </table>
+            </div>
+
+            <h3 id="architecture">The idea in one picture</h3>
             <figure class="wide">
               <svg viewBox="0 0 780 330" role="img" aria-label="Architecture: a JavaScript shell calling a WebAssembly module and reading its memory" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif" font-size="12">
                 <defs><marker id="oa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
@@ -190,6 +188,15 @@
               <li>The C has its own sin, cos, atan2 and asin, so it needs no C library and compiles to a single WebAssembly module of about 16 KB that imports nothing.</li>
               <li>JavaScript handles the controls and draws the two flat diagrams as SVG from numbers the C code returns.</li>
             </ul>
+            <figure class="wide">
+              <img src="../assets/img/projects/orbit/orbit_diagrams.png" alt="The two diagrams: Earth's orbit around the Sun and the Moon's orbit around the Earth" loading="lazy">
+              <figcaption>The two diagrams for the same December evening. Left: Earth's place on its orbit, with the blue arc showing the distance travelled since 1 January. Right: the Moon's place on its orbit, the observer's position on the spinning Earth, and the phase as seen from that spot.</figcaption>
+            </figure>
+            <ul>
+              <li><strong>From the ground.</strong> You stand on a flat plain with a 5 m grid and lines running north to south and east to west through your feet. You drag to look around. Two buttons turn the camera to the Sun or the Moon, and a checkbox makes the ground see-through so you can find a body that is below the horizon.</li>
+              <li><strong>From above the solar system.</strong> Earth on its orbit with month ticks, the solstices and equinoxes, and a caption giving the season at the chosen place and the current distance to the Sun.</li>
+              <li><strong>From above the Earth.</strong> The Moon on its orbit with sunlight coming from the right, a red dot for the observer carried around once a day, and a larger disc showing the phase.</li>
+            </ul>
             <div class="table-wrap">
               <table>
                 <tr><th>File</th><th>Lines</th><th>What it does</th></tr>
@@ -202,13 +209,61 @@
               </table>
             </div>
 
-            <h3 id="model">The astronomical model</h3>
-            <p>The positions come from low-precision orbital elements after Paul Schlyter's "Computing planetary positions". An orbital element is one of the handful of numbers that describe an ellipse and where a body is on it. Each element is a linear function of time, so the whole model is a few dozen lines of arithmetic.</p>
-            <h4>Time</h4>
+            <h3 id="build">How I built it, step by step</h3>
+            <p>The steps are in dependency order: each one needs only the steps before it, so the project can be rebuilt by following them from top to bottom.</p>
+
+            <h4>Step 1: Set up a C build that produces a bare WebAssembly module</h4>
+            <p><strong>Goal.</strong> Compile C to a module that needs nothing from the browser except to be called.</p>
+            <p><strong>What I did.</strong> The build is one clang command followed by a packaging step. The flags turn off the standard library and builtins, drop the entry point and strip symbols:</p>
+<pre><code>clang --target=wasm32 -O2 -ffreestanding -nostdlib -fno-builtin -Wall -Wextra \
+  -Wl,--no-entry -Wl,--strip-all -Wl,-z,stack-size=65536 \
+  -o dist/orbit.wasm src/mathlib.c src/astro.c src/render.c</code></pre>
+            <p>A function becomes callable from JavaScript by tagging it with one macro from <code>orbit.h</code>:</p>
+<pre><code>#define EXPORT(name) __attribute__((export_name(#name)))
+
+EXPORT(out_ptr) double *out_ptr(void) { return g_out; }</code></pre>
+            <p><strong>Why.</strong> With no C library and no imports, the module has no dependency on the page. The header comment in <code>mathlib.c</code> states the aim: minimal math so the module needs no libc and imports nothing from JavaScript.</p>
+            <p><strong>Result.</strong> The committed build is 16,065 bytes. Loading it in Node for this page shows an empty import list and nine exports: the memory and eight functions.</p>
+
+            <h4>Step 2: Write the math the C library would have supplied</h4>
+            <p><strong>Goal.</strong> Sine, cosine, arctangent and arcsine in double precision, with nothing but arithmetic.</p>
+            <p><strong>What I did.</strong> A Taylor polynomial is a sum of powers of x that approximates a function near zero. It is accurate with few terms only for small arguments, so each function first folds its argument into a small range.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Function</th><th>Method</th></tr>
+                <tr><td><code>m_sin</code>, <code>m_cos</code></td><td>Reduce the argument to the range −π/4 to π/4 plus a quadrant number, then evaluate a Taylor polynomial for sine or cosine depending on the quadrant</td></tr>
+                <tr><td><code>m_atan2</code></td><td>For inputs above 1 use atan(x) = π/2 − atan(1/x); fold again around π/6; then a 13-term series; finally fix the quadrant from the signs</td></tr>
+                <tr><td><code>m_asin</code></td><td>atan2(x, √(1 − x²)) with the input clamped to −1 to 1</td></tr>
+                <tr><td>sqrt, floor, fabs</td><td>Compiler builtins</td></tr>
+                <tr><td><code>memset</code>, <code>memcpy</code></td><td>Small loops, because the compiler may emit calls to them even without a C library</td></tr>
+              </table>
+            </div>
+<pre><code>static int reduce(double x, double *r) {
+    double k = m_floor(x / (PI / 2) + 0.5);
+    *r = x - k * (PI / 2);
+    return (int)(k - 4 * m_floor(k / 4));
+}
+double m_sin(double x) {
+    double r; int q = reduce(x, &amp;r);
+    return q == 0 ? sin_poly(r) : q == 1 ? cos_poly(r) : q == 2 ? -sin_poly(r) : -cos_poly(r);
+}</code></pre>
+            <p><strong>Why.</strong> Inside ±π/4 the sine polynomial needs seven terms and the cosine eight. <code>reduce</code> finds the nearest multiple of π/2, returns the remainder, and reports which quadrant the angle was in so the caller can pick the right polynomial and sign.</p>
+            <p><strong>Result.</strong> For this page I compiled a copy of <code>mathlib.c</code> natively and compared it with the C library.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Function</th><th>Range tested</th><th>Largest difference from the C library</th></tr>
+                <tr><td><code>m_sin</code>, <code>m_cos</code></td><td>−720° to 720°, 251,328 points</td><td>2.1 × 10<sup>−14</sup></td></tr>
+                <tr><td><code>m_atan2</code></td><td>All directions around the unit circle</td><td>4.4 × 10<sup>−16</sup> rad</td></tr>
+                <tr><td><code>m_asin</code></td><td>−1 to 1</td><td>8.0 × 10<sup>−15</sup> rad</td></tr>
+              </table>
+            </div>
+
+            <h4>Step 3: Compute where the Sun is</h4>
+            <p><strong>Goal.</strong> The Sun's direction and distance for any moment.</p>
+            <p><strong>What I did.</strong> The positions come from low-precision orbital elements after Paul Schlyter's "Computing planetary positions". An orbital element is one of the handful of numbers that describe an ellipse and where a body is on it. Each element is a linear function of time, so the whole model is a few dozen lines of arithmetic.</p>
             <p>JavaScript passes the moment as UTC milliseconds since 1970. The C converts it to <code>d</code>, days since the model's epoch of 2000 January 0.0:</p>
 <pre><code>double d   = utc_ms / 86400000.0 + 2440587.5 - 2451543.5;   /* days since 2000 Jan 0.0 */
 double ecl = 23.4393 - 3.563e-7 * d;                        /* tilt of Earth's axis */</code></pre>
-            <h4>The Sun</h4>
             <p>The Sun's apparent motion is Earth's orbit seen from Earth. The code takes the mean anomaly (the angle a body would have swept if it moved at constant speed), corrects it to the eccentric anomaly with a first-order formula, and converts that to a distance and an ecliptic longitude. The Sun's ecliptic latitude is taken as zero.</p>
 <pre><code>double ws = 282.9404 + 4.70935e-5 * d;
 double es = 0.016709 - 1.151e-9 * d;
@@ -217,8 +272,11 @@ double Es = Ms + es * R2D * dsin(Ms) * (1 + es * dcos(Ms));
 double xv = dcos(Es) - es, yv = m_sqrt(1 - es * es) * dsin(Es);
 a-&gt;sun_r   = m_sqrt(xv * xv + yv * yv);
 a-&gt;sun_lon = norm360(m_atan2(yv, xv) * R2D + ws);</code></pre>
-            <h4>The Moon</h4>
-            <p>The Moon starts as a Kepler orbit around the Earth, with distance in Earth radii. The eccentric anomaly is refined with six Newton iterations. The position in the orbit plane is then rotated by the argument of perigee, the 5.1454° inclination and the longitude of the ascending node to get ecliptic longitude and latitude.</p>
+            <p><strong>Result.</strong> An ecliptic longitude in degrees and a distance in astronomical units. The orbit diagram uses the same longitude plus 180° to place the Earth.</p>
+
+            <h4>Step 4: Compute where the Moon is, and its phase</h4>
+            <p><strong>Goal.</strong> The Moon's direction and distance, accurate enough that its phase and its rise time look right.</p>
+            <p><strong>What I did.</strong> The Moon starts as a Kepler orbit around the Earth, with distance in Earth radii. The eccentric anomaly is refined with six Newton iterations. The position in the orbit plane is then rotated by the argument of perigee, the 5.1454° inclination and the longitude of the ascending node to get ecliptic longitude and latitude.</p>
             <div class="table-wrap">
               <table>
                 <tr><th>Element</th><th>Sun (Earth's orbit)</th><th>Moon</th></tr>
@@ -230,12 +288,13 @@ a-&gt;sun_lon = norm360(m_atan2(yv, xv) * R2D + ws);</code></pre>
                 <tr><td>Mean anomaly</td><td>356.0470° + 0.9856002585° · d</td><td>115.3654° + 13.0649929509° · d</td></tr>
               </table>
             </div>
-            <p>A plain Kepler orbit is not enough for the Moon, because the Sun's gravity pulls it off that ellipse by more than a degree. The code adds 12 periodic correction terms to the longitude, 5 to the latitude and 2 to the distance. The three largest longitude terms are −1.274° · sin(M<sub>m</sub> − 2D), +0.658° · sin(2D) and −0.186° · sin(M<sub>s</sub>), where M<sub>m</sub> and M<sub>s</sub> are the mean anomalies of the Moon and Sun and D is the Moon's mean elongation from the Sun. In textbooks these three are called the evection, the variation and the yearly equation.</p>
-            <h4>Phase</h4>
-            <p>The phase angle is the Moon's ecliptic longitude minus the Sun's: 0° is new, 90° first quarter, 180° full. The lit fraction is (1 − cos(phase) · cos(latitude)) / 2. JavaScript turns the angle into a name, and into days through the cycle by scaling to 29.53 days.</p>
+            <p><strong>Why the extra terms.</strong> A plain Kepler orbit is not enough for the Moon, because the Sun's gravity pulls it off that ellipse by more than a degree. The code adds 12 periodic correction terms to the longitude, 5 to the latitude and 2 to the distance. The three largest longitude terms are −1.274° · sin(M<sub>m</sub> − 2D), +0.658° · sin(2D) and −0.186° · sin(M<sub>s</sub>), where M<sub>m</sub> and M<sub>s</sub> are the mean anomalies of the Moon and Sun and D is the Moon's mean elongation from the Sun. In textbooks these three are called the evection, the variation and the yearly equation.</p>
+            <p><strong>Phase.</strong> The phase angle is the Moon's ecliptic longitude minus the Sun's: 0° is new, 90° first quarter, 180° full. The lit fraction is (1 − cos(phase) · cos(latitude)) / 2. JavaScript turns the angle into a name, and into days through the cycle by scaling to 29.53 days.</p>
+            <p><strong>Result.</strong> For the December evening in the figures the module returns a phase angle of 111°, a lit fraction of 68% and a distance of 59.4 Earth radii, which the page reports as a waxing gibbous Moon.</p>
 
-            <h3 id="frames">From orbit to horizon</h3>
-            <p>The orbital model gives positions in ecliptic coordinates, measured in the plane of Earth's orbit. The sky view needs altitude (degrees above the horizon) and azimuth (compass bearing, from north through east). One function, <code>horizon()</code>, does the whole chain.</p>
+            <h4>Step 5: Turn orbit positions into directions in the sky</h4>
+            <p><strong>Goal.</strong> Convert positions measured in the plane of Earth's orbit into what an observer sees: altitude (degrees above the horizon) and azimuth (compass bearing, from north through east).</p>
+            <p><strong>What I did.</strong> One function, <code>horizon()</code>, does the whole chain.</p>
             <figure class="wide">
               <svg viewBox="0 0 780 150" role="img" aria-label="The chain of coordinate transforms from ecliptic coordinates to a local direction vector" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif" font-size="12">
                 <defs><marker id="ob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
@@ -279,9 +338,10 @@ static Horiz horizon(double lon, double la, double parallax, double ecl, double 
 }</code></pre>
             <ul>
               <li><strong>Sidereal time</strong> is the angle that says which way the observer faces among the stars. The code computes it as the Sun's mean longitude plus 180°, plus the fraction of the UTC day times 360°, plus the observer's east longitude.</li>
-              <li><strong>Parallax</strong> matters for the Moon because it is close: the orbit model gives its direction from Earth's centre, and an observer on the surface sees it lower. The correction is asin(1 / r) scaled by the cosine of the altitude, with r the Moon's distance in Earth radii. The Sun is passed a parallax of zero.</li>
+              <li><strong>Parallax</strong> matters for the Moon because it is close: the orbit model gives its direction from Earth's centre, and an observer on the surface sees it lower. The correction is asin(1 / r) scaled by the cosine of the altitude, with r the Moon's distance in Earth radii. At 59.4 Earth radii that is 0.96°. The Sun is passed a parallax of zero.</li>
               <li>The last step turns altitude and azimuth into a unit vector in the local frame the renderer uses: x east, y north, z up.</li>
             </ul>
+            <p><strong>Result.</strong> The chart below runs the module through three days in Boston. A hand check agrees with it: at local noon on the June solstice the Sun should stand at 90° minus the latitude plus the axis tilt, which is 90 − 42.36 + 23.44 = 71.1°, and the module's peak is 71.1°. The same sum gives 47.6° at the equinox and 24.2° in December, against 47.7° and 24.2° from the module.</p>
             <figure class="wide">
               <svg viewBox="0 0 760 380" role="img" aria-label="Sun altitude through the day in Boston on three dates, computed by the viewer's C module" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif" font-size="12">
               <rect width="760" height="380" fill="#fff"/>
@@ -345,15 +405,46 @@ static Horiz horizon(double lon, double la, double parallax, double ecl, double 
               <figcaption>Sun altitude through the day in Boston (42.36° N, 71.06° W) on three dates in 2026. Computed for this page by loading the committed module from <code>dist/wasm.js</code> in Node and calling <code>sim_compute</code> every 10 minutes; the rise and set times are from <code>sim_day</code>.</figcaption>
             </figure>
 
-            <h3 id="riseset">Rise, set and daily paths</h3>
-            <p><code>sim_day</code> steps through one local day in 145 samples, one every 10 minutes from midnight to midnight. At each step it stores the Sun and Moon direction vectors, which become the dotted paths in the sky view. It also watches for the altitude crossing a threshold: −0.83° for the Sun and −0.6° for the Moon. When the sign changes between two samples it interpolates linearly to get the crossing time in minutes after local midnight. If a body never crosses, the result is −1 and a flag says whether it was up all day or down all day, which is what happens in the Tromsø preset in midwinter and midsummer.</p>
+            <h4>Step 6: Find rise and set times and the daily paths</h4>
+            <p><strong>Goal.</strong> The times the Sun and Moon cross the horizon, and the arcs they trace across the sky that day.</p>
+            <p><strong>What I did.</strong> <code>sim_day</code> steps through one local day in 145 samples, one every 10 minutes from midnight to midnight. At each step it stores the Sun and Moon direction vectors, which become the dotted paths in the sky view. It also watches for the altitude crossing a threshold: −0.83° for the Sun and −0.6° for the Moon. When the sign changes between two samples it interpolates linearly to get the crossing time in minutes after local midnight. If a body never crosses, the result is −1 and a flag says whether it was up all day or down all day, which is what happens in the Tromsø preset in midwinter and midsummer.</p>
 <pre><code>double t = (i - 1) * 10 + 10 * prev[b] / (prev[b] - alt[b]);
 if (prev[b] &lt; 0 &amp;&amp; alt[b] &gt;= 0) o[b * 3] = t;          /* rise */
 if (prev[b] &gt;= 0 &amp;&amp; alt[b] &lt; 0) o[b * 3 + 1] = t;      /* set  */</code></pre>
-            <p>JavaScript only calls <code>sim_day</code> again when the date, place or UTC offset changes, not on every frame.</p>
+            <p><strong>Why.</strong> One pass gives both the paths and the crossing times, so the 145 position calculations are shared. JavaScript only calls <code>sim_day</code> again when the date, place or UTC offset changes, not on every frame.</p>
+            <p><strong>Result.</strong> The rise and set times in the legend of the chart above, and the dotted arcs in the sky screenshots.</p>
 
-            <h3 id="render">The sky renderer</h3>
-            <p>The sky view is a ray caster: for every pixel the C builds a ray from the eye through that pixel and works out what the ray hits. There is no GPU code and no 3D library. The camera is a forward, right and up vector built from yaw and pitch, and the field of view is 82°.</p>
+            <h4>Step 7: Draw the sky with a ray caster</h4>
+            <p><strong>Goal.</strong> A first-person view of the sky and ground drawn entirely by the C, with no GPU code and no 3D library.</p>
+            <p><strong>What I did.</strong> The sky view is a ray caster: for every pixel the C builds a ray from the eye through that pixel and works out what the ray hits. The camera is a forward, right and up vector built from yaw and pitch, and the field of view is 82°.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 270" role="img" aria-label="Side view of the ray caster: rays from the eye either hit the flat ground or go up into the sky" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif" font-size="12">
+              <defs><marker id="oc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+              <rect width="760" height="270" fill="#fff"/>
+              <rect x="20" y="20" width="720" height="185" fill="#f5f8fd"/><rect x="20" y="205" width="720" height="45" fill="#e8f5fc"/><line x1="20" y1="205" x2="740" y2="205" stroke="#173b6c" stroke-width="1.6"/>
+              <line x1="110" y1="205" x2="110" y2="213" stroke="#173b6c"/>
+              <line x1="160" y1="205" x2="160" y2="213" stroke="#173b6c"/>
+              <line x1="210" y1="205" x2="210" y2="213" stroke="#173b6c"/>
+              <line x1="260" y1="205" x2="260" y2="213" stroke="#173b6c"/>
+              <line x1="310" y1="205" x2="310" y2="213" stroke="#173b6c"/>
+              <line x1="360" y1="205" x2="360" y2="213" stroke="#173b6c"/>
+              <line x1="410" y1="205" x2="410" y2="213" stroke="#173b6c"/>
+              <line x1="460" y1="205" x2="460" y2="213" stroke="#173b6c"/>
+              <line x1="510" y1="205" x2="510" y2="213" stroke="#173b6c"/>
+              <line x1="560" y1="205" x2="560" y2="213" stroke="#173b6c"/>
+              <line x1="610" y1="205" x2="610" y2="213" stroke="#173b6c"/>
+              <line x1="660" y1="205" x2="660" y2="213" stroke="#173b6c"/>
+              <line x1="710" y1="205" x2="710" y2="213" stroke="#173b6c"/>
+              <text x="135" y="231" text-anchor="middle" fill="#5a6570" font-size="11">5 m</text><path d="M110 217H160" stroke="#5a6570"/>
+              <line x1="110" y1="205" x2="110" y2="130" stroke="#173b6c" stroke-dasharray="4 3"/><circle cx="110" cy="130" r="5" fill="#173b6c"/><text x="100" y="120" text-anchor="end" fill="#272829" font-weight="700">eye</text><text x="102" y="171.5" text-anchor="end" fill="#272829" font-size="11">1.7 m</text>
+              <path d="M110 130L360 205" stroke="#173b6c" stroke-width="1.8" fill="none" marker-end="url(#oc)"/><circle cx="360" cy="205" r="4" fill="#149ddd"/>
+              <text x="372" y="193" fill="#272829">ray points down (d.z &lt; 0): it lands on the ground</text><text x="250" y="243" fill="#5a6570" font-size="11">distance along the ray: t = 1.7 / −d.z, then the grid colour at (d.x · t, d.y · t)</text>
+              <path d="M110 130L610 62" stroke="#173b6c" stroke-width="1.8" fill="none" marker-end="url(#oc)"/><circle cx="640" cy="56" r="22" fill="#fff" stroke="#149ddd" stroke-width="1.8"/><text x="640" y="60" text-anchor="middle" fill="#272829" font-size="11">Sun</text>
+              <text x="300" y="52" fill="#272829">ray points up (d.z ≥ 0): sky colour,</text><text x="300" y="68" fill="#272829">then the Sun or Moon if the ray hits one</text>
+              <path d="M110 130L170 40" stroke="#173b6c" stroke-width="1.2" fill="none" stroke-dasharray="4 3" marker-end="url(#oc)"/><text x="140" y="32" fill="#5a6570" font-size="11">one ray per pixel</text>
+              </svg>
+              <figcaption>The ray caster in side view. Drawn for this page from <code>render.c</code>.</figcaption>
+            </figure>
             <div class="table-wrap">
               <table>
                 <tr><th>What the ray meets</th><th>How it is shaded</th></tr>
@@ -365,6 +456,25 @@ if (prev[b] &gt;= 0 &amp;&amp; alt[b] &lt; 0) o[b * 3 + 1] = t;      /* set  */<
               </table>
             </div>
             <p>The Moon's phase is not looked up. The surface normal at the hit point is dotted with the direction from the Moon to the Sun, so the terminator and its tilt come out of the geometry:</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 270" role="img" aria-label="How the Moon is shaded: the surface normal at the point a ray hits, dotted with the direction to the Sun" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif" font-size="12">
+              <defs><marker id="od" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+              <defs><marker id="oe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#149ddd"/></marker></defs>
+              <rect width="760" height="270" fill="#fff"/>
+              <circle cx="400" cy="140" r="84" fill="#173b6c"/>
+              <path d="M340.6 80.6A84 84 0 0 1 459.4 199.4Z" fill="#f5f8fd"/><circle cx="400" cy="140" r="84" fill="none" stroke="#173b6c" stroke-width="1.6"/>
+              <path d="M40 96L380.4 58.1" stroke="#173b6c" stroke-width="1.8" fill="none" marker-end="url(#od)"/><circle cx="40" cy="96" r="5" fill="#173b6c"/><text x="34" y="118" fill="#272829" font-weight="700">eye</text><text x="130" y="72" fill="#272829">ray d for one pixel</text>
+              <circle cx="385.4" cy="57.3" r="4" fill="#149ddd"/><path d="M385.4 57.3L376.7 8.0" stroke="#149ddd" stroke-width="2.2" fill="none" marker-end="url(#oe)"/><text x="388.7" y="18.0" fill="#149ddd" font-weight="700">normal n</text>
+              <circle cx="400" cy="140" r="3" fill="#149ddd"/>
+              <path d="M660 10l-64 64" stroke="#173b6c" stroke-width="1.4" fill="none" marker-end="url(#od)"/>
+              <path d="M690 40l-64 64" stroke="#173b6c" stroke-width="1.4" fill="none" marker-end="url(#od)"/>
+              <path d="M720 70l-64 64" stroke="#173b6c" stroke-width="1.4" fill="none" marker-end="url(#od)"/>
+              <text x="690" y="160" text-anchor="middle" fill="#272829">sunlight</text><text x="690" y="176" text-anchor="middle" fill="#5a6570" font-size="11">s points toward the Sun</text>
+              <text x="426" y="118" fill="#272829" font-size="11">lit side</text><text x="338" y="180" fill="#fff" font-size="11">dark side</text>
+              <text x="40" y="236" fill="#272829">brightness of this pixel = max(0, n · s)</text><text x="40" y="254" fill="#5a6570" font-size="11">n · s is 1 where the surface faces the Sun and 0 at the edge of the lit half</text>
+              </svg>
+              <figcaption>Shading one pixel of the Moon. Drawn for this page from <code>render.c</code>.</figcaption>
+            </figure>
 <pre><code>const double R = 0.03839;                                           /* sin(2.2 deg) */
 double b = dot(d, g_sky.moon), disc = b * b - (1 - R * R);
 if (b &gt; 0 &amp;&amp; disc &gt; 0) {
@@ -373,23 +483,12 @@ if (b &gt; 0 &amp;&amp; disc &gt; 0) {
     double lit = dot(n, MOONLIGHT);
     lit = (lit &lt; 0 ? 0 : lit) * 0.97 + 0.035 * (1 - DAY);           /* plus faint earthshine */</code></pre>
             <p>After the per-pixel pass the renderer adds points. The stars are 48 catalogued bright stars stored as right ascension and declination, plus 650 faint filler stars placed by a small pseudo-random generator with a fixed seed, so the sky is the same on every load. Each star vector is rotated by the sidereal time and the latitude, the same two rotations used for the Sun and Moon, so the stars turn with the Earth. The daily paths are drawn as dots every 10 minutes with a larger dot on each hour.</p>
-            <p>The Sun and Moon are drawn about six times their real size so the Moon's phase is visible.</p>
+            <p><strong>Why a sphere.</strong> The header comment of <code>render.c</code> gives the reason: the Moon is a real sphere lit from the Sun's direction, so its phase and its tilt come out of the geometry rather than a lookup.</p>
+            <p><strong>Result.</strong> The two sky screenshots at the top of the page.</p>
 
-            <h3 id="math">Math without a C library</h3>
-            <p>The module is built freestanding, with no C library to supply <code>sin</code> or <code>atan2</code>. <code>mathlib.c</code> implements the four functions the project needs, so the module imports nothing from JavaScript.</p>
-            <div class="table-wrap">
-              <table>
-                <tr><th>Function</th><th>Method</th></tr>
-                <tr><td><code>m_sin</code>, <code>m_cos</code></td><td>Reduce the argument to the range −π/4 to π/4 plus a quadrant number, then evaluate a Taylor polynomial for sine or cosine depending on the quadrant</td></tr>
-                <tr><td><code>m_atan2</code></td><td>For inputs above 1 use atan(x) = π/2 − atan(1/x); fold again around π/6; then a 13-term series; finally fix the quadrant from the signs</td></tr>
-                <tr><td><code>m_asin</code></td><td>atan2(x, √(1 − x²)) with the input clamped to −1 to 1</td></tr>
-                <tr><td>sqrt, floor, fabs</td><td>Compiler builtins</td></tr>
-                <tr><td><code>memset</code>, <code>memcpy</code></td><td>Small loops, because the compiler may emit calls to them even without a C library</td></tr>
-              </table>
-            </div>
-
-            <h3 id="boundary">The C and JavaScript boundary</h3>
-            <p>Only numbers cross the boundary. JavaScript calls an exported function with doubles and integers, and results come back through two fixed blocks in the module's memory that JavaScript reads through typed-array views. Nothing is copied or converted on the way.</p>
+            <h4>Step 8: Connect the C to the page</h4>
+            <p><strong>Goal.</strong> Get numbers and pixels from the module to the screen with as little glue as possible.</p>
+            <p><strong>What I did.</strong> Only numbers cross the boundary. JavaScript calls an exported function with doubles and integers, and results come back through two fixed blocks in the module's memory that JavaScript reads through typed-array views. Nothing is copied or converted on the way.</p>
             <div class="table-wrap">
               <table>
                 <tr><th>Export</th><th>Purpose</th></tr>
@@ -419,14 +518,41 @@ if (b &gt; 0 &amp;&amp; disc &gt; 0) {
 X.render(canvas.width, canvas.height, CAM.yaw, CAM.pitch, CAM.fov, (xray ? 1 : 0) | ($("paths").checked ? 2 : 0));
 ctx.putImageData(img, 0, 0);</code></pre>
             <p>JavaScript sizes the canvas to the viewport times the device pixel ratio, capped at a ratio of 1.5, 960 pixels wide and 768 pixels high, which keeps it inside the 1024 × 768 buffer in the C. The compass letters and the Sun and Moon tags are HTML elements positioned over the canvas using <code>project</code>.</p>
+            <p><strong>Result.</strong> The whole interface between the two languages is eight functions and two arrays.</p>
 
-            <h3 id="build">Build</h3>
-            <p>The build is one clang command followed by a packaging step. The flags turn off the standard library and builtins, drop the entry point and strip symbols:</p>
-<pre><code>clang --target=wasm32 -O2 -ffreestanding -nostdlib -fno-builtin -Wall -Wextra \
-  -Wl,--no-entry -Wl,--strip-all -Wl,-z,stack-size=65536 \
-  -o dist/orbit.wasm src/mathlib.c src/astro.c src/render.c</code></pre>
-            <p>The script then writes the module as a base64 string inside <code>wasm.js</code> and deletes the <code>.wasm</code> file. The page decodes the string and instantiates it with an empty import object. Because nothing is fetched, the site also works when <code>index.html</code> is opened straight from disk with no server. The finished site is four static files.</p>
-            <p>The copy hosted on this site is that build with one addition to the page shell: a light and dark mode toggle. The C module and <code>app.js</code> are unchanged.</p>
+            <h4>Step 9: Package it as four static files</h4>
+            <p><strong>Goal.</strong> A site that can be hosted anywhere or opened from a folder.</p>
+            <p><strong>What I did.</strong> After compiling, the build script writes the module as a base64 string inside <code>wasm.js</code> and deletes the <code>.wasm</code> file. The page decodes the string and instantiates it with an empty import object. The finished site is four static files.</p>
+<pre><code>const bin = atob(ORBIT_WASM_B64), bytes = new Uint8Array(bin.length);
+for (let i = 0; i &lt; bin.length; i++) bytes[i] = bin.charCodeAt(i);
+WebAssembly.instantiate(bytes, {}).then(r =&gt; {
+  X = r.instance.exports; X.init();
+  OUT = new Float64Array(X.memory.buffer, X.out_ptr(), 64);
+  ...
+  setNow(); render();
+});</code></pre>
+            <p><strong>Result.</strong> Because nothing is fetched, the site also works when <code>index.html</code> is opened straight from disk with no server. The copy hosted on this site is that build with one addition to the page shell: a light and dark mode toggle. The C module and <code>app.js</code> are unchanged.</p>
+
+            <h3 id="solved">Problems I solved</h3>
+            <p>Each of these is recorded in a comment in the source or in the README, together with the way round it.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Problem</th><th>Cause</th><th>Fix</th><th>Result</th></tr>
+                <tr><td>A build with no C library can still need <code>memset</code> and <code>memcpy</code></td><td>The compiler may emit calls to them on its own</td><td>Two small loop implementations at the end of <code>mathlib.c</code></td><td>The module links with no imports</td></tr>
+                <tr><td>The page has to work when opened straight from disk</td><td>That rules out fetching a separate <code>.wasm</code> file</td><td>The build script embeds the module as base64 in <code>wasm.js</code></td><td>No server and no fetch; four static files</td></tr>
+                <tr><td>The Moon's direction from the orbit model is as seen from Earth's centre</td><td>The observer stands on the surface, about one Earth radius away, and the Moon is only about 60 Earth radii off</td><td>A parallax term in <code>horizon()</code> that lowers the Moon's altitude by up to asin(1 / r)</td><td>A correction of about 0.96° at the horizon on the date in the figures</td></tr>
+                <tr><td>At true size the Moon's phase is too small to see in a wide view</td><td>The view spans 82°</td><td>The Sun and Moon are drawn about six times their real size, and the page says so under the sky view</td><td>The phase and the tilt of the bright edge are readable, as in the night screenshot</td></tr>
+              </table>
+            </div>
+
+            <h3 id="learned">What I learned</h3>
+            <ul>
+              <li><strong>A freestanding C module can be complete and still tiny.</strong> Four math functions, an orbit model and a renderer fit in 16,065 bytes with an empty import list (Steps 1 and 2).</li>
+              <li><strong>Range reduction is what makes a short series accurate.</strong> Folding the argument to ±π/4 lets a seven-term sine polynomial agree with the C library to about 2 × 10<sup>−14</sup> (Step 2).</li>
+              <li><strong>Geometry gives the phase for free.</strong> Shading the Moon as a sphere with one dot product per pixel produces the phase and the tilt of the terminator with no lookup table (Step 7).</li>
+              <li><strong>The Moon is close enough that where the observer stands matters.</strong> The parallax correction is close to a degree, where the Sun's is passed as zero (Step 5).</li>
+              <li><strong>Shared memory keeps the language boundary small.</strong> Typed-array views over the module's memory carry all results and the framebuffer, so the interface is eight functions and no copying (Step 8).</li>
+            </ul>
 
             <h3 id="status">Status</h3>
             <p>Working. Positions are good to a fraction of a degree, and rise and set times to a minute or two, for dates within a few decades of now. Clock time is standard time for the UTC offset you enter, with no daylight saving. In the sky view the Sun and Moon are drawn about six times their real size so the Moon's phase is visible.</p>

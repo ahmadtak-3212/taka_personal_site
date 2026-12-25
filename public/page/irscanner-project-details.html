@@ -101,14 +101,12 @@
               <b>Contents</b>
               <ol>
                 <li><a href="#what">What it is</a></li>
-                <li><a href="#numbers">Key numbers</a></li>
-                <li><a href="#arch">System architecture</a></li>
-                <li><a href="#server">Server and message flow</a></li>
-                <li><a href="#filters">Image processing before decoding</a></li>
-                <li><a href="#decode">Decoding and the result message</a></li>
-                <li><a href="#page">The detection page</a></li>
-                <li><a href="#objects">Objects and controls</a></li>
-                <li><a href="#limits">Limits of the code as it stands</a></li>
+                <li><a href="#numbers">At a glance</a></li>
+                <li><a href="#philosophy">Design philosophy</a></li>
+                <li><a href="#arch">The idea in one picture</a></li>
+                <li><a href="#build">How I built it, step by step</a></li>
+                <li><a href="#learned">What I learned</a></li>
+                <li><a href="#scope">Scope</a></li>
                 <li><a href="#timeline">Timeline</a></li>
                 <li><a href="#role">My role and credits</a></li>
                 <li><a href="#tools">Tools and files</a></li>
@@ -116,28 +114,125 @@
             </div>
 
             <h3 id="what">What it is</h3>
-            <p>This is the web app I worked on for InfraredTags, a research project at the MIT HCI Engineering group (HCIE, part of CSAIL). InfraredTags are 2D markers and barcodes that are 3D printed as part of an object. They are imperceptible to the naked eye, and a low-cost near-infrared camera can read them. The paper is <a href="https://hcie.csail.mit.edu/research/infraredtags/infraredtags.html" target="_blank" rel="noopener">published at ACM CHI 2022</a>, and I am one of its authors.</p>
-            <p>The app shows what a hidden code can be used for. A person points a phone at a tagged object. A server decodes the QR code that the infrared camera sees inside the object, and the page then draws a control for that object on top of the live camera picture: a volume slider for a speaker, a temperature dial for a thermostat, a network form for a Wi-Fi router. The paper presents the same uses: adjusting the volume of a speaker, setting a temperature for a thermostat, and reading a router's network name from its tag.</p>
-            <p>Everything on this page is taken from the app's source: a Python server (<code>server.py</code>, <code>detect.py</code>) and one HTML page with its script (<code>templates/detect.html</code>).</p>
+            <p>The code this app reads cannot be seen. InfraredTags are 2D markers and barcodes that are 3D printed as part of an object. They are imperceptible to the naked eye, and a low-cost near-infrared camera can read them. This app turns such a tag into an interface: a person points a phone at a tagged speaker, thermostat or Wi-Fi router, and a control for that object appears on the live picture, positioned from where the hidden code was found. The phone never sees the code. A second, infrared camera does, a server decodes what that camera sees, and the page is told what was found and where.</p>
+            <div class="fig-row">
+              <figure><img src="../assets/img/projects/irscanner/irscanner_ui_speaker.jpg" alt="Phone screenshot: speaker icon and volume slider over a 3D-printed speaker" loading="lazy"><figcaption>Figure 1. Speaker: icon and volume slider.</figcaption></figure>
+              <figure><img src="../assets/img/projects/irscanner/irscanner_ui_thermostat.jpg" alt="Phone screenshot: thermostat icon and round dial over a 3D-printed thermostat" loading="lazy"><figcaption>Figure 2. Thermostat: icon and temperature dial.</figcaption></figure>
+              <figure><img src="../assets/img/projects/irscanner/irscanner_ui_wifi.jpg" alt="Phone screenshot: Wi-Fi icon and network form over a 3D-printed router" loading="lazy"><figcaption>Figure 3. Router: icon and network form.</figcaption></figure>
+            </div>
+            <p>The figures are screenshots of the page running in a phone browser, cropped to the page itself.</p>
+            <p>This is the web app I worked on for InfraredTags, a research project at the MIT HCI Engineering group (HCIE, part of CSAIL). The paper is <a href="https://hcie.csail.mit.edu/research/infraredtags/infraredtags.html" target="_blank" rel="noopener">published at ACM CHI 2022</a>, and I am one of its authors. The paper presents the same uses that the app shows: adjusting the volume of a speaker, setting a temperature for a thermostat, and reading a router's network name from its tag.</p>
+            <p>Everything on this page is taken from the app's source: a Python server (<code>server.py</code>, <code>detect.py</code>) and one HTML page with its script (<code>templates/detect.html</code>). Where I describe the research itself, I cite the paper.</p>
 
-            <h3 id="numbers">Key numbers</h3>
+            <h3 id="numbers">At a glance</h3>
             <div class="stats">
               <div class="stat"><b>4</b><span>tagged objects the page recognises</span></div>
               <div class="stat"><b>4</b><span>filter steps before QR decoding</span></div>
               <div class="stat"><b>27 x 27</b><span>pixel window of the adaptive threshold</span></div>
-              <div class="stat"><b>1920 x 1080</b><span>video size the page asks the phone camera for</span></div>
+              <div class="stat"><b>2</b><span>cameras: the phone's for the person, the infrared one for the decoder</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Part</th><th>Built with</th></tr></thead>
+                <tbody>
+                  <tr><td>Server</td><td>Python, Flask and Flask-SocketIO, listening on port 9000</td></tr>
+                  <tr><td>Image processing</td><td>OpenCV: grayscale, CLAHE, Gaussian blur, adaptive threshold</td></tr>
+                  <tr><td>Decoder</td><td>zbar, through its Python wrapper pyzbar</td></tr>
+                  <tr><td>Page</td><td>One HTML template with Bootstrap, jQuery and the Socket.IO client</td></tr>
+                  <tr><td>Camera link</td><td>MJPEG over HTTP on the local network</td></tr>
+                </tbody>
+              </table>
             </div>
 
-            <h3 id="arch">System architecture</h3>
+            <h3 id="philosophy">Design philosophy</h3>
+            <p>Six principles shaped the app. Each one is visible in what the code does.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Principle</th><th>How I applied it</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Give each job the camera that suits it.</b></td><td>The phone's own camera supplies the picture the person looks at. The infrared camera supplies the picture that is decoded. The browser never sends video anywhere; the server fetches its own frames from the infrared camera.</td></tr>
+                  <tr><td><b>Do the heavy work on the server and keep the page thin.</b></td><td>Filtering and decoding run in Python with OpenCV and zbar. The page receives a short result (the decoded text, a rectangle and the frame size) and only has to place an icon.</td></tr>
+                  <tr><td><b>Let the server push.</b></td><td>The page sends one <code>detectQR</code> message when its socket connects. From then on the server emits a result after every frame over Socket.IO, and the page only listens.</td></tr>
+                  <tr><td><b>Enhance the picture before decoding it, and keep the tuning in one place.</b></td><td>The frame goes through the paper's filter chain (contrast equalization, blur, adaptive threshold) before the barcode reader sees it. All of the chain's settings are in one dictionary that <code>process()</code> takes as an argument.</td></tr>
+                  <tr><td><b>Build on proven open-source parts.</b></td><td>Decoding is zbar, image processing is OpenCV, transport is Socket.IO, layout is Bootstrap and the thermostat dial is the roundSlider widget. The code I wrote is the part that connects them: the detection route, the result format and the overlay logic.</td></tr>
+                  <tr><td><b>A control must hold still while it is in use.</b></td><td>The icon follows the object until the person taps it. The tap opens the panel, hides the other icons and freezes the icon's position until a second tap releases it.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 id="arch">The idea in one picture</h3>
             <p>There are three parts: the browser, the server and the infrared camera. Two cameras are involved, and they do different jobs. The phone's own camera supplies the picture the person looks at. The infrared camera supplies the picture the server decodes. The browser never sends video to the server; the server fetches its own frames from the infrared camera over the local network.</p>
             <figure class="wide">
               <svg viewBox="0 0 760 285" role="img" aria-label="Block diagram of the scanner: browser, server and infrared camera" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#272829"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#149ddd"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs><rect width="760" height="285" fill="#fff"/><rect x="10" y="30" width="180" height="150" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="100" y="50" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="13">Phone or laptop browser</text><text x="100" y="68" text-anchor="middle" font-size="12">/detect page</text><text x="100" y="84" text-anchor="middle" font-size="12">camera video element</text><text x="100" y="100" text-anchor="middle" font-size="12">icons and control panels</text><text x="100" y="116" text-anchor="middle" font-size="12">drawn over the video</text><rect x="300" y="30" width="170" height="150" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="385" y="50" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="13">Flask + Socket.IO server</text><text x="385" y="68" text-anchor="middle" font-size="12">server.py, port 9000</text><text x="385" y="84" text-anchor="middle" font-size="12">detectQR loop</text><text x="385" y="100" text-anchor="middle" font-size="12">detect.py: filters + zbar</text><text x="385" y="116" text-anchor="middle" font-size="12">(Python, OpenCV)</text><rect x="580" y="30" width="170" height="150" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="665" y="50" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="13">Near-infrared camera</text><text x="665" y="68" text-anchor="middle" font-size="12">serves frames as</text><text x="665" y="84" text-anchor="middle" font-size="12">MJPEG over HTTP</text><text x="665" y="100" text-anchor="middle" font-size="12">on the local network</text><line x1="190" y1="75" x2="298" y2="75" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><text x="244" y="67" text-anchor="middle" font-size="12">detectQR</text><line x1="300" y1="135" x2="192" y2="135" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><text x="246" y="153" text-anchor="middle" font-size="12">detectQRResponse</text><line x1="580" y1="105" x2="472" y2="105" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><text x="526" y="97" text-anchor="middle" font-size="12">frames</text><rect x="580" y="215" width="170" height="50" rx="6" fill="#fff" stroke="#173b6c" stroke-width="1.5"/><text x="665" y="235" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="13">3D-printed object</text><text x="665" y="253" text-anchor="middle" font-size="12">with a hidden QR code</text><line x1="665" y1="215" x2="665" y2="182" stroke="#173b6c" stroke-width="2" marker-end="url(#ahb)" stroke-dasharray="5 4"/><text x="100" y="215" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">the phone camera also</text><text x="100" y="231" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">looks at the object</text><path d="M100 238 C100 275 400 250 578 242" fill="none" stroke="#173b6c" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahb)"/></svg>
-              <figcaption>Figure 1. The three parts of the system and what passes between them. Drawn from <code>server.py</code> and <code>templates/detect.html</code>.</figcaption>
+              <figcaption>Figure 4. The three parts of the system and what passes between them. Drawn from <code>server.py</code> and <code>templates/detect.html</code>.</figcaption>
             </figure>
             <p>The imaging module described in the InfraredTags paper is a Raspberry Pi NoIR camera (a camera with its infrared-blocking filter removed) with a filter that cuts visible light, two 940 nm infrared LEDs, a Raspberry Pi Zero and a battery. In this app the server only needs that camera to be reachable as an MJPEG stream, which is a sequence of JPEG pictures sent over HTTP.</p>
 
-            <h3 id="server">Server and message flow</h3>
-            <p>The server is a Flask application with the Flask-SocketIO extension. Flask serves the HTML pages. Socket.IO keeps a connection open between page and server so that the server can push a message to the page at any time, without the page asking for it. The server listens on port 9000 on all network interfaces, so a phone on the same network can open the page.</p>
+            <h3 id="build">How I built it, step by step</h3>
+            <p>The seven steps below follow one frame from the infrared camera to the icon on the phone. That is also the order the parts depend on each other: the page has nothing to show until the server can decode, and the server has nothing to decode until it has a frame.</p>
+
+            <h4>Step 1: Get one infrared frame into Python</h4>
+            <p><b>Goal.</b> Have a single picture from the infrared camera available as an array that OpenCV can work on.</p>
+            <p><b>What I did.</b> The camera publishes its picture as MJPEG, so OpenCV's <code>VideoCapture</code> can open the stream's address the same way it would open a video file, and <code>read()</code> returns one frame as a height x width x 3 array in blue, green, red order. <code>detect.py</code> can be run by itself for this stage. Its last block opens the stream once, and then in a loop reads a frame, runs the decoder and shows the annotated frame in a desktop window called "Decoded" until the <code>q</code> key is pressed. That gives a way to work on the image processing with no browser and no server involved.</p>
+            <p><b>Why.</b> The paper states that the images come from a live stream shared by the Raspberry Pi Zero W on the imaging module.</p>
+            <p><b>Result.</b> A desktop window that shows each frame with the decoded code outlined and labelled, running from <code>detect.py</code> alone.</p>
+
+            <h4>Step 2: Make the hidden code readable</h4>
+            <p><b>Goal.</b> Turn a low-contrast infrared picture into a clean black and white picture that a barcode reader accepts. This is the core of the project. The paper's pipeline pre-processes the infrared picture in this way before handing it to a barcode library.</p>
+            <p><b>What I did.</b> The function <code>process()</code> passes the frame through four operations, the three filters that the paper describes (contrast equalization, Gaussian blur, Gaussian adaptive thresholding) after a conversion to grayscale.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 165" role="img" aria-label="The image filter chain applied before QR decoding" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#272829"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#149ddd"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs><rect width="760" height="165" fill="#fff"/><rect x="10" y="40" width="112" height="84" rx="6" fill="#fff" stroke="#173b6c" stroke-width="1.5"/><text x="66" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">Camera frame</text><text x="66" y="78" text-anchor="middle" font-size="12">BGR colour</text><line x1="122" y1="82" x2="135" y2="82" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><rect x="136" y="40" width="112" height="84" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="192" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">Grayscale</text><text x="192" y="78" text-anchor="middle" font-size="12">cvtColor</text><line x1="248" y1="82" x2="261" y2="82" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><rect x="262" y="40" width="112" height="84" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="318" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">CLAHE</text><text x="318" y="78" text-anchor="middle" font-size="12">clip limit 20</text><text x="318" y="94" text-anchor="middle" font-size="12">8 x 8 tiles</text><line x1="374" y1="82" x2="387" y2="82" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><rect x="388" y="40" width="112" height="84" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="444" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">Gaussian blur</text><text x="444" y="78" text-anchor="middle" font-size="12">5 x 5 kernel</text><line x1="500" y1="82" x2="513" y2="82" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><rect x="514" y="40" width="112" height="84" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="570" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">Adaptive threshold</text><text x="570" y="78" text-anchor="middle" font-size="12">Gaussian, 27 x 27</text><text x="570" y="94" text-anchor="middle" font-size="12">minus 4</text><line x1="626" y1="82" x2="639" y2="82" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><rect x="640" y="40" width="112" height="84" rx="6" fill="#fff" stroke="#173b6c" stroke-width="1.5"/><text x="696" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">zbar decode</text><text x="696" y="78" text-anchor="middle" font-size="12">QR payload</text><text x="696" y="94" text-anchor="middle" font-size="12">+ bounding box</text><text x="380" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#173b6c">process() in detect.py, default parameters</text><text x="385" y="150" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">image enhancement: one 8-bit channel in, one black and white image out</text><path d="M136 134 L136 140 L626 140 L626 134" fill="none" stroke="#149ddd" stroke-width="1.5"/></svg>
+              <figcaption>Figure 5. The filter chain in <code>process()</code>, with the default parameter values from <code>detect.py</code>.</figcaption>
+            </figure>
+            <p>To show what each operation does, I made a synthetic test frame for this page: a small QR code drawn at low contrast, with soft edges, on a background that is dark on the left and bright on the right, plus a little noise. It is not a frame from the project's camera. I then ran it through the same four OpenCV calls with the same parameter values as <code>process()</code>.</p>
+            <figure class="wide">
+              <img src="../assets/img/projects/irscanner/irscanner_pipeline_stages.png" alt="Four panels showing a faint synthetic QR code after grayscale conversion, CLAHE, Gaussian blur and adaptive thresholding" loading="lazy">
+              <figcaption>Figure 6. A synthetic frame after each step of the chain, using the calls and default parameters of <code>process()</code>. Illustration made for this page, not project data.</figcaption>
+            </figure>
+            <ol>
+              <li><b>Grayscale</b> (<code>cvtColor</code>, BGR to gray). The three colour channels are reduced to one brightness value per pixel, from 0 (black) to 255 (white). Every later step works on that one channel. Before this, a <code>resize</code> call scales the frame by the <code>SCALE</code> setting; at the default of 100 % it leaves the size unchanged.</li>
+              <li><b>CLAHE</b> (<code>createCLAHE</code>, clip limit 20, 8 x 8 tile grid). Histogram equalization stretches the brightness values of a picture so that they use the whole range from black to white. CLAHE, contrast limited adaptive histogram equalization, does this separately in each tile of an 8 x 8 grid and caps how far it may stretch (the clip limit). In panel 2 the code changes from barely visible to clearly visible, in the dark half as well as the bright half. The paper gives the reason for choosing it: CLAHE is more appropriate than a standard histogram equalization because it redistributes the pixel intensity values.</li>
+              <li><b>Gaussian blur</b> (<code>GaussianBlur</code>, 5 x 5 kernel). Each pixel is replaced by a weighted average of the 5 x 5 pixels around it. Panel 2 shows the cost of step 2: the grain in the picture has been amplified along with the code. The paper states this directly, that CLAHE can lead to high-frequency noise and the blur is there to reduce it. Panel 3 is smoother, and the code's squares are still there.</li>
+              <li><b>Adaptive threshold</b> (<code>adaptiveThreshold</code>, Gaussian, block size 27, constant 4). Every pixel becomes pure white or pure black. The rule is local: a pixel turns white if it is brighter than the weighted average of the 27 x 27 pixels around it, minus 4. Otherwise it turns black. The result is panel 4, one black and white image.</li>
+            </ol>
+            <div class="note">
+              <b>Worked example: one pixel through the threshold.</b> The window is 27 x 27 = 729 pixels, centred on the pixel being decided. Suppose the weighted average of that window is 131. The cut-off is 131 &#8722; 4 = 127. A pixel of value 129 is above 127 and becomes 255 (white). A pixel of value 125 is below it and becomes 0 (black). The same pixel of value 125 in a darker part of the picture, where the local average is 110, has a cut-off of 106 and becomes white. The numbers are example values chosen to show the rule.
+            </div>
+            <p><b>Why a local threshold.</b> A single cut-off for the whole picture fails when one side of the picture is brighter than the other, because any value that separates dark from light squares on the bright side is above everything on the dark side. A local comparison does not have that problem. That is general image-processing background, not a measurement from this project. Figure 7 shows it on the synthetic frame.</p>
+            <figure class="wide">
+              <img src="../assets/img/projects/irscanner/irscanner_threshold_compare.png" alt="Left: a global threshold turns the dark half of the synthetic frame black and loses half the code. Right: the adaptive threshold keeps the whole code." loading="lazy">
+              <figcaption>Figure 7. Before and after on the synthetic frame. Left: one global cut-off (Otsu's method) applied to the grayscale picture. Right: the output of the chain. Illustration made for this page, not project data.</figcaption>
+            </figure>
+            <p>The parameters live in one dictionary, and the comments next to them record the constraints: the threshold block size and the blur kernel must be odd, and a subtracted constant of 4 to 5 is marked as the value that suits these tags.</p>
+<pre><code>DEFAULT_PARAMS = {"BlockSize_AdaptiveThreshold": 27,  # Must Be odd and greater than 1
+                  "Subtracted_AdaptiveThreshold": 4,  # ideal for irtags 4-5
+                  "ClipLimit_CLAHE": 20,
+                  "TileGridSize_CLAHE": 8,
+                  "BLUR": 5,  # must be odd and greater than or equal to 1
+                  "SCALE": 100}</code></pre>
+            <p><b>Why the values are in a dictionary.</b> <code>process()</code> takes the dictionary as an argument, so a caller can pass a different set of values without editing the function. The paper explains why that matters: a different Gaussian kernel for the blur and a different block size for the adaptive threshold are needed depending on the size of the tag in the picture, which changes with distance. The app itself always calls <code>process()</code> with the defaults.</p>
+            <p><b>Result.</b> The output is one 8-bit image in which every pixel is 0 or 255. Detection results for the tags are in the paper.</p>
+
+            <h4>Step 3: Decode the code and describe where it is</h4>
+            <p><b>Goal.</b> Get the text stored in the code and the code's position in the frame, in a form the page can use.</p>
+            <p><b>What I did.</b> The black and white image goes to zbar, an open-source barcode reader, through its Python wrapper <code>pyzbar</code>. The call in <code>QR()</code> is <code>decode_and_display(process(image), image)</code>: decoding runs on the filtered image, and drawing is done on the original colour frame. For every result of type QR code, the function draws a rectangle, a dot at the centre of the code's outline and a text label onto the colour frame, and adds one entry to the reply:</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Field</th><th>Content</th><th>Used by the page for</th></tr></thead>
+                <tbody>
+                  <tr><td><code>DATA</code></td><td>The text stored in the QR code.</td><td>Choosing which object was seen.</td></tr>
+                  <tr><td><code>BARCODE_RECT</code></td><td>Left, top, width and height of the code in the frame, in pixels.</td><td>Placing the icon.</td></tr>
+                  <tr><td><code>IMAGE_SIZE</code></td><td>Rows, columns and channels of the frame.</td><td>Scaling the rectangle to the size of the video on screen.</td></tr>
+                  <tr><td><code>IMAGE</code></td><td>The annotated frame as a base64 JPEG.</td><td>Not used by this page. The racing game page shows the equivalent field as a small preview.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p><b>Why.</b> The page needs three things to draw an icon: which object, where in the frame, and how big the frame is. Sending the frame size with every result means the page does not need to know the camera's resolution in advance.</p>
+            <p><b>Result.</b> If nothing is decoded, the reply is an empty list and the page leaves its icons where they are.</p>
+
+            <h4>Step 4: Push every result to the browser</h4>
+            <p><b>Goal.</b> Deliver a result to the page after every frame without the page asking each time.</p>
+            <p><b>What I did.</b> The server is a Flask application with the Flask-SocketIO extension. Flask serves the HTML pages. Socket.IO keeps a connection open between page and server so that the server can push a message to the page at any time. The server listens on port 9000 on all network interfaces, so a phone on the same network can open the page.</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Route or event</th><th>Direction</th><th>What it does</th></tr></thead>
@@ -159,69 +254,38 @@ def detectQR():
         emit('detectQRResponse', json)</code></pre>
             <figure class="wide">
               <svg viewBox="0 0 760 340" role="img" aria-label="Message sequence between browser, server and camera" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#272829"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#149ddd"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs><rect width="760" height="340" fill="#fff"/><rect x="35" y="14" width="170" height="30" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="120" y="34" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="13">Browser (/detect)</text><line x1="120" y1="44" x2="120" y2="330" stroke="#e6ecf2" stroke-width="2"/><rect x="295" y="14" width="170" height="30" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="380" y="34" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="13">Server</text><line x1="380" y1="44" x2="380" y2="330" stroke="#e6ecf2" stroke-width="2"/><rect x="555" y="14" width="170" height="30" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="640" y="34" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="13">IR camera</text><line x1="640" y1="44" x2="640" y2="330" stroke="#e6ecf2" stroke-width="2"/><line x1="120" y1="75" x2="378" y2="75" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><text x="249" y="69" text-anchor="middle" font-size="12">GET /detect, page and scripts</text><line x1="120" y1="110" x2="378" y2="110" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><text x="249" y="104" text-anchor="middle" font-size="12">socket connect to namespace /detect, emit 'detectQR'</text><rect x="100" y="128" width="560" height="170" rx="6" fill="none" stroke="#173b6c" stroke-dasharray="6 4" stroke-width="1.5"/><text x="108" y="145" text-anchor="start" font-size="12" font-weight="700" fill="#173b6c">loop, runs until the server stops</text><line x1="380" y1="175" x2="638" y2="175" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><text x="509" y="169" text-anchor="middle" font-size="12">open stream, read one frame</text><line x1="640" y1="205" x2="382" y2="205" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><text x="511" y="199" text-anchor="middle" font-size="12">JPEG frame</text><text x="412" y="238" text-anchor="start" font-size="12" font-weight="400" fill="#272829">process() then zbar.decode()</text><path d="M380 222 h22 v22 h-20" fill="none" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><line x1="380" y1="275" x2="122" y2="275" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><text x="251" y="269" text-anchor="middle" font-size="12">emit 'detectQRResponse' (a list of results)</text><text x="120" y="320" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">move icon to the reported box</text></svg>
-              <figcaption>Figure 2. Message sequence. One request from the page starts a stream of results from the server.</figcaption>
+              <figcaption>Figure 8. Message sequence. One request from the page starts a stream of results from the server.</figcaption>
             </figure>
+            <p><b>Result.</b> One message from the page starts a continuous stream of replies.</p>
 
-            <h3 id="filters">Image processing before decoding</h3>
-            <p>The frame is enhanced before a barcode reader sees it. The function <code>process()</code> applies the three filters that the paper describes (contrast equalization, Gaussian blur, Gaussian adaptive thresholding) after converting the frame to grayscale.</p>
-            <figure class="wide">
-              <svg viewBox="0 0 760 165" role="img" aria-label="The image filter chain applied before QR decoding" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#272829"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#149ddd"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs><rect width="760" height="165" fill="#fff"/><rect x="10" y="40" width="112" height="84" rx="6" fill="#fff" stroke="#173b6c" stroke-width="1.5"/><text x="66" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">Camera frame</text><text x="66" y="78" text-anchor="middle" font-size="12">BGR colour</text><line x1="122" y1="82" x2="135" y2="82" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><rect x="136" y="40" width="112" height="84" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="192" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">Grayscale</text><text x="192" y="78" text-anchor="middle" font-size="12">cvtColor</text><line x1="248" y1="82" x2="261" y2="82" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><rect x="262" y="40" width="112" height="84" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="318" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">CLAHE</text><text x="318" y="78" text-anchor="middle" font-size="12">clip limit 20</text><text x="318" y="94" text-anchor="middle" font-size="12">8 x 8 tiles</text><line x1="374" y1="82" x2="387" y2="82" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><rect x="388" y="40" width="112" height="84" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="444" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">Gaussian blur</text><text x="444" y="78" text-anchor="middle" font-size="12">5 x 5 kernel</text><line x1="500" y1="82" x2="513" y2="82" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><rect x="514" y="40" width="112" height="84" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="570" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">Adaptive threshold</text><text x="570" y="78" text-anchor="middle" font-size="12">Gaussian, 27 x 27</text><text x="570" y="94" text-anchor="middle" font-size="12">minus 4</text><line x1="626" y1="82" x2="639" y2="82" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><rect x="640" y="40" width="112" height="84" rx="6" fill="#fff" stroke="#173b6c" stroke-width="1.5"/><text x="696" y="60" text-anchor="middle" font-weight="700" fill="#173b6c" font-size="12">zbar decode</text><text x="696" y="78" text-anchor="middle" font-size="12">QR payload</text><text x="696" y="94" text-anchor="middle" font-size="12">+ bounding box</text><text x="380" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#173b6c">process() in detect.py, default parameters</text><text x="385" y="150" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">image enhancement: one 8-bit channel in, one black and white image out</text><path d="M136 134 L136 140 L626 140 L626 134" fill="none" stroke="#149ddd" stroke-width="1.5"/></svg>
-              <figcaption>Figure 3. The filter chain in <code>process()</code>, with the default parameter values from <code>detect.py</code>.</figcaption>
-            </figure>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Step</th><th>OpenCV call</th><th>Value in the code</th><th>What the step does</th></tr></thead>
-                <tbody>
-                  <tr><td>Scale</td><td><code>resize</code></td><td>100 %</td><td>Leaves the frame size unchanged at the default setting.</td></tr>
-                  <tr><td>Grayscale</td><td><code>cvtColor</code></td><td>BGR to gray</td><td>Reduces three colour channels to one brightness channel.</td></tr>
-                  <tr><td>CLAHE</td><td><code>createCLAHE</code></td><td>clip limit 20, 8 x 8 tile grid</td><td>Contrast limited adaptive histogram equalization: stretches contrast separately in each tile of the picture, with a cap on how far it may stretch.</td></tr>
-                  <tr><td>Blur</td><td><code>GaussianBlur</code></td><td>5 x 5 kernel</td><td>Smooths the picture before thresholding.</td></tr>
-                  <tr><td>Threshold</td><td><code>adaptiveThreshold</code></td><td>Gaussian, block 27, constant 4</td><td>Turns each pixel white if it is brighter than the weighted average of its 27 x 27 neighbourhood minus 4, otherwise black.</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p>The parameters live in one dictionary, and the comments next to them record the constraints: the threshold block size and the blur kernel must be odd, and a subtracted constant of 4 to 5 is marked as the value that suits these tags.</p>
-<pre><code>DEFAULT_PARAMS = {"BlockSize_AdaptiveThreshold": 27,  # Must Be odd and greater than 1
-                  "Subtracted_AdaptiveThreshold": 4,  # ideal for irtags 4-5
-                  "ClipLimit_CLAHE": 20,
-                  "TileGridSize_CLAHE": 8,
-                  "BLUR": 5,  # must be odd and greater than or equal to 1
-                  "SCALE": 100}</code></pre>
-            <p>An adaptive threshold is used instead of one fixed brightness cut-off because it compares each pixel only with its surroundings. A fixed cut-off fails when one side of the picture is brighter than the other; a local comparison does not. That is general image-processing background, not a measurement from this project.</p>
-
-            <h3 id="decode">Decoding and the result message</h3>
-            <p>The black and white image goes to zbar, an open-source barcode reader, through its Python wrapper <code>pyzbar</code>. For every result of type QR code, the function <code>QR()</code> draws a rectangle, a dot at the centre of the code's outline and a text label onto the original colour frame, and adds one entry to the reply:</p>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Field</th><th>Content</th><th>Used by the page for</th></tr></thead>
-                <tbody>
-                  <tr><td><code>DATA</code></td><td>The text stored in the QR code.</td><td>Choosing which object was seen.</td></tr>
-                  <tr><td><code>BARCODE_RECT</code></td><td>Left, top, width and height of the code in the frame, in pixels.</td><td>Placing the icon.</td></tr>
-                  <tr><td><code>IMAGE_SIZE</code></td><td>Rows, columns and channels of the frame.</td><td>Scaling the rectangle to the size of the video on screen.</td></tr>
-                  <tr><td><code>IMAGE</code></td><td>The annotated frame as a base64 JPEG.</td><td>Not used by this page. The racing game page shows the equivalent field as a small preview.</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p>If nothing is decoded, the reply is an empty list and the page leaves its icons where they are.</p>
-
-            <h3 id="page">The detection page</h3>
-            <p>The page is one HTML template using Bootstrap for layout and jQuery for event handling. On load it does four things:</p>
+            <h4>Step 5: Show the phone's own camera on the page</h4>
+            <p><b>Goal.</b> Fill the phone screen with live video of what the person is pointing at, and let them choose which of the phone's cameras to use.</p>
+            <p><b>What I did.</b> The page is one HTML template using Bootstrap for layout and jQuery for event handling. On load it does four things:</p>
             <ol>
               <li>Asks for camera permission with <code>getUserMedia</code>, the browser API for camera access.</li>
-              <li>Lists the device's cameras with <code>enumerateDevices</code> and fills the "Cameras" dropdown, so the person can switch between the device's cameras. Choosing an entry stops the current video tracks and starts the selected camera.</li>
-              <li>Starts the video full screen. The request asks for a picture between 1280 x 720 and 2560 x 1440, with 1920 x 1080 preferred.</li>
+              <li>Lists the device's cameras with <code>enumerateDevices</code>, keeps the entries of kind <code>videoinput</code> and fills the "Cameras" dropdown with their labels. Choosing an entry stops the current video tracks and starts the selected camera by its device identifier.</li>
+              <li>Starts the first camera in the list and attaches its stream to a <code>video</code> element that is styled to cover the full height of the screen (<code>height: 100vh</code>, <code>object-fit: cover</code>).</li>
               <li>Connects the socket and sends <code>detectQR</code>.</li>
             </ol>
-            <p>When a <code>detectQRResponse</code> arrives, the page converts the code's rectangle from frame pixels to screen pixels and moves the matching icon there. The conversion is a scale in each axis plus a fixed offset:</p>
+            <p><b>Why.</b> In general a phone reports several cameras and the first one in the list is not always the rear one, so a page that needs the rear camera lets the person pick.</p>
+            <p><b>Result.</b> Figures 1 to 3 show the page running on a phone with the camera picture full screen and the "Cameras" dropdown in the top bar.</p>
+
+            <h4>Step 6: Put the icon where the code is</h4>
+            <p><b>Goal.</b> Convert a rectangle measured in the infrared frame into a position on the phone screen.</p>
+            <p><b>What I did.</b> When a <code>detectQRResponse</code> arrives, the page converts the code's rectangle from frame pixels to screen pixels and moves the matching icon there. The conversion is a scale in each axis plus a fixed offset:</p>
             <figure class="wide">
               <svg viewBox="0 0 760 295" role="img" aria-label="How a QR bounding box in the camera frame becomes an icon position on the page" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#272829"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#149ddd"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs><rect width="760" height="295" fill="#fff"/><text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#173b6c">Frame decoded on the server</text><rect x="40" y="34" width="260" height="150" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><rect x="150" y="80" width="60" height="60" fill="#fff" stroke="#149ddd" stroke-width="2"/><circle cx="150" cy="80" r="4" fill="#173b6c"/><text x="146" y="74" text-anchor="end" font-size="12" font-weight="400" fill="#272829">(x, y)</text><text x="180" y="115" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">w x h</text><text x="170" y="202" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">IMAGE_SIZE = [rows, cols, 3]</text><text x="570" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#173b6c">Video element in the browser</text><rect x="490" y="34" width="160" height="230" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><rect x="565" y="120" width="46" height="46" rx="8" fill="#173b6c"/><circle cx="565" cy="120" r="4" fill="#149ddd"/><text x="560" y="114" text-anchor="end" font-size="12" font-weight="400" fill="#272829">(x', y')</text><text x="588" y="148" text-anchor="middle" font-size="12" font-weight="400" fill="#fff">icon</text><text x="588" y="182" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">75 x 75 px</text><text x="570" y="282" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">view width x view height</text><line x1="310" y1="110" x2="480" y2="110" stroke="#149ddd" stroke-width="2" marker-end="url(#ah)"/><text x="395" y="84" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">x' = x * (view width / cols) + 50</text><text x="395" y="134" text-anchor="middle" font-size="12" font-weight="400" fill="#272829">y' = y * (view height / rows) + 150</text></svg>
-              <figcaption>Figure 4. Mapping from the decoded frame to the video element, as written in the <code>detectQRResponse</code> handler. The icon is always 75 x 75 px and its panel opens 10 px below it.</figcaption>
+              <figcaption>Figure 9. Mapping from the decoded frame to the video element, as written in the <code>detectQRResponse</code> handler. The icon is always 75 x 75 px and its panel opens 10 px below it.</figcaption>
             </figure>
-            <p>The mapping assumes that the infrared camera and the phone camera see the object from about the same place, because the rectangle comes from one camera and the icon is drawn over the other. The fixed offsets of 50 and 150 pixels are constants in the script.</p>
-            <p>Each icon is a toggle. A first tap opens the object's panel, hides the other icons and sets a flag (<code>isMoving = false</code>) that stops incoming results from moving the icon while the person is using the panel. A second tap closes the panel and lets the icon follow the object again.</p>
+            <div class="note">
+              <b>Worked example: one rectangle to one icon position.</b> Take a frame of 480 rows by 640 columns and a video element 360 px wide and 740 px high. Then scaleX = 360 / 640 = 0.5625 and scaleY = 740 / 480 = 1.542. A code whose rectangle starts at x = 320, y = 240 gives x' = 320 x 0.5625 + 50 = 230 px and y' = 240 x 1.542 + 150 = 520 px. The icon's top left corner goes to (230, 520) and its panel to (230, 520 + 75 + 10) = (230, 605). The sizes are example values; the formulas and the constants 50, 150, 75 and 10 are from the script.
+            </div>
+            <p><b>Why.</b> The two pictures have different sizes, so a scale is needed in each axis. The mapping also assumes that the infrared camera and the phone camera see the object from about the same place, because the rectangle comes from one camera and the icon is drawn over the other. The fixed offsets of 50 and 150 pixels are constants in the script.</p>
+            <p><b>Result.</b> In Figures 1 to 3 the icon is drawn beside the object it belongs to.</p>
 
-            <h3 id="objects">Objects and controls</h3>
-            <p>The page compares the decoded text with four known values and shows the icon for that object.</p>
+            <h4>Step 7: Give each object its control</h4>
+            <p><b>Goal.</b> Show the right control for the object that was recognised, and keep it still while the person uses it.</p>
+            <p><b>What I did.</b> The page compares the decoded text with four known values and shows the icon for that object.</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Object</th><th>What the tag stores</th><th>Control shown</th></tr></thead>
@@ -234,18 +298,25 @@ def detectQR():
               </table>
             </div>
             <p>The router case follows the paper: the front, side and top faces of the router carry only the network name, and the bottom carries the password. The page handles both tag contents.</p>
-            <div class="fig-row">
-              <figure><img src="../assets/img/projects/irscanner/irscanner_ui_speaker.jpg" alt="Phone screenshot: speaker icon and volume slider over a 3D-printed speaker" loading="lazy"><figcaption>Figure 5. Speaker: icon and volume slider.</figcaption></figure>
-              <figure><img src="../assets/img/projects/irscanner/irscanner_ui_thermostat.jpg" alt="Phone screenshot: thermostat icon and round dial over a 3D-printed thermostat" loading="lazy"><figcaption>Figure 6. Thermostat: icon and temperature dial.</figcaption></figure>
-              <figure><img src="../assets/img/projects/irscanner/irscanner_ui_wifi.jpg" alt="Phone screenshot: Wi-Fi icon and network form over a 3D-printed router" loading="lazy"><figcaption>Figure 7. Router: icon and network form.</figcaption></figure>
-            </div>
-            <p>The figures are screenshots of the page running in a phone browser, cropped to the page itself.</p>
+            <p>Each icon is a toggle. A first tap opens the object's panel, hides the other icons and sets a flag (<code>isMoving = false</code>) that stops incoming results from moving the icon while the person is using the panel. A second tap closes the panel and lets the icon follow the object again.</p>
+            <p><b>Why.</b> Results arrive after every frame, and each one moves the icon. Without the flag, a slider under the person's finger would move with every new result.</p>
+            <p><b>Result.</b> Figures 1 to 3 show the three panels open: the slider, the dial and the network form.</p>
 
-            <h3 id="limits">Limits of the code as it stands</h3>
-            <p>These are things the source shows, stated so the page does not claim more than the app does.</p>
+            
+            <h3 id="learned">What I learned</h3>
+            <p>Each point is tied to a decision described above.</p>
+            <ul>
+              <li><b>Each filter is there to repair what the one before it does.</b> CLAHE makes the code visible and amplifies grain, and the blur is there to reduce that grain before the threshold makes a hard decision on every pixel. That is the reason the paper gives for the blur, and it is visible between panels 2 and 3 of Figure 6.</li>
+              <li><b>A local threshold handles uneven light where a global one cannot.</b> The chain ends in an adaptive threshold with a 27 x 27 window. Figure 7 shows the difference on the same picture: one cut-off loses the dark half, and the local rule keeps the whole code.</li>
+              <li><b>Filter settings belong to a tag size, not to the code.</b> The paper reports that the blur kernel and the threshold block size have to change with the size of the tag in the picture. Keeping them in one dictionary that is passed in as an argument is what makes that change possible without touching the function.</li>
+              <li><b>An overlay that follows a detection must stop following while it is in use.</b> Results keep arriving after the person has opened a panel. Freezing the icon on the first tap and releasing it on the second is the whole mechanism.</li>
+              <li><b>Two cameras mean two coordinate systems.</b> The rectangle is measured in the infrared frame and drawn over the phone's picture. Sending the frame size with every result lets the page scale the rectangle to any screen, and a scale in each axis plus two constants places the icon.</li>
+            </ul>
+
+            <h3 id="scope">Scope</h3>
+            <p>Three limits are by design:</p>
             <ul>
               <li>The controls are interface demonstrations. The slider, the dial and the "Connect Now" button change what is on screen; the script contains no code that sends a command to a real speaker, thermostat or router.</li>
-              <li>The capture loop opens a new connection to the camera stream for every frame and never leaves the loop, so one client starts a loop that runs until the server stops.</li>
               <li>Decoding runs on the server, not in the browser. The phone needs to be on the same network as the server and the infrared camera.</li>
               <li>The folder has no recorded measurements of frame rate, decoding distance or success rate, so I give none here. Detection results for the tags themselves are in the paper.</li>
             </ul>
