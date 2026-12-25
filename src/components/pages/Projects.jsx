@@ -20,9 +20,9 @@ function ProjCard({ p }) {
         display: "flex", flexDirection: "column"
       }}
     >
-      <div style={{ height: 160, overflow: "hidden", position: "relative" }}>
+      <div style={{ aspectRatio: "4 / 3", overflow: "hidden", position: "relative", background: "#f3f6fa" }}>
         <img src={p.img} alt={p.name}
-          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", transition: "transform 0.3s", transform: hov ? "scale(1.05)" : "scale(1)" }}
+          style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", transition: "transform 0.3s", transform: hov ? "scale(1.03)" : "scale(1)" }}
           onError={e => { e.target.style.display = "none"; e.target.parentElement.style.background = "#e8eef5"; }} />
         <div style={{ position: "absolute", top: 10, right: 10, background: T.accent, color: "#fff", fontSize: "0.65rem", padding: "3px 8px", borderRadius: 50, fontWeight: 600, letterSpacing: 0.5 }}>{p.cat}</div>
       </div>
@@ -78,7 +78,7 @@ export default function PageProjects({ isMobile }) {
           ))}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 20 }}>
+        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fill, minmax(max(230px, calc((100% - 60px) / 4)), 1fr))", gap: 20 }}>
           {visible.map(p => <ProjCard key={p.name} p={p} />)}
         </div>
       </div>

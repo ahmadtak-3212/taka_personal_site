@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { THEME } from "../../constants/theme";
 import { TYPED_STRINGS, PROJECTS, VENTURES } from "../../constants/data";
 import Page from "../Page";
+import EMField from "../EMField";
 
 export default function PageHome({ onNav, isMobile }) {
   const T = THEME;
@@ -36,9 +37,11 @@ export default function PageHome({ onNav, isMobile }) {
       <div style={{
         minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
         textAlign: "center", padding: isMobile ? "40px 18px" : "60px 40px",
-        background: `linear-gradient(rgba(4,11,20,0.85), rgba(4,11,20,0.85)), url('/assets/img/taka_banner.jpg') center/cover no-repeat`
+        position: "relative", overflow: "hidden",
+        background: "radial-gradient(ellipse at 24% 50%, #0b2238 0%, #061320 45%, #040b14 100%)"
       }}>
-        <div className="fade-in">
+        <EMField isMobile={isMobile} />
+        <div className="fade-in" style={{ position: "relative", zIndex: 1, textShadow: "0 2px 18px rgba(4,11,20,0.9)" }}>
           <h1 style={{ fontFamily: "'Raleway', sans-serif", fontSize: "clamp(2.5rem,5vw,4rem)", fontWeight: 700, color: "#fff", letterSpacing: 2, marginBottom: 20 }}>
             Ahmad Taka
           </h1>
