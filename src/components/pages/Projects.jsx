@@ -55,13 +55,13 @@ function ProjCard({ p }) {
 export default function PageProjects({ isMobile }) {
   const T = THEME;
   const [filter, setFilter] = useState("All");
-  const cats = ["All", "Hardware", "Build", "Web", "Electronics"];
+  const cats = ["All", "Hardware", "Build", "Web", "Electronics", "Client Work"];
   const visible = filter === "All" ? PROJECTS : PROJECTS.filter(p => p.cat === filter);
 
   return (
     <Page isMobile={isMobile}>
       <div style={{ padding: isMobile ? "40px 18px 30px" : "60px 48px 40px" }}>
-        <SecHeader title="Projects" sub="A selection of hardware, fabrication, and web projects built during my time at MIT and beyond." />
+        <SecHeader title="Projects" sub="Hardware, fabrication and web projects from my time at MIT and beyond, and client work delivered through Tealstone Consulting Group." />
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", marginBottom: 36 }}>
           {cats.map(c => (

@@ -90,7 +90,7 @@ export default function Sidebar({ current, onNav, isMobile, open, onClose }) {
       </nav>
 
       <div style={{ padding: "15px 20px", borderTop: `1px solid ${T.sidebarBdr}`, textAlign: "center", fontSize: "0.68rem", color: "rgba(255,255,255,0.25)", fontFamily: "'Open Sans',sans-serif" }}>
-        © 2024 Ahmad Taka · MIT EECS
+        © 2026 Ahmad Taka · MIT EECS
       </div>
     </div>
   );

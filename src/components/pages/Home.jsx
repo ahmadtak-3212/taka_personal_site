@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { THEME } from "../../constants/theme";
-import { TYPED_STRINGS } from "../../constants/data";
+import { TYPED_STRINGS, PROJECTS, VENTURES } from "../../constants/data";
 import Page from "../Page";
 
 export default function PageHome({ onNav, isMobile }) {
@@ -72,7 +72,7 @@ export default function PageHome({ onNav, isMobile }) {
             </button>
           </div>
           <div style={{ display: "flex", gap: 40, justifyContent: "center", flexWrap: "wrap" }}>
-            {[ ["3+","Years Experience"],["3","Co-authored Papers"],["130+","Customer Interviews"] ].map(([n, l]) => (
+            {[ ["7+","Years Engineering"],[`${PROJECTS.length}`,"Projects Built"],[`${VENTURES.length}`,"Ventures"],[`${PROJECTS.filter(p => p.cat === "Client Work").length}`,"Client Projects Delivered"],["3","Co-authored Papers"] ].map(([n, l]) => (
               <div key={l} style={{ textAlign: "center" }}>
                 <div style={{ fontFamily: "'Raleway',sans-serif", fontSize: "2rem", fontWeight: 700, color: T.accent }}>{n}</div>
                 <div style={{ color: "rgba(255,255,255,0.55)", fontSize: "0.72rem", letterSpacing: 1, textTransform: "uppercase", marginTop: 4 }}>{l}</div>
