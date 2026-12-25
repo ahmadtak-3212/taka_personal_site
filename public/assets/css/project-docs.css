@@ -96,7 +96,7 @@ html.pl .project-docs iframe { max-width: 100%; }
   .pl-in { padding: 0 16px; }
   .pl-back { margin-bottom: 18px; }
   .pl-stats .stat { padding: 10px 12px; } .pl-stats .stat span { font-size: 13px; }
-  html.pl .portfolio-details .container { padding-left: 10px; padding-right: 10px; }
+  html.pl .portfolio-details .container { padding-left: 12px; padding-right: 12px; }
   html.pl .project-docs { font-size: 17px; }
   html.pl .project-docs .toc ol { columns: 1; }
   .pl-sec { padding: 22px 16px; border-radius: 12px; }
@@ -109,3 +109,5 @@ html.pl .project-docs iframe { max-width: 100%; }
 html.pl .project-docs img, html.pl .project-docs video, html.pl .project-docs svg { max-width: 100%; height: auto; }
 html.pl .project-docs a, html.pl .project-docs code { overflow-wrap: anywhere; }
 @media (max-width: 640px) { html.pl .project-docs table { display: block; overflow-x: auto; } }
+.pl-hero a, .pl-hero p { overflow-wrap: anywhere; }
+html.pl, html.pl body { overflow-x: clip; }
