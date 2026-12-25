@@ -23,7 +23,10 @@
   button.primary { background: #3452c6; border-color: #4f6de0; }
   button.primary:hover { background: #4160d8; }
   #status { position: fixed; inset: 0; display: grid; place-items: center; color: #a9b6cc; pointer-events: none; }
-  body.still .top, body.still .bar { display: none; }
+  .back { position: fixed; right: 16px; top: 16px; z-index: 5; font-weight: 600; font-size: 0.86rem; color: #e8eef8; text-decoration: none; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 8px 16px; backdrop-filter: blur(6px); }
+  .back:hover { background: rgba(255,255,255,0.16); }
+  .back:focus-visible { outline: 2px solid #7fb4ff; outline-offset: 2px; }
+  body.still .top, body.still .bar, body.still .back, body.embed .back { display: none; }
   body.embed .top { display: none; }
   @media (max-width: 520px) { .top p { display: none; } button { padding: 8px 12px; } }
 </style>
@@ -31,6 +34,7 @@
 <body>
 <div id="view" role="img" aria-label="3D model of the Taka Phone. Drag to turn it, scroll or pinch to zoom."></div>
 <div id="status">Loading the phone…</div>
+<a class="back" id="back" href="/">← Back</a>
 <header class="top">
   <h1>Taka Phone</h1>
   <p>Drag to turn it. Click the phone or the button to flip it. Both screens show your real time.</p>
@@ -45,6 +49,13 @@
 </nav>
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0">This 3D view needs JavaScript.</p></noscript>
 <script>if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('embed');</script>
+<script>
+document.getElementById('back').addEventListener('click', function (e) {
+  // return to wherever the visitor came from on this site; otherwise the link goes to the home page
+  var from = document.referrer;
+  if (from && new URL(from).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+});
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
