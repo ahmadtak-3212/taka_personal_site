@@ -50,19 +50,19 @@
             <div class="portfolio-details-slider swiper">
               <div class="swiper-wrapper align-items-center">
                 <div class="swiper-slide">
-                  <img src="../assets/img/projects/taka_phone/phone_open.png" alt="Rough CAD model of the flip phone open 160 degrees, showing the keypad and main display" style="max-width:100%;max-height:560px;height:auto">
+                  <img src="../assets/img/projects/taka_phone/phone_open.png" alt="CAD render of the flip phone open, showing the main display and keypad" style="max-width:100%;max-height:560px;height:auto">
                 </div>
 
                 <div class="swiper-slide">
-                  <img src="../assets/img/projects/taka_phone/phone_shut.png" alt="Rough CAD model of the phone shut, with the small outer display on the lid" style="max-width:100%;max-height:560px;height:auto">
+                  <img src="../assets/img/projects/taka_phone/phone_shut.png" alt="CAD render of the phone shut: blue lid with black corner guards, outer display and camera window" style="max-width:100%;max-height:560px;height:auto">
                 </div>
 
                 <div class="swiper-slide">
-                  <img src="../assets/img/projects/taka_phone/phone_back_battery.png" alt="Back of the shut phone: the battery pack forms the back door" style="max-width:100%;max-height:560px;height:auto">
+                  <img src="../assets/img/projects/taka_phone/phone_hinge_end.png" alt="CAD render of the phone from the hinge end" style="max-width:100%;max-height:560px;height:auto">
                 </div>
 
                 <div class="swiper-slide">
-                  <img src="../assets/img/projects/taka_phone/phone_exploded.png" alt="Exploded view of every part of the rough phone body" style="max-width:100%;max-height:560px;height:auto">
+                  <img src="../assets/img/projects/taka_phone/phone_side.png" alt="CAD render of the phone from the side, shut" style="max-width:100%;max-height:560px;height:auto">
                 </div>
               </div>
               <div class="swiper-pagination"></div>
@@ -75,13 +75,13 @@
               <ul>
                 <li><strong>Category</strong>: Hardware</li>
                 <li><strong>Project date</strong>: December 2026, in progress</li>
-                <li><strong>Stage</strong>: Concept. Parts chosen or proposed, first-pass schematics drawn, rough body modelled. Nothing ordered or built.</li>
+                <li><strong>Stage</strong>: Concept. Parts chosen or proposed, schematics drawn, every part placed on both boards, full phone CAD. Nothing ordered, routed, printed or built.</li>
               </ul>
             </div>
             <div class="portfolio-description">
               <h2>Taka Phone: an Android Flip Phone With Real Keys</h2>
               <p>
-                A rugged Android flip phone with a classic keypad, no touchscreen and a battery you can swap by hand. This page records the decisions made so far and the reasons behind them.
+                A rugged Android flip phone with a classic keypad, no touchscreen and a battery you can swap with one screw. This page records the decisions made so far and the reasons behind them.
               </p>
             </div>
           </div>
@@ -92,32 +92,34 @@
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
 <div class="toc"><b>Contents</b>
-<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>The phone in one picture</li><li>The decisions, one at a time</li><li>Where the millimetres go</li><li>Problems found on paper</li><li>What I learned</li><li>Status and next steps</li><li>My role</li><li>Credits and tools</li></ol></div>
+<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>The phone in one picture</li><li>Putting it together</li><li>The decisions, one at a time</li><li>Where the millimetres go</li><li>Problems found on paper</li><li>What I learned</li><li>Status and next steps</li><li>My role</li><li>Credits and tools</li></ol></div>
 
 <h3>What it is</h3>
-<p>Taka Phone is a "smart dumb phone": a clamshell with a physical keypad and no touchscreen that still runs Android, so it can make calls over LTE and run a short list of apps (Phone, Messages, WhatsApp, offline maps and Music) from a locked-down launcher. The battery is my own swappable pack that slides out of the back. Updates come from a server I host.</p>
-<p>The project is at the concept stage. As of 25 December 2026 the main parts are chosen or proposed, first-pass schematics are drawn for both circuit boards, and a rough body exists in CAD. Nothing has been ordered or built, and no board has been laid out. I am publishing it this early because most of the interesting work in a phone is the chain of decisions that makes everything fit, and those are easiest to explain while they are fresh. A proper render will replace the rough CAD views here once the body is further along.</p>
+<p>Taka Phone is a "smart dumb phone": a clamshell with a physical keypad and no touchscreen that still runs Android, so it can make calls over LTE and run a short list of apps (Phone, Messages, WhatsApp, offline maps and Music) from a locked-down launcher. The battery is my own swappable pack: undo one screw, turn the latch, and it lifts out of the back. Updates come from a server I host.</p>
+<p>The project is at the concept stage. As of 25 December 2026 the main parts are chosen or proposed, schematics are drawn for both circuit boards, every part is placed on both boards, and the whole phone is modelled in CAD around them. Nothing has been ordered, no board is routed, and nothing has been printed, so fits, strength and the hinge are untested. I am publishing it this early because most of the interesting work in a phone is the chain of decisions that makes everything fit, and those are easiest to explain while they are fresh.</p>
 
 <h3>At a glance</h3>
 <table>
 <tr><th>Item</th><th>Value</th><th>State</th></tr>
-<tr><td>Size, shut</td><td>About 107 mm long, 58 mm wide, 23.5 mm thick</td><td>Provisional</td></tr>
+<tr><td>Size, shut</td><td>107.0 mm long with the hinge, 59.2 mm wide, 23.45 mm thick</td><td>In the CAD, nothing printed</td></tr>
+<tr><td>Look</td><td>Blue lid with black corner guards, black base with blue accents</td><td>Chosen</td></tr>
 <tr><td>Brains</td><td>Quectel SC200E-NA Android module (Qualcomm QCM2290), 40.5 x 40.5 x 2.85 mm, 274 pads</td><td>Chosen</td></tr>
 <tr><td>Main display</td><td>Startek 2.4 inch AMOLED, 450 x 600, one MIPI DSI lane, no touch, 0.78 mm thick</td><td>Chosen</td></tr>
 <tr><td>Outer display</td><td>0.91 inch 128 x 32 OLED on I2C</td><td>Proposed</td></tr>
 <tr><td>Battery</td><td>Jauch LP605060JU cell, 3.7 V, 1,850 mAh, in a 3D-printed case of my own, 53.5 x 70.8 x 10.0 mm</td><td>Chosen</td></tr>
 <tr><td>Charging</td><td>USB-C only, TI BQ25601 charger with a MAX17048 fuel gauge</td><td>Proposed</td></tr>
-<tr><td>Keys</td><td>23 metal domes read by a TCA8418 key scanner, 3 side keys, 12 backlight LEDs</td><td>Proposed</td></tr>
+<tr><td>Keys</td><td>23 metal domes read by a TCA8418 key scanner, 2 side keys, 12 backlight LEDs</td><td>Proposed</td></tr>
+<tr><td>Camera</td><td>One simple rear camera in the lid, between the hinge and the outer display</td><td>Provisional, waiting on the seller</td></tr>
 <tr><td>Radio</td><td>LTE only (calls over VoLTE), Wi-Fi, Bluetooth and GPS on three chip antennas</td><td>Chosen</td></tr>
-<tr><td>Boards</td><td>Two rigid boards, each 53.5 x 90.7 x 0.8 mm, joined by a replaceable hinge flex with 30 signal contacts</td><td>Outlines are a first version</td></tr>
-<tr><td>Schematics</td><td>14 functional sheets across lid and base, 0 violations in KiCad's electrical rules check</td><td>First pass, under review</td></tr>
+<tr><td>Boards</td><td>Two rigid boards, each 53.5 x 90.7 x 0.8 mm, joined by a replaceable hinge flex with 30 signal contacts</td><td>Outline version 3; all parts placed, not routed</td></tr>
+<tr><td>Schematics</td><td>Every lid and base sheet drawn, 0 violations in KiCad's electrical rules check on both boards</td><td>Reviewed once, fixes applied</td></tr>
 </table>
 
 <h3>Design philosophy</h3>
 <ul>
 <li><strong>Android, with no touchscreen.</strong> The phone has to run real apps, so a microcontroller with a modem was rejected, and so was a Linux fallback. The keys drive Android through focus navigation, a T9 keyboard and a cursor mode for apps that expect a finger.</li>
 <li><strong>Buy the hard part as a module.</strong> The processor, memory, modem, Wi-Fi and power management come as one certified smart module. The work left for me is everything around it: power, keys, displays, antennas and the box.</li>
-<li><strong>Repairable by its owner.</strong> The battery swaps by hand. The hinge flex, which is the part of any flip phone that wears out, is a separate cable with a connector at each end, so it can be replaced without touching either board.</li>
+<li><strong>Repairable by its owner.</strong> The battery comes out with one screw. The hinge flex, which is the part of any flip phone that wears out, is a separate cable with a connector at each end, so it can be replaced without touching either board.</li>
 <li><strong>Name things for what they do.</strong> Every part, net and file is named by function (<code>battery_charger</code>, <code>hinge_connector</code>), with the maker's part number kept in a field. A sheet reads the same after a part is swapped.</li>
 <li><strong>Every part carries a status.</strong> Chosen, proposed or waiting. Nothing gets drawn as if it were final when it is not, and the list of things I am waiting on is always visible.</li>
 <li><strong>Write down what was not checked.</strong> Footprints that were drawn from a datasheet and never compared with a real part are marked as drafts. Numbers that came from a datasheet and not a measurement say so.</li>
@@ -125,13 +127,22 @@
 </ul>
 
 <h3>The phone in one picture</h3>
-<p>The cut below runs along the length of the closed phone. The lid (top) holds the Android module, both displays, the earpiece and the antennas. The base (bottom) holds the keypad, the battery, the charger, the USB-C socket, the SIM, the microphone, the loudspeaker and the vibration motor. Thick outlines are parts I have chosen, thin outlines are proposals, and dashed outlines are waiting on a drawing or a design.</p>
-<figure class="wide"><img src="../assets/img/projects/taka_phone/1_side_view_closed.png" alt="Side cut of the closed phone showing lid and base layers and where each part sits"><figcaption>The closed phone cut along its length, with thickness stretched two times so the layers show. The hinge is a stand-in until it is designed.</figcaption></figure>
+<p>The lid holds the Android module, both displays, the camera, the earpiece and the antennas. The base holds the keypad, the battery, the charger, the USB-C socket, the SIM, the microphone, the loudspeaker and the vibration motor. A flex cable coiled inside the hinge joins the two boards. Here is every part, pulled apart along the direction it goes in.</p>
+<figure class="wide"><img src="../assets/img/projects/taka_phone/phone_exploded.jpg" alt="Exploded CAD view of every part of the phone, labelled"><figcaption>Every part of the phone, from the camera window at the top to the battery latch screw at the bottom.</figcaption></figure>
 <div class="fig-row">
-<figure><img src="../assets/img/projects/taka_phone/phone_shut.png" alt="Rough CAD of the phone shut"><figcaption>Shut. The window in the lid is the small outer display.</figcaption></figure>
-<figure><img src="../assets/img/projects/taka_phone/phone_back_battery.png" alt="Rough CAD of the back of the phone"><figcaption>From behind: the battery pack is the back door.</figcaption></figure>
-<figure><img src="../assets/img/projects/taka_phone/phone_exploded.png" alt="Exploded CAD view"><figcaption>Every part of the rough body, pulled apart.</figcaption></figure>
+<figure><img src="../assets/img/projects/taka_phone/phone_shut.png" alt="CAD render of the phone shut"><figcaption>Shut. The lid carries the small outer display and the camera window.</figcaption></figure>
+<figure><img src="../assets/img/projects/taka_phone/phone_hinge_end.png" alt="CAD render from the hinge end"><figcaption>From the hinge end. The hinge tubes are part of the two shells.</figcaption></figure>
 </div>
+<figure class="wide"><img src="../assets/img/projects/taka_phone/phone_side.png" alt="CAD render of the phone from the side"><figcaption>From the side, shut: 23.45 mm thick.</figcaption></figure>
+
+<h3>Putting it together</h3>
+<p>A design that cannot be assembled is not finished, so the CAD comes with its own assembly order. Each main part was moved out of the model in small steps along a straight line to confirm that it does not hit the parts fitted before it. One part failed that test and got a note: the vibration motor cannot go straight down, so it is lowered to one side and slid under its screw arm.</p>
+<figure class="wide"><img src="../assets/img/projects/taka_phone/assembly_steps.jpg" alt="Eleven drawn assembly steps for the phone"><figcaption>The eleven assembly steps: battery, outside of the lid, camera and outer display, lid board, screen side, closing the lid, hinge, inside the base, keypad, closing the base, battery in.</figcaption></figure>
+<ul>
+<li><strong>Hinge:</strong> the hinge cable feeds through the middle tube. Gold plugs and sleeves with ball plungers push in from each side, so the phone clicks shut and clicks open at 160 degrees. One grub screw on each side locks the sleeves in.</li>
+<li><strong>Screws:</strong> four M2 x 6 close the lid and four M2 x 8 close the base, cutting straight into the printed plastic.</li>
+<li><strong>Battery:</strong> it tilts in tongue first at about 8 degrees. Turned end for end or upside down, it does not seat, so it cannot be fitted the wrong way round.</li>
+</ul>
 
 <h3>The decisions, one at a time</h3>
 
@@ -144,16 +155,16 @@
 <p><strong>Goal:</strong> split the electronics across a hinge with as few wires crossing it as possible.</p>
 <p><strong>What I decided:</strong> two rigid boards joined by one flex. The module sits in the lid for two reasons. The base has no depth left once the battery and keypad are in it. And with the module beside the display, the fast display signals never cross the hinge. What crosses is slow or tolerant: power, USB 2.0, audio, the SIM, I2C and a few control lines.</p>
 <p><strong>The hinge budget:</strong> the hinge connector is a Hirose BM28 with 30 signal contacts rated 0.3 A each and 2 power contacts rated 5 A. Every signal had to earn its contact. Grounds sit beside the battery supply, the USB supply, the SIM clock, the microphone and the USB data pair to guard them. Contact <em>n</em> on the lid goes to contact <em>n</em> on the base, with no mirroring, so one table describes both boards.</p>
-<figure class="wide"><img src="../assets/img/projects/taka_phone/5_hinge_flex_and_display_tail.png" alt="Diagram of the hinge flex and the folded display tail"><figcaption>What the hinge flex still needs, and how the display tail folds once behind the glass so its soldered parts stay flat.</figcaption></figure>
+<p>In the CAD the flex coils inside the hinge and comes out beside where it went in. It is about 52 mm long by calculation.</p>
 
 <h4>Decision 3: a battery pack of my own</h4>
 <p><strong>Goal:</strong> a battery the owner can swap in seconds, without depending on an old phone battery that may stop being made.</p>
-<p><strong>What I decided:</strong> a protected Jauch pouch cell in a 3D-printed case. A small contact board, the third circuit board in the project, sticks out of the thin top edge as a tongue with five gold pads: plus, plus, thermistor, minus, minus. It slides into spring contacts in the phone. The 3 A fuse and the thermistor that reads the cell's temperature live inside the pack, next to the cell. An earlier plan built around an LG phone battery, and a first draft pack for a smaller cell, were both superseded on the same day as the layout showed what would fit.</p>
+<p><strong>What I decided:</strong> a protected Jauch pouch cell in a 3D-printed case. A small contact board, the third circuit board in the project, sticks out of the thin top edge as a tongue with five gold pads: plus, plus, thermistor, minus, minus. It slides into spring contacts in the phone. The 3 A fuse and the thermistor that reads the cell's temperature live inside the pack, next to the cell. An earlier plan built around an LG phone battery, and a first draft pack for a smaller cell, were both superseded on the same day as the layout showed what would fit. A small arm held by one M2 screw turns over the pack's edge to latch it, so changing the battery takes a screwdriver.</p>
 <div class="fig-row">
 <figure><img src="../assets/img/projects/taka_phone/battery_exploded.png" alt="Exploded CAD view of the battery pack"><figcaption>The pack: screws, cover, thermistor, cell with its contact board, and body.</figcaption></figure>
 <figure><img src="../assets/img/projects/taka_phone/6_battery_and_contacts.png" alt="Diagram of the battery assembly and its spring contacts"><figcaption>The pack and the spring contacts it slides into.</figcaption></figure>
 </div>
-<figure class="wide"><img src="../assets/img/projects/taka_phone/7_battery_assembly_steps.png" alt="Twelve drawn steps for assembling the battery pack"><figcaption>The twelve assembly steps, drawn. Not printed or tried yet.</figcaption></figure>
+<figure class="wide"><img src="../assets/img/projects/taka_phone/7_battery_assembly_steps.png" alt="Twelve drawn steps for assembling the battery pack"><figcaption>The twelve steps for building the pack, drawn. Not printed or tried yet. The drawing shows the case before the contacts moved 1.6 mm; the steps are the same.</figcaption></figure>
 
 <h4>Decision 4: a separate charger in the base</h4>
 <p><strong>Goal:</strong> charge the cell safely from USB-C and run the phone from USB when the battery is empty or missing.</p>
@@ -173,32 +184,38 @@
 
 <h4>Decision 6: the display</h4>
 <p><strong>Goal:</strong> the thinnest screen that fits the lid.</p>
-<p><strong>What I decided:</strong> a Startek 2.4 inch AMOLED with no touch layer, chosen for thinness, from a supplier I have bought from before. It replaced a first AMOLED pick the same day, and an earlier LCD plan before that. The trade is in the power supply: an AMOLED needs a positive and a negative rail (+3.6 V and −3.6 V here) where an LCD needs a backlight driver, and its 3.3 V logic supply is a voltage the module does not provide. Both come from one small supply chip on the lid.</p>
+<p><strong>What I decided:</strong> a Startek 2.4 inch AMOLED with no touch layer, chosen for thinness, from a supplier I have bought from before. It replaced a first AMOLED pick the same day, and an earlier LCD plan before that. The trade is in the power supply: an AMOLED needs a positive and a negative rail (+3.6 V and −3.6 V here) where an LCD needs a backlight driver, and its 3.3 V logic supply is a voltage the module does not provide. Both come from one small supply chip on the lid. My first pick for that chip had no seller, so the sheet is drawn with a second one, the SGM38046.</p>
 
 <h4>Decision 7: antennas and the shell</h4>
 <p><strong>Goal:</strong> three radios in a pocket-sized plastic box.</p>
 <p><strong>What I decided:</strong> one chip antenna type, the Ignion NN02-224, used three times for LTE, Wi-Fi and Bluetooth, and GPS. The same part is tuned to each band by its matching network, so I reserved 7 matching positions for LTE and 4 each for the others, and put a test connector on every antenna port. The shell is all plastic for version one, with no carbon-fibre filament and no metal near the antennas. Aluminium waits until the antennas are tuned.</p>
 
+<h4>Decision 8: a camera after all</h4>
+<p><strong>Goal:</strong> the first plan was a connector only. I changed that to one simple rear camera in version one.</p>
+<p><strong>What I decided:</strong> a small 77 degree camera module in the lid, between the hinge and the outer display, behind a flat 6 mm window with foam behind it. It has its own sheet, connector and 1.2 V regulator. Everything about it is provisional until the seller answers my questions, and the connector's fit with the camera's plug has to be proven on one sample.</p>
+
+<h4>Decision 9: USB-C in the centre</h4>
+<p><strong>What I decided:</strong> the socket sits on the centreline of the bottom edge. That one choice moved the battery's spring contacts 1.6 mm to the right and made the battery's tongue narrower, which is why the battery contact board is now at revision B. The loudspeaker, the motor, the screws and the phone's size stayed where they were.</p>
+
 <h3>Where the millimetres go</h3>
 <p>A phone's size is a sum, and writing the sum down is what turned a first guess of 100 x 52 x 19 mm into the current figures.</p>
-<div class="note"><strong>Worked example: the size of the closed phone.</strong><br>
-Width: 53.5 pack + 2 × 0.3 clearance + 2 × 2.0 wall = 58.1 mm.<br>
+<div class="note"><strong>Worked example: the thickness of the closed phone.</strong><br>
 Base: 10.0 pack + 0.5 gap + 0.8 board + 2.35 keypad = 13.65 mm.<br>
 Lid: 0.3 recess + 1.0 lens + 0.35 gap + 0.78 display + 1.25 folded tail + 0.8 board + 2.85 module + 0.77 spare + 1.4 wall = 9.5 mm.<br>
-Closed: 13.65 + 0.3 between the halves + 9.5 = 23.45 mm.<br>
-Length: 95 shells + 11.5 stand-in hinge = 106.5 mm.</div>
-<figure class="wide"><img src="../assets/img/projects/taka_phone/4_thickness_and_width.png" alt="Diagram of the layers that add up to the phone thickness and width"><figcaption>The layers that add up to the phone. The battery sets the width and most of the base; the module sets the lid.</figcaption></figure>
-<p>The sum also shows where the slack is. The lid has 0.77 mm spare behind the module, and the display and module tolerances can take 0.35 mm of that, which leaves about 0.4 mm for the shell and the solder.</p>
+Closed: 13.65 + 0.3 between the halves + 9.5 = 23.45 mm.</div>
+<p>The battery sets the width and most of the base; the module sets the lid. The sum also shows where the slack is. The lid has 0.77 mm spare behind the module, and the display and module tolerances can take 0.35 mm of that, which leaves about 0.4 mm for the shell and the solder. In length, the battery needs about 91 mm of the 107, and the 11 mm deep loudspeaker beyond it sets the rest, so a shallower loudspeaker could win back about 4 mm.</p>
 
 <h3>Problems found on paper</h3>
-<p>Nothing is built, so these are problems caught by drawing and reviewing, which is the cheapest place to catch them.</p>
+<p>Nothing is built, so these are problems caught by drawing and reviewing, which is the cheapest place to catch them. The first four now have an answer in the design; none of the answers has been tested.</p>
 <ul>
-<li><strong>The module's own charger can overcharge the cell.</strong> The schematic review found that the charger I chose not to use is still on by default. Fed from USB, it charges towards 4.35 V, and my cell's limit is 4.2 V. It works outside the limits I set on the BQ25601. This comes from datasheets, not a measurement. The rule until it is settled: no real cell and USB connected together. A hardware fix is proposed, and I have asked Quectel how to switch that charger off from power-on.</li>
-<li><strong>The hinge flex has no path.</strong> In the rough body the solid stand-in hinge barrel sits directly between the two cable slots. The real hinge needs a hollow or split barrel.</li>
-<li><strong>The antennas are too close.</strong> The lid's 11 mm corner radius leaves them 3 mm apart where 7 mm was the aim. The proposal is LTE and GPS in the lid's far corners and Wi-Fi at the hinge end, or a smaller corner radius.</li>
-<li><strong>The vibration motor is near the lid magnet.</strong> They are 27 mm apart and my notes ask for 35 mm, because the motor's magnet could trip the sensor that detects the lid closing. Test it or move the motor.</li>
-<li><strong>The module's approval does not cover a phone.</strong> Its FCC approval assumes 20 cm between antenna and user. A phone held to the head does not meet that, so the approval does not carry over as it is. This is recorded as an open decision.</li>
-<li><strong>One board needs three stencil thicknesses.</strong> The hinge connector wants 80 µm of solder paste, the antenna test connectors 120 µm and the module 180 to 200 µm. That is a question for the assembler about a stepped stencil, to ask before layout.</li>
+<li><strong>The module's own charger can overcharge the cell.</strong> The schematic review found that the charger I chose not to use is still on by default. Fed from USB, it charges towards 4.35 V, and my cell's limit is 4.2 V. This comes from datasheets, not a measurement. The answer drawn on the base is a clamp that holds the module's USB supply pin at about 4.1 V. It is approved and not bench tested, so the rule stays: no real cell and USB connected together until it is, and until Quectel says how to switch that charger off.</li>
+<li><strong>The hinge flex had no path.</strong> In the first rough body a solid hinge barrel sat directly between the two cable slots. The hinge now has hollow tubes that are part of the shells, and the flex coils inside them. Feeding it through by hand, its length and its life still need trying with paper in a printed hinge.</li>
+<li><strong>The antennas were too close.</strong> In the rough body they sat 3 mm apart. LTE and GPS are now in the lid's far corners, about 19 mm apart, with Wi-Fi and Bluetooth on the long edge. The antenna maker still has to confirm the positions.</li>
+<li><strong>The vibration motor was near the lid magnet.</strong> They were 27 mm apart against the 35 mm my notes ask for, because the motor's magnet could trip the sensor that detects the lid closing. They are now 63 mm apart.</li>
+<li><strong>The battery door, hinge pin and lid joint.</strong> An early safety check listed an unlatched battery door, a hinge pin that could work out sideways and a lid joint held by glue alone. The CAD now has the one-screw latch, a grub screw locking each hinge sleeve, and hinge tubes that are part of the shells.</li>
+<li><strong>The module's approval does not cover a phone.</strong> Its FCC approval assumes 20 cm between antenna and user. A phone held to the head does not meet that, so the approval does not carry over as it is. This is an open decision.</li>
+<li><strong>One board needs three stencil thicknesses.</strong> The hinge connector wants 80 µm of solder paste, the antenna test connectors 120 µm and the module 180 to 200 µm. That is a question for the assembler about a stepped stencil, to ask before routing.</li>
+<li><strong>Still open in the body:</strong> changing the SIM means taking off the base face unless a side slot is added, nothing holds the two side key caps in yet, and a third side key has no place.</li>
 </ul>
 
 <h3>What I learned</h3>
@@ -208,24 +225,26 @@ Length: 95 shells + 11.5 stand-in hinge = 106.5 mm.</div>
 <li><strong>Default settings are design inputs.</strong> A charger that powers on at 2.04 A, a module charger that is on unless told otherwise, a rail that is dead when the phone is off: each needed a hardware answer, because software is not running yet when they matter.</li>
 <li><strong>A module moves the work, it does not remove it.</strong> The processor is solved. Carrier bands, VoLTE, regulatory approval and a 274-pad footprint are what is left.</li>
 <li><strong>Drawing finds what lists miss.</strong> The blocked hinge cable, the tight antennas and the magnet clash all appeared only when the parts were drawn in place.</li>
+<li><strong>One moved part moves three others.</strong> Centring the USB socket shifted the battery contacts, narrowed the battery's tongue and forced a new revision of the contact board.</li>
 </ul>
 
 <h3>Status and next steps</h3>
-<p>As of 25 December 2026: concept stage. Lid and base schematics are a first pass that passes KiCad's electrical rules check with no violations and has been through one written review. Several footprints are drafts not yet compared with a real part. The battery contact board is drawn at revision A and not ordered. The body is a rough SolidWorks model, checked for overlaps shut and at five opening angles; the hinge in it is a stand-in.</p>
+<p>As of 25 December 2026: concept stage. Lid and base schematics pass KiCad's electrical rules check with no violations and the fixes from one written review are applied. Every part is placed on both boards and no track is routed. Several footprints are drafts not yet compared with a real part. The battery contact board is drawn at revision B and not ordered. The whole phone is modelled in SolidWorks. In the model, nothing overlaps shut except planned fits such as screw threads, and the lid clears the base at five opening angles up to 160 degrees. Print tolerances, strength, the feel of the hinge, antennas, sound and heat are not checked.</p>
 <ol>
-<li>Review the schematics and close each sheet's open items.</li>
+<li>Close each schematic sheet's open items, then route the boards.</li>
+<li>Print the shells and try the hinge and its cable with paper before ordering the flex.</li>
 <li>Get answers from the display, module and antenna makers.</li>
 <li>Test the battery sliding into its spring contacts on one sample, then order the contact board.</li>
 <li>Bench version: the module's development kit running the launcher, WhatsApp, offline maps and an update from my server.</li>
 </ol>
-<p>Before a live cell goes in, the design still needs cell temperature sensing in software, a vent path for the battery bay, a latched battery door, and a check by someone qualified in lithium battery products.</p>
+<p>Before a live cell goes in, the design still needs the charger clamp tested, cell temperature sensing in software, a vent path for the battery bay, and a check by someone qualified in lithium battery products.</p>
 
 <h3>My role</h3>
-<p>This is my own project. I set the requirements, chose the module, display, battery and antennas, and decide what moves from proposed to chosen. I am drawing and reviewing the schematics in KiCad and modelling the battery and body in SolidWorks.</p>
+<p>This is my own project. I set the requirements, chose the module, display, battery and antennas, and decide what moves from proposed to chosen. I am drawing and reviewing the schematics and placing the boards in KiCad, and modelling the battery and body in SolidWorks.</p>
 
 <h3>Credits and tools</h3>
 <ul>
-<li><strong>AI assistance:</strong> I use Claude Code as a design assistant on this project. It drafted part notes from datasheets, generated first-pass schematic sheets and the layout diagrams on this page from my decisions, and ran the written schematic review that found the charger problem above.</li>
+<li><strong>AI assistance:</strong> I use Claude Code as a design assistant on this project. It drafted part notes from datasheets, generated first-pass schematic sheets, diagrams and CAD models from my decisions, and ran the written schematic review that found the charger problem above.</li>
 <li><strong>Reference material:</strong> Quectel's hardware design guide and reference design for the module, TI's BQ25601 evaluation board guide, Ignion's antenna application notes, and the makers' datasheets for each part.</li>
 <li><strong>Tools:</strong> KiCad 10 for schematics, SolidWorks 2024 for the body and battery, Python for the diagrams.</li>
 </ul>
