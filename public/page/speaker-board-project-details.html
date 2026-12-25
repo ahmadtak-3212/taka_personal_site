@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Speaker Board Project Details</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="../assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="../assets/css/style.css" rel="stylesheet">
+
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
+  <style>
+    .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
+    .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  </style>
+</head>
+
+<body>
+
+  <main id="main">
+
+    <!-- ======= Portfolio Details Section ======= -->
+    <section id="portfolio-details" class="portfolio-details">
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-8">
+            <div class="portfolio-details-slider swiper">
+              <div class="swiper-wrapper align-items-center">
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/speaker_board/buck_power.png" alt="Schematic of the buck converter power stage: two gate driver chips, two MOSFETs, an inductor and output capacitors" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/speaker_board/architecture.png" alt="Project architecture sheet showing the blocks of the design" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/speaker_board/boost_power.png" alt="Schematic of the boost converter power stage" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/speaker_board/zout_plot.png" alt="Plot of the output filter impedance against frequency" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+              </div>
+              <div class="swiper-pagination"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="portfolio-info">
+              <h3>Project information</h3>
+              <ul>
+                <li><strong>Category</strong>: Hardware</li>
+                <li><strong>Project date</strong>: September 2025 onward</li>
+                <li><strong>Status</strong>: In progress. Schematic only, nothing built</li>
+                <li><strong>Tools</strong>: KiCad, MATLAB</li>
+              </ul>
+            </div>
+            <div class="portfolio-description">
+              <h2>Speaker Board: a Battery Boost and Buck Supply Built From Discrete Parts (In Progress)</h2>
+              <p>
+                A design in progress: a 6 V battery boosted to 15 V, then bucked to an adjustable 0 to 12 V rail for a speaker, with the switching done by gate drivers, MOSFETs and logic chips I chose and sized myself.
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+<div class="toc"><b>Contents</b>
+<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>Step 1: the blocks and how they connect</li><li>Step 2: the boost converter, 6 V up to 15 V</li><li>Step 3: making the switching signal from logic gates</li><li>Step 4: the buck converter, 15 V down to 0 to 12 V</li><li>Step 5: turning a knob into a duty cycle</li><li>Step 6: dead time, so the two switches never overlap</li><li>Step 7: sizing the inductor and capacitor</li><li>Step 8: protection</li><li>The sheets carried over from my Music Box</li><li>What I learned</li><li>Status and next steps</li><li>My role and credits</li></ol></div>
+
+<h3>What it is</h3>
+<p>This is the power side of a battery-powered speaker, designed from discrete parts. Most battery gadgets get their voltages from converter chips that hide everything inside. Here the converters are built from their raw ingredients: an inductor, a MOSFET (a transistor used as a fast switch), a gate driver chip to turn the MOSFET on and off, and ordinary logic gates to make the timing.</p>
+<p>The schematic's title block calls the board "CLASS D ANALOG SPEAKER AMP", revision A, development variant. A class-D amplifier is one that makes audio power by switching transistors fully on and fully off very fast, then smoothing the result with an inductor and capacitor. That is exactly what a buck converter does, which is why this project is mostly about converters.</p>
+<div class="note"><b>Status, stated plainly.</b> This is a design in progress. The schematic is partly drawn. There is no board layout, nothing has been built, and my files hold no test results. Every number on this page is a design value from the schematic or from my sizing scripts, not a measurement.</div>
+
+<h3>At a glance</h3>
+<table>
+<tr><th>Item</th><th>As drawn in the files</th></tr>
+<tr><td>Battery</td><td>Four 1.5 V alkaline cells; design input 6 V (target range 4 to 6 V)</td></tr>
+<tr><td>Boost converter</td><td>6 V in, 15 V out, 250 kHz. IR2125 driver, IRF1407 MOSFET, 33 &micro;H inductor, MUR120 diode</td></tr>
+<tr><td>Buck converter</td><td>12 to 15 V in, 0 to 12 V out set by a 10 k&Omega; pot, 250 kHz. Two IR2125 drivers, two IRF530 MOSFETs, 33 &micro;H and 220 &micro;F</td></tr>
+<tr><td>Control</td><td>74HC14 Schmitt inverters for the oscillators and delays, LM311 comparator for the pulse width</td></tr>
+<tr><td>Protection</td><td>Polyfuse, 25 V zener and BT169B thyristor crowbar; shutdown line into the drivers</td></tr>
+<tr><td>Efficiency targets</td><td>70 percent for the boost, 70 percent for the buck</td></tr>
+<tr><td>Load</td><td>"1W Speaker" on the architecture sheet; sizing done for a 12 &Omega; load</td></tr>
+<tr><td>Layout, firmware, microcontroller</td><td>None yet</td></tr>
+</table>
+
+<h3>Design philosophy</h3>
+<ul>
+<li><strong>Write the constraints on the sheet first.</strong> Each converter page starts with a red box of design constraints: input, output, switching frequency, protection and the rules for the inductor and capacitor. Every part value has to answer to that box.</li>
+<li><strong>Size parts with arithmetic, and keep the arithmetic next to the part.</strong> The inductor calculation and the MOSFET choice are written as notes on the schematic page itself.</li>
+<li><strong>Use parts I can actually get.</strong> My MOSFET note says the IRF530 was the best I could find in the lab kit, and the inductors are specified as a toroid core, a wire gauge and a number of turns, to be wound by hand.</li>
+<li><strong>Fail safe.</strong> Both converters are meant to survive 25 V and to stop switching when the voltage is too high.</li>
+</ul>
+
+<h3>Step 1: the blocks and how they connect</h3>
+<figure class="wide"><img src="../assets/img/projects/speaker_board/architecture.png" alt="Project architecture sheet with blocks for batteries, boost, totems, buck and audio output"><figcaption>The architecture sheet. Not every block is wired to the others yet.</figcaption></figure>
+<p>The idea of the chain, from battery to speaker:</p>
+<ol>
+<li><strong>Battery, about 6 V.</strong> Alkaline cells sag as they empty. The target input range written on the block diagram page is 4 to 6 V.</li>
+<li><strong>Boost to 15 V.</strong> The boost converter lifts the battery voltage to a 15 V rail.</li>
+<li><strong>Buck to 0 to 12 V.</strong> A second converter steps that 15 V down to any voltage from 0 to 12 V. Its output net is named Volume_Vdd. The name says what it is for: this rail is the supply (Vdd) whose level acts as the volume, and a pot sets it.</li>
+<li><strong>Audio output.</strong> The sheet for the speaker side, covered near the end of this page.</li>
+</ol>
+<p>Why go up and then down again? A boost can only raise a voltage and a buck can only lower it. Going through a fixed 15 V rail in the middle lets the output reach anywhere from 0 to 12 V while the battery wanders between 4 and 6 V.</p>
+
+<h3>Step 2: the boost converter, 6 V up to 15 V</h3>
+<p>A boost converter works by storing energy in an inductor and then releasing it on top of the input voltage. Close a switch from the inductor to ground and current builds up in the inductor. Open the switch and the inductor keeps that current flowing, pushing it through a diode into the output capacitor at a higher voltage.</p>
+<figure class="wide"><img src="../assets/img/projects/speaker_board/boost_power.png" alt="Boost converter schematic: inductor L2, driver U12, MOSFET Q4, diode DU5 and output capacitors"><figcaption>The boost power stage as drawn.</figcaption></figure>
+<p>The parts, in the order the current meets them:</p>
+<ul>
+<li><strong>Input capacitors:</strong> 100 &micro;F, 10 &micro;F and 1 &micro;F in parallel across the battery. A battery cannot supply fast pulses of current well, so the capacitors do it locally.</li>
+<li><strong>Inductor L2:</strong> 33 &micro;H, noted as a T131-52 toroid core with 46 turns of 20 AWG wire and 0.18 &Omega; of resistance.</li>
+<li><strong>Switch Q4:</strong> an IRF1407 MOSFET from the inductor to ground, with a 10 &Omega; resistor in series with its gate to slow the edges slightly.</li>
+<li><strong>Driver U12:</strong> an IR2125 gate driver. A MOSFET gate is a small capacitor that must be charged and discharged in tens of nanoseconds, which a logic gate cannot do. The driver takes the logic signal and supplies the current.</li>
+<li><strong>Diode DU5:</strong> an MUR120 fast diode to the output.</li>
+<li><strong>Output capacitors:</strong> a 220 &micro;F electrolytic rated 50 V, plus 1 &micro;F, 1 &micro;F and 0.1 &micro;F.</li>
+</ul>
+<p>The fraction of each cycle the switch is closed is called the duty cycle, D. For an ideal boost the output is Vin / (1 - D). To get 15 V from 6 V: 1 - D = 6 / 15 = 0.4, so D = 0.6. My note on the sheet says the same thing: the control signal must end up at a duty of about 0.6.</p>
+<p>The constraints box for this stage reads: 6 V in, 15 V out, 250 kHz, survive 25 V and stop switching above a threshold, and keep the inductor current flowing continuously down to 0.25 W of load.</p>
+
+<h3>Step 3: making the switching signal from logic gates</h3>
+<figure><img src="../assets/img/projects/speaker_board/boost_control.png" alt="Oscillator built from 74HC14 Schmitt inverters with two resistors, a diode and a capacitor, and a shutdown path"><figcaption>The boost control: an oscillator at the top and the over-voltage shutdown path at the bottom.</figcaption></figure>
+<p>There is no controller chip. The clock comes from a 74HC14, a chip with six Schmitt-trigger inverters. A Schmitt trigger has two thresholds: its output flips when the input rises past the upper one, and flips back only when the input falls past the lower one. Feed the output back to the input through a resistor, hang a capacitor on the input, and it oscillates: the capacitor charges to the upper threshold, the output flips, the capacitor discharges to the lower threshold, and so on.</p>
+<p>My version uses two resistors, 12 k&Omega; and 15 k&Omega;, with a diode across the 12 k&Omega; one. Current in one direction goes through both resistors and in the other direction skips one through the diode. The capacitor therefore charges and discharges at different speeds, and the output spends unequal time high and low. That is how one inverter makes a duty cycle that is not 50 percent. A second inverter flips the sense, turning about 0.4 into the 0.6 the boost needs.</p>
+
+<h3>Step 4: the buck converter, 15 V down to 0 to 12 V</h3>
+<p>A buck converter chops its input. A switch connects the inductor to the input for part of each cycle and to ground for the rest. The inductor and capacitor average the chopped waveform, so the output is D x Vin. With 15 V in, a duty of 0.8 gives 12 V and a duty of 0.08 gives 1.2 V.</p>
+<figure class="wide"><img src="../assets/img/projects/speaker_board/buck_power.png" alt="Buck converter schematic: two IR2125 drivers U1 and U2, MOSFETs Q1 and Q2, inductor L1 and output capacitors"><figcaption>The buck power stage: one driver and one MOSFET for the high side, one of each for the low side, then the inductor and output capacitors.</figcaption></figure>
+<p>Mine is a synchronous buck: the path to ground is a second MOSFET, where a simpler design would use a diode. A MOSFET that is on drops less voltage than a diode, so less power is wasted. The parts:</p>
+<ul>
+<li><strong>Q1 and Q2:</strong> two IRF530 MOSFETs, the high-side and low-side switches.</li>
+<li><strong>U1 and U2:</strong> one IR2125 driver for each, each with a 10 &Omega; gate resistor.</li>
+<li><strong>Bootstrap parts:</strong> an MUR120 diode and a 1 &micro;F capacitor on each driver. To turn on the high-side MOSFET its gate must be driven above the 15 V input, and there is no higher rail. The bootstrap capacitor charges through the diode while the switch node is low, then rides up with the switch node and powers the driver from there.</li>
+<li><strong>L1:</strong> 33 &micro;H, noted as a T106-52 toroid with 20 turns of 22 AWG wire and 0.064 &Omega;.</li>
+<li><strong>Output capacitors:</strong> a 220 &micro;F electrolytic with 0.2 &Omega; of series resistance, plus 1 &micro;F and 0.1 &micro;F.</li>
+</ul>
+<p>My note on choosing the MOSFET, from the sheet: I wanted low on-resistance and low gate charge because of the 250 kHz switching, and the best in the lab kit was the IRF530, with a gate charge of 16 nC and a hot on-resistance of 2.5 x 0.16 = 0.4 &Omega;. Both numbers turn into losses. Charging 16 nC of gate 250,000 times a second takes 16 nC x 250 kHz = 4 mA from the driver supply for each MOSFET. And 1 A through 0.4 &Omega; burns 1 x 1 x 0.4 = 0.4 W while the switch is on.</p>
+
+<h3>Step 5: turning a knob into a duty cycle</h3>
+<figure><img src="../assets/img/projects/speaker_board/buck_pwm.png" alt="Comparator circuit: a Schmitt inverter oscillator feeding one input of an LM311, a potentiometer feeding the other"><figcaption>The pulse-width modulator: oscillator on the left, pot below, LM311 comparator in the middle.</figcaption></figure>
+<p>The buck output has to follow a knob. The standard way is pulse-width modulation with a comparator, a chip that outputs high when one input is above the other:</p>
+<ol>
+<li>A 74HC14 inverter with a 470 k&Omega; feedback resistor and a 10 pF capacitor makes a repeating ramp-like wave on the capacitor.</li>
+<li>That wave goes to one input of an LM311 comparator.</li>
+<li>The wiper of a 10 k&Omega; pot, sitting between a 10 k&Omega; and a 4.7 k&Omega; resistor, sets a steady voltage on the other input.</li>
+<li>The comparator output, a net named SQ, is high for the part of each cycle where one is above the other. Turn the pot and that part gets longer or shorter. That is the duty cycle.</li>
+</ol>
+
+<h3>Step 6: dead time, so the two switches never overlap</h3>
+<p>The two MOSFETs of a synchronous buck sit in series between 15 V and ground. If both are on at once, even for an instant, they short the supply. MOSFETs do not turn off instantly, so the rule is: turn one off, wait, then turn the other on. The wait is called dead time.</p>
+<figure><img src="../assets/img/projects/speaker_board/buck_deadtime.png" alt="Two chains of Schmitt inverters, each with a resistor, diode and capacitor, producing the DELAY and #DELAY signals"><figcaption>The dead-time generator. SQ comes in on the left; DELAY drives the high-side driver and #DELAY the low-side driver.</figcaption></figure>
+<p>SQ splits into two chains of 74HC14 inverters, one producing a signal called DELAY for the high-side driver and the other its opposite, #DELAY, for the low side. Each chain has a 10 k&Omega; resistor into a 10 pF capacitor with a diode across the resistor. An edge in one direction passes straight through the diode. An edge in the other direction has to charge the capacitor through the resistor first, so it arrives late. The time constant is 10 k&Omega; x 10 pF = 100 ns. One 250 kHz cycle lasts 4,000 ns, so the delay is a few percent of a cycle. With the diodes arranged this way, each turn-on is delayed and each turn-off is not.</p>
+
+<h3>Step 7: sizing the inductor and capacitor</h3>
+<figure class="wide"><img src="../assets/img/projects/speaker_board/buck_notes.png" alt="Two notes from the schematic: the buck design constraints and the minimum inductance calculation"><figcaption>The constraints and the inductor calculation, as written on the buck sheet.</figcaption></figure>
+<p><strong>The inductor.</strong> The constraint is that the inductor current never falls to zero, even at the lightest load. That is called continuous conduction, and it keeps the converter's behaviour simple and predictable. The lightest load is 0.12 W into 12 &Omega;, which is 1.2 V and 0.1 A. The current in the inductor ripples up and down around the load current, so the ripple must be less than twice 0.1 A peak to peak. That gives:</p>
+<p style="text-align:center">L &gt; Vout x Vout x (1 - Vout / Vin) / (2 x Pout x fs)</p>
+<p>With a 12 V input: 1.2 x 1.2 x (1 - 0.1) / (2 x 0.12 x 250,000) = 21.6 &micro;H, the number on the sheet. With 15 V it is 22.1 &micro;H. I chose 33 &micro;H, which leaves margin.</p>
+<p><strong>The core.</strong> I wrote a MATLAB script to pick the toroid. For nine sizes of the same core material it computes the inductance for 15 to 100 turns, using L = AL x N x N where AL is a figure from the core's datasheet. It also computes the current at which the core's permeability has fallen to 80 percent, which is where the inductor starts to lose its inductance. For the T106 size, AL is 95 nH, so 20 turns gives 95 x 20 x 20 = 38,000 nH = 38 &micro;H before any current flows.</p>
+<p><strong>The capacitor.</strong> Two rules from the constraints box:</p>
+<ul>
+<li><strong>Resonance at or below one tenth of the switching frequency.</strong> An inductor and capacitor resonate at f0 = 1 / (2&pi; &radic;(LC)). For f0 under 25 kHz with 33 &micro;H, C must be at least 1.2 &micro;F.</li>
+<li><strong>Low output impedance.</strong> A speaker draws current that changes at audio rates. If 1 A of changing load current is to move the output by no more than 10 percent of 12 V, which is 1.2 V, the filter's output impedance must stay under 1.2 &Omega; from 500 Hz to 10 kHz.</li>
+</ul>
+<p>The script models the inductor with its 0.064 &Omega; of resistance and the capacitor with its 0.2 &Omega;, and settles on 220 &micro;F. That puts the resonance at 1 / (2&pi; &radic;(33 &micro;H x 220 &micro;F)) = 1.87 kHz.</p>
+<figure class="wide"><img src="../assets/img/projects/speaker_board/zout_plot.png" alt="Plot of output impedance from 10 Hz to 1 MHz with a peak of 0.65 ohms near 1.9 kHz, below a 1.2 ohm limit line"><figcaption>The output impedance my script models for 33 &micro;H and 220 &micro;F, replotted for this page from the same equations. It is a calculation, not a measurement.</figcaption></figure>
+<p>The plot shows why the capacitor's own resistance is useful and not only a flaw. At resonance an ideal inductor and capacitor would give a tall, sharp peak. The 0.2 &Omega; in the capacitor damps it, and the peak stays at 0.65 &Omega;, about half the limit.</p>
+
+<h3>Step 8: protection</h3>
+<figure><img src="../assets/img/projects/speaker_board/buck_crowbar.png" alt="Crowbar circuit: polyfuse, 25 V zener diode, 1 k resistor, capacitors and a BT169B thyristor"><figcaption>The crowbar at the input of the buck stage.</figcaption></figure>
+<ul>
+<li><strong>Crowbar.</strong> The 15 V rail enters the buck stage through a polyfuse, a fuse that resets itself. Across the rail sits a 25 V zener diode in series with a 1 k&Omega; resistor, and a BT169B thyristor. Below 25 V the zener blocks. Above it, current through the zener raises the voltage on the resistor, which fires the thyristor. A thyristor latches on once fired, so it shorts the rail, and the polyfuse opens. The name comes from the image of dropping a crowbar across the supply.</li>
+<li><strong>Shutdown.</strong> On the boost sheet a divider of 470 k&Omega; and 100 k&Omega; presents 100 / 570 = 17.5 percent of the 15 V rail to a Schmitt inverter. When the rail rises far enough to cross that inverter's threshold, a net named SHUTDOWN changes state. On the buck sheet a SHUTDOWN net is connected to the ERR pin of both drivers.</li>
+</ul>
+
+<h3>The sheets carried over from my Music Box</h3>
+<p>I started this project from the KiCad files of my <a href="music-box-project-details.html">Music Box</a>, an MP3 player, and the folder still holds that board's production files. Three sheets in the schematic are carried over from it and are not yet reworked or wired into this design:</p>
+<ul>
+<li><strong>Audio output:</strong> a PAM8302A amplifier, labelled on the sheet as a 2.5 W class-D amp, with a small logic buffer and a resistor and capacitor filter in front of it and ferrite beads on the speaker lines.</li>
+<li><strong>Battery sensing:</strong> a BQ27220 fuel gauge, a chip that tracks how much charge is left, measuring current through a 10 m&Omega; resistor, drawn with a 21700 lithium cell of 5,000 mAh.</li>
+<li><strong>Connector page:</strong> a USB-C connector picture and an ESD protection array.</li>
+</ul>
+<p>The power sequencing and block diagram pages are still mostly the blank template. The block diagram page is where the target specifications in the table above are written.</p>
+
+<h3>What I learned</h3>
+<ul>
+<li><strong>A converter chip is these same blocks in one package.</strong> Oscillator, pulse-width comparator, dead time, gate drive, bootstrap, over-voltage shutdown: drawing each one separately showed me what the single chips on my earlier boards were doing.</li>
+<li><strong>Constraints come before values.</strong> The 33 &micro;H and 220 &micro;F are not guesses. One comes from the lightest load the inductor must stay in conduction for, the other from the impedance a speaker load needs to see.</li>
+<li><strong>Parasitics belong in the model.</strong> The winding resistance and the capacitor's series resistance decide the shape of the impedance curve, and the capacitor's resistance is what tames the resonance.</li>
+<li><strong>The part you can get shapes the design.</strong> Choosing a MOSFET from a kit meant weighing gate charge against on-resistance with real numbers, not picking the best part in a catalogue.</li>
+<li><strong>Two switches in series need a rule for who goes first.</strong> Dead time costs a few percent of each cycle and is the difference between a converter and a short circuit.</li>
+</ul>
+
+<h3>Status and next steps</h3>
+<p>What exists: the boost and buck sheets with their control and protection circuits, the design notes, and the MATLAB sizing scripts. They were drawn between 30 September and 10 October 2025.</p>
+<p>What does not exist yet: connections between all the sheets, a reworked audio output and battery section, a board layout, a build and any measurement. The next steps, in order:</p>
+<ol>
+<li>Finish wiring the sheets together and fill in the block diagram and power sequencing pages.</li>
+<li>Decide what the audio and battery sections of this board should be.</li>
+<li>Build the two converters and measure them against the constraints: output voltage, ripple, and the 70 percent efficiency targets.</li>
+<li>Lay out a board.</li>
+</ol>
+
+<h3>My role and credits</h3>
+<p>The schematic and the sizing scripts are my work; the title block lists me as the designer. The project uses a KiCad schematic template for its page frames and cover pages. Tools: KiCad for the schematic and MATLAB for the inductor and filter calculations. The schematic pictures on this page were exported from the project files with KiCad's command-line tool, and the impedance plot was redrawn from the equations in my script.</p>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- End Portfolio Details Section -->
+
+  </main><!-- End #main -->
+
+  <div id="preloader"></div>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="../assets/vendor/purecounter/purecounter.js"></script>
+  <script src="../assets/vendor/aos/aos.js"></script>
+  <script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="../assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="../assets/vendor/typed.js/typed.min.js"></script>
+  <script src="../assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="../assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="../assets/js/main.js"></script>
+
+</body>
+
+</html>
