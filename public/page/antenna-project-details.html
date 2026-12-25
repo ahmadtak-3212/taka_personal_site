@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>PCB Antenna Boards Project Details</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="../assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="../assets/css/style.css" rel="stylesheet">
+
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
+  <style>
+    .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
+    .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  </style>
+</head>
+
+<body>
+
+  <main id="main">
+
+    <!-- ======= Portfolio Details Section ======= -->
+    <section id="portfolio-details" class="portfolio-details">
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-8">
+            <div class="portfolio-details-slider swiper">
+              <div class="swiper-wrapper align-items-center">
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/antenna/antenna_family.jpg" alt="3D renders of four boards: meander antenna, patch antenna, inverted-F antenna and a test line" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/antenna/meander_render.jpg" alt="3D render of the meander antenna board" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/antenna/patch_render.jpg" alt="3D render of the patch antenna board" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/antenna/inverted_f_render.jpg" alt="3D render of the inverted-F antenna board" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+              </div>
+              <div class="swiper-pagination"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="portfolio-info">
+              <h3>Project information</h3>
+              <ul>
+                <li><strong>Category</strong>: Hardware</li>
+                <li><strong>Project date</strong>: May 2023</li>
+                <li><strong>Boards</strong>: 3 antennas and 2 test lines, all 2-layer FR4</li>
+                <li><strong>Tools</strong>: MATLAB Antenna Toolbox, KiCad 7</li>
+              </ul>
+            </div>
+            <div class="portfolio-description">
+              <h2>PCB Antennas: Meander, Patch and Inverted-F, Drawn Straight Into Copper</h2>
+              <p>
+                Three antennas and two test lines that are nothing but copper shapes on a circuit board, modelled in MATLAB and drawn in KiCad over two days in May 2023.
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+<div class="toc"><b>Contents</b>
+<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>Step 1: the board material, and why it matters</li><li>Step 2: two test lines before any antenna</li><li>Step 3: a meander antenna, modelled in MATLAB</li><li>Step 4: the meander redrawn in KiCad</li><li>Step 5: a patch antenna</li><li>Step 6: an inverted-F antenna</li><li>What I learned</li><li>Status and next steps</li><li>My role and credits</li></ol></div>
+
+<h3>What it is</h3>
+<p>An antenna does not have to be a part you buy. At radio frequencies a strip of copper of the right length, in the right place next to a ground plane, is the antenna. This project is a set of five small boards where the copper shape is the whole design: three antennas (a meander, a patch and an inverted-F) and two plain test lines for measuring the board material.</p>
+<p>I modelled the meander antenna in MATLAB's PCB Antenna Designer, then drew every board in KiCad and exported the fabrication files. The work was done on 9 and 10 May 2023. This page goes through each board, with the real dimensions taken from the design files.</p>
+<div class="note"><b>What this page can and cannot show.</b> My files hold the designs, the MATLAB model and the fabrication outputs. They hold no measurements, so there are no measured results on this page. Where I give a frequency worked out from a dimension, it is marked as an estimate and the arithmetic is shown. The pictures are 3D renders and drawings made from the board files, not photos.</div>
+
+<h3>At a glance</h3>
+<table>
+<tr><th>Board</th><th>Type</th><th>Board size</th><th>Key dimensions</th><th>Feed</th></tr>
+<tr><td>Dielectric test</td><td>Straight test line</td><td>50 x 50 mm</td><td>Trace 3.14 mm wide, 44 mm long</td><td>A 1 x 2 mm solder pad at each end</td></tr>
+<tr><td>Quarter-wave test</td><td>Line over a ground plane</td><td>50 x 20 mm</td><td>Strip 3.4 mm wide, the full 50 mm</td><td>Board edges</td></tr>
+<tr><td>Meander</td><td>Meandered inverted-F</td><td>10.41 x 15.24 mm</td><td>Trace 0.53 mm, runs 4.2 mm, gaps 1.5 mm</td><td>3.6 x 1.27 mm pad, one via to ground</td></tr>
+<tr><td>Patch</td><td>Inset-fed microstrip patch</td><td>56.56 x 68.18 mm</td><td>Patch 34 x 59 mm, inset 5.37 mm</td><td>2.685 mm line to a 3.6 x 1.27 mm edge pad</td></tr>
+<tr><td>F coplanar</td><td>Inverted-F</td><td>24.89 x 11.18 mm</td><td>Arm 21.28 mm long, 1.30 mm wide</td><td>Feed leg to the board edge, one via to ground</td></tr>
+</table>
+<p>All five share one stackup, the list of layers that make up the board: 2 copper layers of 0.035 mm, a 1.51 mm FR4 core between them and 0.01 mm of solder mask on each side, 1.6 mm in total.</p>
+
+<h3>Design philosophy</h3>
+<ul>
+<li><strong>Model first, then draw.</strong> The meander was set up as a model with named variables in MATLAB before any copper was drawn in KiCad.</li>
+<li><strong>Know the material before trusting a dimension.</strong> Every length on an antenna depends on how much the board slows the wave down. Two of the five boards exist only to measure that.</li>
+<li><strong>Several antenna types on one material.</strong> A meander, a patch and an inverted-F make very different use of the same board, so putting them side by side shows what each one costs in area.</li>
+<li><strong>Keep every board as simple as it can be.</strong> No components. Each board is copper on two layers, an outline and at most one via.</li>
+</ul>
+
+<h3>Step 1: the board material, and why it matters</h3>
+<p>FR4 is the ordinary green glass-and-epoxy circuit board material. Two of its numbers decide how an antenna on it behaves:</p>
+<ul>
+<li><strong>Relative permittivity</strong> (written &epsilon;r, also called the dielectric constant). A wave travelling inside the material moves slower than in air, by a factor of the square root of &epsilon;r. Slower means a shorter wavelength, so everything on the board shrinks by the same factor.</li>
+<li><strong>Loss tangent.</strong> The fraction of the energy the material turns into heat. Lower is better.</li>
+</ul>
+<p>Neither number is tightly controlled for FR4, and my own files show that. The KiCad stackup records &epsilon;r 4.5 and loss tangent 0.02. The MATLAB model uses &epsilon;r 4.0 and loss tangent 0.026 for the same 1.51 mm core. To see how much that matters, take a wave at 2.4 GHz. In air its wavelength is 300 / 2.4 = 125 mm. Fully inside the board it would be 125 / &radic;4.0 = 62.5 mm with one number and 125 / &radic;4.5 = 58.9 mm with the other, a 6 percent difference in every length.</p>
+
+<h3>Step 2: two test lines before any antenna</h3>
+<p>The first files in the project, from the afternoon of 9 May, are not an antenna. They are a 50 x 50 mm board with one straight trace, 3.14 mm wide and 44 mm long, with a solder pad at each end. I exported it to a folder called "dielectric test". Its fabrication output holds the front copper layer and the board outline.</p>
+<div class="fig-row">
+<figure><img src="../assets/img/projects/antenna/line_test_render.jpg" alt="3D render of a square board with one straight copper trace across it"><figcaption>The dielectric test board: one 3.14 mm trace across a 50 x 50 mm board.</figcaption></figure>
+<figure><img src="../assets/img/projects/antenna/quarter_wave_render.jpg" alt="3D render of a long narrow board with a wide copper strip along it"><figcaption>The quarter-wave test board: a 3.4 mm strip over a ground plane, 50 mm long.</figcaption></figure>
+</div>
+<p>A trace over a ground plane is called a microstrip line. It has a characteristic impedance, the ratio of voltage to current for a wave travelling along it, set by the trace width, the board thickness and &epsilon;r. Radio test equipment and connectors are built for 50 &Omega;, so a line should be 50 &Omega; too.</p>
+<div class="note"><b>Estimate, not a file value.</b> Putting 3.14 mm on a 1.51 mm core into the standard microstrip formula gives 49.8 &Omega; for &epsilon;r 4.0 and 47.3 &Omega; for &epsilon;r 4.5. So 3.14 mm is the 50 &Omega; width for the &epsilon;r 4.0 used in my MATLAB model.</div>
+<p>The second test board, drawn the next day, is 50 x 20 mm with a 3.4 mm strip running its whole length over a ground plane on the back. I named it "quarter wave test". The idea behind a board like this is that a line of known length behaves in a special way at the frequency where it is exactly a quarter of a wavelength long. Find that frequency on an instrument and you can work backwards to how fast the wave really travels on your board.</p>
+<div class="note"><b>Estimate.</b> For a 3.4 mm strip the formula gives an effective permittivity of about 3.1 to 3.4 (part of the field is in the air above the trace, so it is lower than &epsilon;r). A 50 mm line is then a quarter wavelength at about 300 / (4 x 0.05 x &radic;3.1) = 852 MHz, or 808 MHz with the higher value. The gap between those two answers is what the measurement would resolve.</div>
+
+<h3>Step 3: a meander antenna, modelled in MATLAB</h3>
+<p>The simplest antenna over a ground plane is a quarter-wavelength wire. At 2.4 GHz that is 125 / 4 = 31 mm in air, too long for a small board. A meander antenna folds that length back and forth so it fits in a short space. Mine is also an inverted-F: one end of the trace is shorted to ground, and the feed taps in a short distance away. Moving the tap changes the impedance the feed sees, which is how this kind of antenna is matched without extra parts.</p>
+<p>I built the model in the PCB Antenna Designer app of MATLAB's Antenna Toolbox (R2022b). The saved session holds a ground layer, a 1.51 mm dielectric with &epsilon;r 4.0 and loss tangent 0.026, and copper modelled as 0.035 mm thick. The geometry is driven by named variables in millimetres:</p>
+<table>
+<tr><th>Variable</th><th>Value (mm)</th><th>Variable</th><th>Value (mm)</th></tr>
+<tr><td>L1</td><td>6.0</td><td>D1</td><td>0.5</td></tr>
+<tr><td>L4</td><td>4.2</td><td>D2</td><td>0.3</td></tr>
+<tr><td>L5</td><td>1.5</td><td>D3</td><td>0.3</td></tr>
+<tr><td>L6</td><td>4.9</td><td>D4</td><td>0.5</td></tr>
+<tr><td>W1</td><td>0.9</td><td>D5</td><td>0.406</td></tr>
+<tr><td>W2</td><td>0.53</td><td>D6</td><td>1.7</td></tr>
+<tr><td>Wgp</td><td>30.0</td><td></td><td></td></tr>
+</table>
+<p>From the exported copper I can match three of them directly: W2 is the 0.53 mm width of the meander trace, L4 is the 4.2 mm length of each run and L5 is the 1.5 mm gap between runs. The session also sets the feed diameter to W2 / 2 = 0.265 mm and the via diameter to W1 / 4 = 0.225 mm, so those follow the trace widths automatically.</p>
+<p>The analysis settings in the session are a sweep from 1.00 to 2.96 GHz in 50 points, which is one point every 40 MHz, a plot frequency of 2.4 GHz, and a 50 &Omega; reference. 2.4 GHz is the band used by Wi-Fi and Bluetooth.</p>
+<figure><img src="../assets/img/projects/antenna/matlab_export.png" alt="Drawing of the board MATLAB exported: a meander at the top, a long ground plane, connector pads at the bottom"><figcaption>The board MATLAB exported on 9 May 2023, drawn from its Gerber files. The meander sits past the end of a 13 x 30 mm ground plane, with pads for an edge-mounted SMA connector at the far end. The export labels the connector "SMA 50ohm".</figcaption></figure>
+<p>MATLAB can write fabrication files (Gerbers) directly from the model, and I exported a set that evening. That version is a board about 13 mm wide and 35 mm long: the meander at one end, a ground plane 30 mm long behind it, and an SMA edge connector at the other end.</p>
+
+<h3>Step 4: the meander redrawn in KiCad</h3>
+<p>On 10 May I drew the antenna again by hand in KiCad as a board called Meander_Optimized. It keeps the same 0.53 mm trace, 4.2 mm runs and 1.5 mm gaps, on a much smaller board: 10.41 x 15.24 mm.</p>
+<div class="fig-row">
+<figure><img src="../assets/img/projects/antenna/meander_render.jpg" alt="3D render of the meander antenna board"><figcaption>Render of the KiCad board. The darker half is where ground copper covers the back.</figcaption></figure>
+<figure><img src="../assets/img/projects/antenna/draw_meander.png" alt="Dimensioned drawing of the meander antenna"><figcaption>The same board with its dimensions, drawn from the coordinates in the board file.</figcaption></figure>
+</div>
+<p>Reading the board from the feed end:</p>
+<ul>
+<li><strong>Feed pad.</strong> A 3.6 x 1.27 mm copper pad on the front, sitting over the ground copper on the back. This is where a connector or cable would attach.</li>
+<li><strong>Feed line.</strong> A 0.56 mm trace from the pad into the antenna.</li>
+<li><strong>Shorting via.</strong> One via, a plated hole joining the two layers, with a 2 mm pad and a 1 mm hole. It ties the start of the antenna trace to the ground on the back. This is the short that makes it an inverted-F.</li>
+<li><strong>Meander.</strong> The 0.53 mm trace then folds back and forth over the part of the board with no ground behind it.</li>
+<li><strong>Ground.</strong> Copper on the back under the feed side only, about 4.5 mm wide. An antenna like this must not have ground directly behind the radiating trace, or the two would act as a capacitor instead of an antenna.</li>
+</ul>
+<div class="note"><b>Estimate.</b> Measured along its centre line from the via to the open tip, the trace is about 35 mm long. That is close to the 31 mm quarter wavelength in air at 2.4 GHz, the frequency the MATLAB session was set to plot. Folding a trace makes neighbouring runs partly cancel each other, so a meander is normally made somewhat longer than a straight quarter-wave wire.</div>
+
+<h3>Step 5: a patch antenna</h3>
+<p>A patch antenna works on a different principle. It is a flat rectangle of copper over a full ground plane. The rectangle acts as a resonator: the wave bounces between its two ends, and the patch radiates from those two edges when its length is close to half a wavelength inside the board.</p>
+<div class="fig-row">
+<figure><img src="../assets/img/projects/antenna/patch_render.jpg" alt="3D render of the patch antenna board"><figcaption>Render of the patch board: one large rectangle with its feed line.</figcaption></figure>
+<figure><img src="../assets/img/projects/antenna/draw_patch.png" alt="Dimensioned drawing of the patch antenna"><figcaption>Patch dimensions from the board file. The back of the board is solid ground.</figcaption></figure>
+</div>
+<p>Mine is 34 mm long in the direction of the feed and 59 mm wide, on a 56.56 x 68.18 mm board with ground over the whole back. The parts of the design:</p>
+<ul>
+<li><strong>Feed line.</strong> A 2.685 mm microstrip from the board edge. By the same formula as before that is 54.7 &Omega; for &epsilon;r 4.0 and 51.9 &Omega; for &epsilon;r 4.5 (estimate).</li>
+<li><strong>Inset.</strong> The feed line does not stop at the edge of the patch. Two slots, each 2.685 mm wide, let it reach 5.37 mm inside. The impedance of a patch is a few hundred ohms at its edge and falls to zero at its centre, so somewhere in between is 50 &Omega;. The inset depth picks that point.</li>
+<li><strong>Edge pad.</strong> The line narrows to a 3.6 x 1.27 mm pad at the board edge, the same pad as on the meander board.</li>
+</ul>
+<div class="note"><b>Estimate, not a design target from my files.</b> No file states the frequency this patch was sized for. The simplest formula, half a wavelength in the board, gives 300 / (2 x 0.034 x &radic;4.5) = 2.08 GHz. The fuller textbook formula, which accounts for the field in the air and at the patch ends, gives about 2.05 GHz for &epsilon;r 4.5 and about 2.17 GHz for &epsilon;r 4.0. The 6 percent spread between those is the same material uncertainty from step 1.</div>
+<p>Compare the areas. The patch needs 34 x 59 mm of copper and a ground plane larger than itself. The meander does its job in about 5.4 x 12.2 mm. The patch pays for that area with a beam that points away from the board, because the ground plane blocks the other side, where a small meander radiates in nearly all directions.</p>
+
+<h3>Step 6: an inverted-F antenna</h3>
+<p>The last board, F_Coplanar_Antenna, is the plain inverted-F without the folding. Seen from the side it is the letter F lying on its face: a long arm parallel to the edge of the ground, and two legs going down to it.</p>
+<div class="fig-row">
+<figure><img src="../assets/img/projects/antenna/inverted_f_render.jpg" alt="3D render of the inverted-F antenna board"><figcaption>Render of the inverted-F board.</figcaption></figure>
+<figure><img src="../assets/img/projects/antenna/draw_ifa.png" alt="Dimensioned drawing of the inverted-F antenna"><figcaption>Its dimensions. Ground copper is on the back, under the bottom 3.57 mm only.</figcaption></figure>
+</div>
+<ul>
+<li><strong>Arm.</strong> 21.28 mm long and 1.30 mm wide, running along the top of a 24.89 x 11.18 mm board.</li>
+<li><strong>Shorting leg.</strong> At the end of the arm, a leg about 0.6 mm wide drops to a via with a 2 mm pad and 1 mm hole, which connects it to the ground on the back.</li>
+<li><strong>Feed leg.</strong> A second leg, about 0.8 mm wide and 3.4 mm away from the first, runs down across the ground strip to the board edge. Over the ground it is a microstrip line, and above the ground it is part of the antenna.</li>
+<li><strong>Ground.</strong> A strip on the back, 3.57 mm tall, along the bottom edge.</li>
+</ul>
+<p>The distance between the two legs is the tuning knob here, in the same way the inset depth is for the patch. Closer to the short the feed sees a lower impedance, and further away a higher one.</p>
+<p>In the board file I made the two legs by drawing one wide block of copper and then cutting a slot out of the middle with a second, empty zone. The 0.5 mm clearance KiCad keeps around the empty zone is what sets the final leg widths.</p>
+
+<h3>What I learned</h3>
+<ul>
+<li><strong>The board is part of the antenna.</strong> My two tools held two different values for the same FR4, 4.0 and 4.5, and that alone moves every estimate on this page by about 6 percent. This is why the first board I drew was a test line and not an antenna.</li>
+<li><strong>Ground placement is half the design.</strong> The patch needs ground everywhere behind it. The meander and the inverted-F need ground beside them and none behind. The same copper layer makes or breaks each one.</li>
+<li><strong>Matching can be built into the shape.</strong> The inset on the patch and the gap between the legs on the inverted-F both move the feed to the point where the antenna looks like 50 &Omega;, with no added components.</li>
+<li><strong>Parameters make a model reusable.</strong> In the MATLAB session the feed and via sizes are formulas of the trace widths, so changing one width keeps the rest consistent.</li>
+<li><strong>A model and a layout are two separate jobs.</strong> MATLAB could export a board by itself, but I redrew the antenna in KiCad to control the outline, the feed pad and the ground shape.</li>
+</ul>
+
+<h3>Status and next steps</h3>
+<p>All five boards are drawn, and each has a set of fabrication files exported from KiCad 7 on 9 and 10 May 2023. The MATLAB session is saved with its model and sweep settings, and no results are stored in it.</p>
+<p>The step that is missing from my files is measurement. The natural order would be:</p>
+<ol>
+<li>Measure the two test lines to pin down the real permittivity of the board.</li>
+<li>Put that number back into the model and the estimates above.</li>
+<li>Measure how well each antenna is matched across frequency, and compare the three.</li>
+</ol>
+
+<h3>My role and credits</h3>
+<p>I made the MATLAB model, drew the five KiCad boards and exported the fabrication files. Tools: MATLAB R2022b with Antenna Toolbox 5.3 (PCB Antenna Designer), and KiCad 7.0.1. The 3D renders on this page were made in 2026 from the original board files with KiCad's command-line renderer, and the dimension drawings were drawn from the coordinates in those files.</p>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- End Portfolio Details Section -->
+
+  </main><!-- End #main -->
+
+  <div id="preloader"></div>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="../assets/vendor/purecounter/purecounter.js"></script>
+  <script src="../assets/vendor/aos/aos.js"></script>
+  <script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="../assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="../assets/vendor/typed.js/typed.min.js"></script>
+  <script src="../assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="../assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="../assets/js/main.js"></script>
+
+</body>
+
+</html>

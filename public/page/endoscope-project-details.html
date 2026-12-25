@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Steerable Endoscope Project Details</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="../assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="../assets/css/style.css" rel="stylesheet">
+
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
+  <style>
+    .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
+    .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  </style>
+</head>
+
+<body>
+
+  <main id="main">
+
+    <!-- ======= Portfolio Details Section ======= -->
+    <section id="portfolio-details" class="portfolio-details">
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-8">
+            <div class="portfolio-details-slider swiper">
+              <div class="swiper-wrapper align-items-center">
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/endoscope/cad_asm_front.jpg" alt="CAD render of the servo rig: two blue gears on servos meshing with two white toothed rings" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/endoscope/handle_knobs.jpg" alt="Photo of the endoscope control handle showing the two stacked steering knobs" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/endoscope/cad_gears_top.jpg" alt="CAD render from above showing the two gear pairs in mesh" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/endoscope/cad_asm_back.jpg" alt="CAD render of the rig from the mount side" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+              </div>
+              <div class="swiper-pagination"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="portfolio-info">
+              <h3>Project information</h3>
+              <ul>
+                <li><strong>Category</strong>: Build</li>
+                <li><strong>Project date</strong>: October to December 2024</li>
+                <li><strong>Controller</strong>: Seeed XIAO RP2040</li>
+                <li><strong>Tools</strong>: SolidWorks, PlatformIO (Arduino framework)</li>
+              </ul>
+            </div>
+            <div class="portfolio-description">
+              <h2>Steerable Endoscope: Turning the Steering Knobs With a Joystick</h2>
+              <p>
+                A servo rig I made for my cousin. It clamps onto the control handle of an endoscope and turns its two steering knobs through printed gears, so the tip is steered from a thumb joystick.
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+<div class="toc"><b>Contents</b>
+<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>Step 1: copy the knobs</li><li>Step 2: turn the collars into gears</li><li>Step 3: hold the servos on the handle</li><li>Step 4: from version 1 to version 2</li><li>Step 5: the control chain, from thumb to knob</li><li>Timeline</li><li>What I learned</li><li>My role and credits</li></ol></div>
+
+<h3>What it is</h3>
+<p>An endoscope is a long flexible tube with a tip that can be bent from the handle. On the handle in the photos below, the bending is done by two star-shaped knobs stacked on one axle. One knob bends the tip up and down, the other left and right, and direction letters are moulded into them. Normally you turn the knobs with your thumb.</p>
+<p>I made this rig for my cousin, and I got it working. It leaves the endoscope untouched. Two toothed rings slip over the two knobs, two servos with matching gears turn the rings, and a small microcontroller reads a thumb joystick and tells the servos where to go. Push the stick, and the knobs turn.</p>
+<div class="fig-row">
+<figure><img src="../assets/img/projects/endoscope/handle_side.jpg" alt="Photo of a white endoscope control handle held in a hand, with the ribbed tube leaving the top and two stacked knobs on the side"><figcaption>The endoscope control handle. The two stacked knobs on the right side bend the tip.</figcaption></figure>
+<figure><img src="../assets/img/projects/endoscope/handle_knobs.jpg" alt="Photo looking straight at the two stacked star-shaped steering knobs"><figcaption>The two knobs seen face on: a small one stacked on a larger one. The rig turns both with servos.</figcaption></figure>
+</div>
+<figure class="wide"><img src="../assets/img/projects/endoscope/cad_asm_front.jpg" alt="CAD render of the whole rig: white toothed rings, blue drive gears, dark servos and a grey mount"><figcaption>CAD render of version 2. White: the two rings that sit on the knobs. Blue: the two drive gears. Dark: the servos. Grey: the mount. The handle itself is not modelled, so it does not appear.</figcaption></figure>
+<div class="note"><b>About the pictures.</b> The two photos show the endoscope handle. Every other picture is a render made from my CAD files; the project folder has no photos of the finished rig. This page describes the design as it is in the CAD and the firmware.</div>
+
+<h3>At a glance</h3>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Steered axes</td><td>2 (one servo per knob)</td></tr>
+<tr><td>Ring on the large knob</td><td>83.7 mm across, 7 mm thick, 85 teeth</td></tr>
+<tr><td>Ring on the small knob</td><td>59 mm across, 14 mm tall, 80 teeth</td></tr>
+<tr><td>Drive gears</td><td>84 mm with 85 teeth, and 59 mm with 80 teeth</td></tr>
+<tr><td>Gear ratio</td><td>1 to 1 on both axes (85:85 and 80:80)</td></tr>
+<tr><td>Servos</td><td>Two, the model named servo_ms62 in the CAD (version 1 used two SG90)</td></tr>
+<tr><td>Controller</td><td>Seeed XIAO RP2040</td></tr>
+<tr><td>Input</td><td>Two-axis analog joystick on pins A0 and A1</td></tr>
+<tr><td>Servo outputs</td><td>Pins D4 and D5, pulses from 250 to 2,750 microseconds</td></tr>
+<tr><td>Smoothing</td><td>Average of the last 10 readings</td></tr>
+<tr><td>Dead zone</td><td>75 counts either side of centre</td></tr>
+<tr><td>Size of the whole rig in CAD</td><td>About 180 x 145 x 68 mm</td></tr>
+</table>
+
+<h3>Design philosophy</h3>
+<ul>
+<li><strong>Do not modify the endoscope.</strong> Everything slips over or clamps around what is already there. Take the rig off and the handle is as it was.</li>
+<li><strong>Use the controls it already has.</strong> The knobs already bend the tip. If a servo turns the knob, nothing inside the handle needs to be understood or opened.</li>
+<li><strong>Check the fit with the simplest part first.</strong> Before any gear existed there were plain collars and a plain clip, parts that only have to fit.</li>
+<li><strong>Keep the control easy to follow.</strong> Stick position sets knob position. Let go of the stick and the knobs go back to centre.</li>
+</ul>
+
+<h3>Step 1: copy the knobs</h3>
+<p>The whole design depends on gripping two knobs with odd outlines, so the first CAD file, dated 20 October 2024, is only that: two plain collars. The large one is 80 mm across and 7 mm thick. The small one is 55 mm across and 14 mm tall. Each has a hole cut to the outline of the knob it goes over, so that the lobes of the knob sit in the pockets of the collar and the two cannot turn separately.</p>
+<p>The file is named "reference" because every later part is positioned from it. The two collars share one centre, which is the axle of the knobs, and they sit at different heights, because the small knob is stacked on the large one.</p>
+<figure class="wide"><img src="../assets/img/projects/endoscope/cad_reference.jpg" alt="CAD render of two plain rings, each with a star-shaped hole"><figcaption>CAD render of the first file: two plain collars with holes cut to the outlines of the two knobs.</figcaption></figure>
+
+<h3>Step 2: turn the collars into gears</h3>
+<p>A servo cannot sit on the knob axle, because both knobs share it and one is behind the other. So each servo sits off to the side and reaches its knob through a pair of gears. The collar becomes one gear: the same knob-shaped hole, now with teeth around the outside. The servo carries the other gear on its output shaft.</p>
+<figure class="wide"><img src="../assets/img/projects/endoscope/cad_knob_rings.jpg" alt="CAD render of the two toothed rings stacked as they sit on the knobs"><figcaption>CAD render of the two toothed rings as they sit on the knobs. The holes are the knob outlines from step 1.</figcaption></figure>
+<p>The numbers, measured from the CAD:</p>
+<ul>
+<li><strong>Large pair:</strong> 85 teeth on the ring and 85 on the drive gear. The gear centres are 82 mm apart.</li>
+<li><strong>Small pair:</strong> 80 teeth on the ring and 80 on the drive gear. The gear centres are 57 mm apart.</li>
+</ul>
+<p>Equal tooth counts mean a ratio of 85 / 85 = 1 and 80 / 80 = 1. One degree at the servo is one degree at the knob, in the opposite direction, because two meshing gears always turn opposite ways. A 1 to 1 ratio keeps the thinking simple: whatever angle the servo is told to hold is the angle the knob holds.</p>
+<p>The two pairs are at different heights, matching the two stacked knobs. That is why the two servos in the renders sit at different levels. Each drive gear has a centre hole on the servo shaft and four small holes around it, over the round horn on the servo's output.</p>
+<figure class="wide"><img src="../assets/img/projects/endoscope/cad_gears_top.jpg" alt="CAD render from directly above: two blue gears each touching a white toothed ring"><figcaption>CAD render from above. Each blue drive gear meshes with one white ring. The two rings share the knob axle.</figcaption></figure>
+
+<h3>Step 3: hold the servos on the handle</h3>
+<p>Gears only work if their centres stay a fixed distance apart, so the servos have to be held rigidly relative to the knobs. The mount does that. It started on 14 November 2024 as a draft: a plain clip, 39 x 50 x 33 mm, open on one side. That draft has no servo features at all. It only has to fit, the same idea as the plain collars.</p>
+<p>The final mount is two bodies in the CAD. Together they form a sleeve with a rounded-rectangle opening, closed by screw tabs on both sides, with a cradle for each servo and screw holes at the servo mounting ears. It is about 120 x 93 x 37 mm overall. The handle is not in the CAD, so the renders show the sleeve empty.</p>
+<div class="fig-row">
+<figure><img src="../assets/img/projects/endoscope/cad_mount_draft.jpg" alt="CAD render of a simple open clip"><figcaption>CAD render of the draft clip from 14 November.</figcaption></figure>
+<figure><img src="../assets/img/projects/endoscope/cad_mount.jpg" alt="CAD render of the two-piece mount with a sleeve, screw tabs and two servo cradles"><figcaption>CAD render of the final mount on its own: sleeve, screw tabs and the two servo cradles.</figcaption></figure>
+</div>
+<figure class="wide"><img src="../assets/img/projects/endoscope/cad_asm_back.jpg" alt="CAD render of the rig from the mount side, showing the sleeve opening and both servos"><figcaption>CAD render of version 2 from the mount side. The sleeve opening is in front, with a servo on each side of it at two different heights.</figcaption></figure>
+<p>The last mechanical part is a joystick mount, dated 12 December 2024: a small bracket, 26 x 25 x 45 mm, made of a flat plate and an offset arm.</p>
+<figure class="wide"><img src="../assets/img/projects/endoscope/cad_joystick_mount.jpg" alt="CAD render of a small bracket made of a flat plate and an offset arm"><figcaption>CAD render of the joystick mount.</figcaption></figure>
+<p>The parts were exported as 3MF files, which is the format a 3D printer's slicing program reads.</p>
+
+<h3>Step 4: from version 1 to version 2</h3>
+<p>There are two saved assemblies. Version 1, exported on 21 November 2024, has the same gear idea driven by two SG90 servos, a micro servo whose body in the CAD is about 33 mm long and 12 mm wide. Version 2, exported on 11 December 2024, replaces both with a larger servo, the one named servo_ms62 in the CAD, about 54 mm long across its mounting ears and 20 mm wide. The mount was redrawn around the larger bodies, and the drive gears gained the four fixing holes.</p>
+<figure class="wide"><img src="../assets/img/projects/endoscope/cad_v1.jpg" alt="CAD render of the first version of the rig with small servos under the drive gears"><figcaption>CAD render of version 1, with the two SG90 micro servos under the drive gears.</figcaption></figure>
+
+<h3>Step 5: the control chain, from thumb to knob</h3>
+<p>The firmware is one short program for a Seeed XIAO RP2040, a thumbnail-sized microcontroller board, written with the Arduino framework in PlatformIO. It repeats the same six steps about ten times a second.</p>
+<p><strong>1. Read the joystick.</strong> A thumb joystick is two potentiometers, one per direction. A potentiometer is a resistor with a sliding contact, and it outputs a voltage that follows the position of the stick. The board's analog inputs A0 (left and right) and A1 (up and down) turn each voltage into a number. The program works on a scale of 0 to 1,023, so a stick at rest reads about 512.</p>
+<p><strong>2. Reverse one axis.</strong> The left and right reading is flipped with <code>1023 - reading</code>, so 0 becomes 1,023 and 1,023 becomes 0. The up and down axis is flipped later, in the mapping step. These two reversals decide which way each knob turns for a given push of the stick.</p>
+<p><strong>3. Smooth.</strong> Raw analog readings jitter by a few counts even when the stick is still, and a servo that follows every jitter buzzes and twitches. So each axis keeps its last 10 readings in a circular buffer, which is an array where the newest reading overwrites the oldest, and the program uses their average. The loop runs every 100 ms, so the average covers 10 x 100 ms = 1 second. This has a second effect that matters here: if the stick is pushed suddenly, the average climbs over one second, not at once, so the knob turns gradually.</p>
+<p><strong>4. Apply a dead zone.</strong> A joystick never returns to exactly the same number when released. If the rest position read 520, not 512, the knob would sit slightly off centre for ever. The dead zone fixes that: any average within 75 counts of 512 is treated as exactly 512. That is the range 437 to 587, about 15 percent of the travel either side of centre (75 / 512 = 0.146). Inside it, the stick is considered released.</p>
+<p><strong>5. Map to a pulse width.</strong> A hobby servo is told its position by the width of a repeating electrical pulse. A pulse around 1,500 microseconds means the middle of its travel, and shorter or longer pulses mean one side or the other. The program stretches the 0 to 1,023 stick scale onto 250 to 2,750 microseconds. Each count is worth (2,750 - 250) / 1,023 = 2.44 microseconds. The centre value 512 comes out as 250 + 512 x 2.44 = 1,501 microseconds, the middle, which is where the knobs should rest. The up and down axis uses the same range backwards, 2,750 down to 250, which is its reversal.</p>
+<p><strong>6. Drive the servos.</strong> The Arduino Servo library generates the pulses on pins D4 and D5. Inside each servo, a small circuit compares the commanded position with the real position of its output shaft and runs the motor until they match. So the microcontroller only has to state a position, and the servo holds it.</p>
+<p>Each pass also prints both pulse widths to the serial port at 115,200 baud, which is how the numbers can be watched on a computer while moving the stick.</p>
+<table>
+<tr><th>Stick reading (after smoothing)</th><th>What the program does</th><th>Pulse sent</th></tr>
+<tr><td>0</td><td>Full travel one way</td><td>250 microseconds</td></tr>
+<tr><td>437 to 587</td><td>Dead zone, treated as 512</td><td>About 1,500 microseconds</td></tr>
+<tr><td>1,023</td><td>Full travel the other way</td><td>2,750 microseconds</td></tr>
+</table>
+<p>Putting the chain together: the stick position sets a pulse width, the pulse width sets a servo angle, the 1 to 1 gears pass that angle to the knob, and the knob bends the tip. Because it is position control, releasing the stick returns both knobs to their middle.</p>
+
+<h3>Timeline</h3>
+<p>From the dates on the files:</p>
+<table>
+<tr><th>Date</th><th>File</th><th>What it is</th></tr>
+<tr><td>20 October 2024</td><td>reference</td><td>Plain collars cut to the knob outlines</td></tr>
+<tr><td>27 October 2024</td><td>firmware project</td><td>PlatformIO project created</td></tr>
+<tr><td>14 November 2024</td><td>mount-draft</td><td>Plain clip to test the fit on the handle</td></tr>
+<tr><td>21 November 2024</td><td>endiscope</td><td>Version 1 assembly with SG90 servos</td></tr>
+<tr><td>11 December 2024</td><td>endiscope_v2</td><td>Version 2 assembly with the larger servos</td></tr>
+<tr><td>12 December 2024</td><td>joystick_mount</td><td>Joystick bracket</td></tr>
+<tr><td>13 December 2024</td><td>main.cpp and the final 3MF</td><td>Last firmware change and last export for printing</td></tr>
+</table>
+
+<h3>What I learned</h3>
+<ul>
+<li><strong>Adapt to the object, not the other way round.</strong> A collar cut to the outline of an existing knob turns that knob into a gear without touching it.</li>
+<li><strong>Test the fit before the function.</strong> The plain collars and the plain clip came before any gear or servo cradle. A fit problem is cheapest to find on the simplest part.</li>
+<li><strong>Gears need a rigid frame.</strong> The teeth only mesh if the centre distance is held, so the mount is as much a part of the gear train as the gears are.</li>
+<li><strong>A human input needs conditioning.</strong> Ten lines of averaging and a dead zone are the difference between a servo that twitches and one that rests.</li>
+<li><strong>Do the mapping arithmetic.</strong> Checking that 512 lands on 1,500 microseconds is what makes "released" mean "centred".</li>
+</ul>
+
+<h3>My role and credits</h3>
+<p>I designed the mechanical parts in SolidWorks and wrote the firmware. I made it for my cousin. The servo and SG90 models in the assemblies are stock CAD models of bought parts, and the firmware uses the standard Arduino Servo library.</p>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- End Portfolio Details Section -->
+
+  </main><!-- End #main -->
+
+  <div id="preloader"></div>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="../assets/vendor/purecounter/purecounter.js"></script>
+  <script src="../assets/vendor/aos/aos.js"></script>
+  <script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="../assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="../assets/vendor/typed.js/typed.min.js"></script>
+  <script src="../assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="../assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="../assets/js/main.js"></script>
+
+</body>
+
+</html>

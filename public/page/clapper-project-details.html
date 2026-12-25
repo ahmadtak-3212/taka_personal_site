@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>The Clapper Project Details</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="../assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="../assets/css/style.css" rel="stylesheet">
+
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
+  <style>
+    .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
+    .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  </style>
+</head>
+
+<body>
+
+  <main id="main">
+
+    <!-- ======= Portfolio Details Section ======= -->
+    <section id="portfolio-details" class="portfolio-details">
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-8">
+            <div class="portfolio-details-slider swiper">
+              <div class="swiper-wrapper align-items-center">
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/clapper/clap_detector_fsm.png" alt="State diagram of the clap detector: START, CLAPPED_1, CLAPPED_2 and REFRACTORY" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/clapper/screen_fsm.png" alt="State diagram of the screen: OFF, RED and BLUE" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+              </div>
+              <div class="swiper-pagination"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="portfolio-info">
+              <h3>Project information</h3>
+              <ul>
+                <li><strong>Category</strong>: Electronics</li>
+                <li><strong>Project date</strong>: March 2022</li>
+                <li><strong>Course</strong>: MIT 6.08, spring 2022</li>
+                <li><strong>Board</strong>: ESP32 with a microphone and a TFT screen</li>
+              </ul>
+            </div>
+            <div class="portfolio-description">
+              <h2>The Clapper: Telling Two Claps From Three</h2>
+              <p>
+                An ESP32 that listens to a microphone, recognises clap-clap and clap-clap-clap, and uses them to switch a screen between off, red and blue. A design exercise in signal processing and state machines.
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+<div class="toc"><b>Contents</b>
+<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>Step 1: from a microphone voltage to "is it loud right now"</li><li>Step 2: from "loud" to "a clap pattern"</li><li>Step 3: the timing windows</li><li>Step 4: what the screen does with it</li><li>Problems I solved</li><li>What I learned</li><li>My role and credits</li></ol></div>
+
+<h3>What it is</h3>
+<p>You clap twice and a screen turns red. You clap three times and it turns blue. That is the whole behaviour, and it sounds trivial until you try to write it. A microphone does not report "a clap". It reports a voltage that wobbles thousands of times a second, and a clap is a short burst in that wobble with a tail that takes a while to die away. Deciding where one clap ends and the next begins, and when the person has finished clapping, is the design problem.</p>
+<p>This was a design exercise in MIT's 6.08, in spring 2022. The code is dated 27 March 2022. It runs on the ESP32 from the class lab kit, a small microcontroller board, with an analog microphone and a colour TFT screen. The solution is two state machines: one turns sound into a pattern, the other turns the pattern into a screen colour.</p>
+<div class="note"><b>About this page.</b> This is coursework, so the code is not published here. The two diagrams are the ones I drew in 2022. The explanation follows the code as I wrote it.</div>
+
+<h3>At a glance</h3>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Microphone input</td><td>Analog pin A0, 12-bit readings (0 to 4,095)</td></tr>
+<tr><td>Microphone resting voltage</td><td>About 1.8 V</td></tr>
+<tr><td>Loudness measure</td><td>Squared voltage, averaged by a filter of order 5</td></tr>
+<tr><td>Clap threshold</td><td>0.4 (volts squared)</td></tr>
+<tr><td>Gap allowed between claps</td><td>At least 500 ms, less than 1,000 ms</td></tr>
+<tr><td>Quiet period before reporting</td><td>2,000 ms</td></tr>
+<tr><td>Clap detector states</td><td>4</td></tr>
+<tr><td>Screen states</td><td>3 (off, red, blue)</td></tr>
+<tr><td>Result codes</td><td>0 nothing, 2 clap-clap, 3 clap-clap-clap</td></tr>
+</table>
+
+<h3>Design philosophy</h3>
+<ul>
+<li><strong>Split the problem in two.</strong> One part answers "is it loud at this instant". A separate part answers "what pattern do the loud instants make". Each can be tuned without touching the other.</li>
+<li><strong>Measure power, not voltage.</strong> A clap swings the microphone voltage both up and down. Squaring makes both directions count.</li>
+<li><strong>Let time do the deciding.</strong> The difference between two claps and three is only what happens in the second after the second clap. So the design is built around timers.</li>
+<li><strong>Report once, at the end.</strong> The detector says nothing until it is sure the pattern is over, and then it says it exactly once.</li>
+</ul>
+
+<h3>Step 1: from a microphone voltage to "is it loud right now"</h3>
+<p>The microphone module outputs a voltage that sits at about 1.8 V in silence and swings above and below that when sound arrives. The ESP32 measures it with its analog-to-digital converter, which turns a voltage between 0 and 3.3 V into a whole number. At 12 bits there are 2 to the power 12 = 4,096 steps, so each step is 3.3 / 4,096 = 0.0008 V. Four small operations turn that number into a yes or no.</p>
+<ol>
+<li><strong>Scale to volts.</strong> Multiply the reading by 3.3 / 4,096. A reading of 2,234 is 1.8 V.</li>
+<li><strong>Remove the offset.</strong> Subtract 1.8 V, so silence is 0 and sound is a swing either side of 0.</li>
+<li><strong>Square it.</strong> A swing of +0.5 V and a swing of -0.5 V both become 0.25. This is the signal's power, and it is never negative. Doubling the swing gives four times the power, so loud sounds stand well clear of quiet ones.</li>
+<li><strong>Average it.</strong> One sample can land on a zero crossing in the middle of a loud clap, so a single value proves nothing. A moving-average filter of order 5 averages the newest value with the five before it. The old values live in a circular buffer, an array where each new value overwrites the oldest.</li>
+</ol>
+<p>The averaged power is then compared with a threshold of 0.4. To get a feel for that number: an average power of 0.4 corresponds to a swing of about the square root of 0.4 = 0.63 V away from rest, held across the averaging window. Quiet sounds never get there. The whole test fits in one expression, <code>average((volts - 1.8)^2) &gt; 0.4</code>.</p>
+<p>The loop has no fixed wait between samples, so the microphone is read on every pass of the main loop, as fast as the loop runs.</p>
+
+<h3>Step 2: from "loud" to "a clap pattern"</h3>
+<p>A state machine is a way of writing a program as a small set of named situations, with rules for moving between them. It suits this problem because the right response to "it is loud" depends on what happened before. The first loud moment is a first clap. The same loud moment 700 ms later is a second clap. I modelled this machine on the button debouncer from the 6.08 exercises, which solves a similar problem for a bouncing switch.</p>
+<figure class="wide"><img src="../assets/img/projects/clapper/clap_detector_fsm.png" alt="State diagram with four boxes in a row: START, CLAPPED_1, CLAPPED_2 and REFRACTORY, joined by clap detected and clap not detected arrows"><figcaption>My 2022 diagram of the clap detector. The timing conditions are left out of the drawing and are given in the table below. The diagram numbers the results 1 and 2; the code uses 2 and 3.</figcaption></figure>
+<table>
+<tr><th>State</th><th>Meaning</th><th>What moves it on</th></tr>
+<tr><td>START</td><td>Nothing heard yet</td><td>A clap: note the time, go to CLAPPED_1</td></tr>
+<tr><td>CLAPPED_1</td><td>One clap heard</td><td>A clap inside the window: note the time, go to CLAPPED_2. No clap within 1,000 ms: give up, back to START</td></tr>
+<tr><td>CLAPPED_2</td><td>Two claps heard</td><td>A clap inside the window: remember "three", go to REFRACTORY. No clap within 1,000 ms: remember "two", go to REFRACTORY</td></tr>
+<tr><td>REFRACTORY</td><td>Pattern decided, waiting for quiet</td><td>After 2,000 ms: report the remembered result, back to START</td></tr>
+</table>
+<p>Two details are worth pointing out. A single clap on its own does nothing: CLAPPED_1 simply times out. And two claps cannot be reported the moment the second clap lands, because the machine does not yet know whether a third is coming. It has to wait and see.</p>
+
+<h3>Step 3: the timing windows</h3>
+<p>Every state measures the time since the last accepted clap. A following clap only counts if that time is at least 500 ms and less than 1,000 ms.</p>
+<ul>
+<li><strong>The 500 ms minimum</strong> is there because of the tail of a clap. After the sharp start, the averaged power stays above the threshold for a while as the sound dies away. Without a minimum, that tail would be read as a second clap, and one clap would count as two or three. For the first half second after a clap, the machine ignores the microphone.</li>
+<li><strong>The 1,000 ms maximum</strong> is how the machine decides the person has stopped. If a full second passes with no clap, the pattern is over.</li>
+<li><strong>The 2,000 ms refractory period</strong> is a quiet wait after the pattern is decided and before it is reported. Refractory is a word borrowed from biology, for the pause after a nerve fires during which it will not fire again. Here it gives the last clap time to die away completely before the machine starts listening for a new pattern.</li>
+</ul>
+<p>The windows also set how long the response takes. Counting from the first clap:</p>
+<table>
+<tr><th>Pattern</th><th>Arithmetic</th><th>Screen changes after</th></tr>
+<tr><td>Clap-clap</td><td>second clap at 0.5 to 1.0 s, plus 1.0 s waiting for a third, plus 2.0 s refractory</td><td>3.5 to 4.0 s</td></tr>
+<tr><td>Clap-clap-clap</td><td>third clap at 1.0 to 2.0 s, plus 2.0 s refractory</td><td>3.0 to 4.0 s</td></tr>
+</table>
+<p>The result is reported exactly once. On the pass where the refractory period ends, the machine returns 2 or 3 and goes back to START, and START clears the result to 0 on the very next pass. Whatever is listening sees a single event, not a level that stays on.</p>
+
+<h3>Step 4: what the screen does with it</h3>
+<p>The second state machine is much simpler. It has three states, one per screen colour, and it only reacts to the two result codes.</p>
+<figure class="wide"><img src="../assets/img/projects/clapper/screen_fsm.png" alt="State diagram with three boxes, OFF, RED and BLUE, and arrows between every pair"><figcaption>My 2022 diagram of the screen. Its "flag = 1" is clap-clap and its "flag = 2" is clap-clap-clap.</figcaption></figure>
+<table>
+<tr><th>Screen now</th><th>After clap-clap</th><th>After clap-clap-clap</th></tr>
+<tr><td>Off</td><td>Red</td><td>Blue</td></tr>
+<tr><td>Red</td><td>Off</td><td>Blue</td></tr>
+<tr><td>Blue</td><td>Red</td><td>Off</td></tr>
+</table>
+<p>Read the table by colour: two claps is the "red" gesture and three claps is the "blue" gesture. Making a gesture when the screen already shows its colour turns the screen off. Making the other gesture switches straight to the other colour. The main loop is then only two lines of work: ask the clap detector for a result, and hand that result to the screen.</p>
+<p>Keeping the two machines apart is what makes this easy to change. The screen machine never sees a microphone reading, only 0, 2 or 3. It could be replaced by a lamp or a relay without touching the detector.</p>
+
+<h3>Problems I solved</h3>
+<p><strong>One clap counted as several.</strong> The tail of a clap keeps the detector above the threshold after the clap itself. The minimum gap between claps and the refractory wait before reporting are what keep the tail of one clap from being counted as the next.</p>
+<p><strong>Background noise.</strong> I tuned the threshold (0.4), the filter order (5) and the timing windows in a place with a lot of background noise, and with those values it did not trigger on people talking. They are values for that room; a different room would need its own.</p>
+<p><strong>Numbering the results.</strong> My first write-up and both diagrams number the results 1 and 2. In the code they are 2 and 3, the same as the number of claps, and that is the numbering this page uses.</p>
+
+<h3>What I learned</h3>
+<ul>
+<li><strong>Power is the useful quantity for "how loud".</strong> Removing the offset and squaring turns a signal that swings both ways into one number that can be compared with a threshold.</li>
+<li><strong>Average before you compare.</strong> A threshold on single samples flickers. A short moving average gives a steadier yes or no.</li>
+<li><strong>Timing is part of the pattern.</strong> Two and three claps are told apart by a timeout, not by anything in the sound.</li>
+<li><strong>A minimum time is as useful as a maximum.</strong> Ignoring the input for a while after an event is the same trick that debounces a button.</li>
+<li><strong>An event should be reported once.</strong> Returning the result for one pass and then clearing it keeps the next stage simple.</li>
+<li><strong>Thresholds belong to a room.</strong> The numbers were found by tuning in a real place, and they are the first thing to change somewhere else.</li>
+</ul>
+
+<h3>My role and credits</h3>
+<p>This was my individual design exercise for MIT 6.08 in spring 2022. The 6.08 staff provided the lab kit with the ESP32 and its screen and the button debouncer exercise that the clap detector is modelled on. The screen is driven with the open-source TFT_eSPI library. The signal processing, both state machines, the timing windows and the diagrams are my work.</p>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- End Portfolio Details Section -->
+
+  </main><!-- End #main -->
+
+  <div id="preloader"></div>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="../assets/vendor/purecounter/purecounter.js"></script>
+  <script src="../assets/vendor/aos/aos.js"></script>
+  <script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="../assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="../assets/vendor/typed.js/typed.min.js"></script>
+  <script src="../assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="../assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="../assets/js/main.js"></script>
+
+</body>
+
+</html>

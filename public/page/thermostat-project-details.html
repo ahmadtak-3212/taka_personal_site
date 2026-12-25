@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Thermostat Project Details</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="../assets/img/favicon.png" rel="icon">
+  <link href="../assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="../assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="../assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="../assets/css/style.css" rel="stylesheet">
+
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
+  <style>
+    .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
+    .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  </style>
+</head>
+
+<body>
+
+  <main id="main">
+
+    <!-- ======= Portfolio Details Section ======= -->
+    <section id="portfolio-details" class="portfolio-details">
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-8">
+            <div class="portfolio-details-slider swiper">
+              <div class="swiper-wrapper align-items-center">
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/thermostat/system_diagram.png" alt="System diagram: thermostat on an ESP32, a server, a web browser, and an LED standing in for the furnace and air conditioner" style="max-width:100%;max-height:560px;height:auto">
+                </div>
+              </div>
+              <div class="swiper-pagination"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="portfolio-info">
+              <h3>Project information</h3>
+              <ul>
+                <li><strong>Category</strong>: Electronics</li>
+                <li><strong>Project date</strong>: April 2022</li>
+                <li><strong>Course</strong>: MIT 6.08, spring 2022</li>
+                <li><strong>Parts</strong>: ESP32, BMP280 sensor, TFT screen, RGB LED, four buttons, Python server with SQLite</li>
+              </ul>
+            </div>
+            <div class="portfolio-description">
+              <h2>Thermostat: Buttons, a Screen and a Web Page That Stay in Step</h2>
+              <p>
+                A thermostat on an ESP32 that can be set from its own buttons or from a web page. It taught me state machines, hysteresis, and how to keep a device and a server agreeing with each other.
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="row">
+          <div class="col-12 portfolio-description project-docs">
+<div class="toc"><b>Contents</b>
+<ol><li>What it is</li><li>At a glance</li><li>Design philosophy</li><li>Step 1: the parts and what each one does</li><li>Step 2: buttons that know short from long</li><li>Step 3: the user interface in two states</li><li>Step 4: deciding when to heat and cool</li><li>Step 5: keeping the device and the web page in step</li><li>Step 6: one loop, several clocks</li><li>What I learned</li><li>My role and credits</li></ol></div>
+
+<h3>What it is</h3>
+<p>A thermostat has one job: compare the room temperature with a target and switch heating or cooling on and off. This one adds a second way in. The target and the mode can be changed with buttons on the device, or from a web page, and whichever was used last, both show the same thing.</p>
+<p>It was a design exercise in MIT's 6.08 in spring 2022; the files are dated 3 and 4 April 2022. The device is the ESP32 from the class lab kit, a microcontroller board with Wi-Fi. There is no real furnace attached. An RGB LED stands in for it: red means the heater is running, blue means the air conditioner is running, and dark means neither.</p>
+<figure class="wide"><img src="../assets/img/projects/thermostat/system_diagram.png" alt="Block diagram with four boxes: Thermostat (ESP32), Thermostat API (server), Web Interface (browser) and Furnace, AC (RGB LED), joined by arrows labelled GET and POST"><figcaption>My system diagram from 2022. The device and the web page never talk to each other directly. Both talk to the server.</figcaption></figure>
+<div class="note"><b>About this page.</b> This is coursework, so the code is not published here. The diagram is the one I drew in 2022, and the explanation follows the code as I wrote it. Temperatures are in degrees Fahrenheit, as on the device.</div>
+
+<h3>At a glance</h3>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Temperature sensor</td><td>BMP280 over I2C, converted with F = C x 1.8 + 32</td></tr>
+<tr><td>Display</td><td>TFT screen, redrawn every 500 ms</td></tr>
+<tr><td>Heater and cooler</td><td>RGB LED on three PWM channels, 10 kHz, 8 bits</td></tr>
+<tr><td>Buttons</td><td>4, debounced for 10 ms; a press of 1,000 ms or more is a long press</td></tr>
+<tr><td>Modes</td><td>Off, Heat, Cool</td></tr>
+<tr><td>Starting target</td><td>70 F</td></tr>
+<tr><td>Switching band</td><td>1 F either side of the target</td></tr>
+<tr><td>Minimum run time</td><td>30 seconds</td></tr>
+<tr><td>Server check</td><td>Every 6 seconds</td></tr>
+<tr><td>Server</td><td>Two Python scripts and one SQLite table</td></tr>
+<tr><td>Web page range</td><td>Target from 60 to 85 F</td></tr>
+</table>
+
+<h3>Design philosophy</h3>
+<ul>
+<li><strong>One source of truth.</strong> The latest setting lives in one place, a table on the server. The device and the web page both write to it and both read from it.</li>
+<li><strong>Every behaviour is a small state machine.</strong> The buttons, the user interface and the heating logic are each a short list of states with rules for moving between them.</li>
+<li><strong>Never switch rapidly.</strong> A band around the target and a minimum run time stop the heater from flickering on and off.</li>
+<li><strong>Make it testable at a desk.</strong> Two buttons shift a simulated room temperature, so heating and cooling can be demonstrated without changing the temperature of the real room.</li>
+</ul>
+
+<h3>Step 1: the parts and what each one does</h3>
+<ul>
+<li><strong>BMP280:</strong> a temperature and pressure sensor on I2C, a two-wire bus for talking to small chips. It reports Celsius, so the reading is converted: 22 C becomes 22 x 1.8 + 32 = 71.6, shown as 71 F because the program keeps whole degrees.</li>
+<li><strong>TFT screen:</strong> shows the measured temperature, the simulated temperature, the target, the mode, and whether the heater and the air conditioner are on.</li>
+<li><strong>RGB LED:</strong> its brightness is set by PWM, pulse-width modulation, which switches the LED on and off 10,000 times a second and varies the fraction of time it is on. With 8 bits there are 256 levels. The LED is common-anode, meaning it lights when its pin is pulled low, so the value sent is 255 minus the brightness wanted.</li>
+<li><strong>Four buttons:</strong> two change the setting, and two move a simulated room temperature down or up by 1 F. The simulated temperature starts from the sensor reading at power-up, and it is the one the heating logic acts on. The screen shows both.</li>
+</ul>
+
+<h3>Step 2: buttons that know short from long</h3>
+<p>A mechanical button bounces: its contacts chatter for a few milliseconds, and a fast program sees many presses. A button also needs to tell a tap from a hold, because the interface uses both. I used the Button state machine class from the 6.08 exercises, which does both with five states.</p>
+<ul>
+<li><strong>Debouncing:</strong> a press only counts once the button has stayed down for 10 ms, and a release only counts once it has stayed up for 10 ms.</li>
+<li><strong>Short or long:</strong> the machine notes when the press began. If the button comes up before 1,000 ms it reports 1, a short press. At 1,000 ms or more it reports 2, a long press.</li>
+<li><strong>Report on release, once:</strong> the result appears for a single pass of the loop when the button is let go, then returns to 0. Holding a button down does not repeat.</li>
+</ul>
+
+<h3>Step 3: the user interface in two states</h3>
+<p>With only two buttons for the settings, one of them has to do double duty. The interface has two states, "change target" and "change mode", and the line being edited is drawn in blue while the rest are yellow.</p>
+<table>
+<tr><th>State</th><th>Button 1, short</th><th>Button 2, short</th><th>Button 2, long</th></tr>
+<tr><td>Change target</td><td>Target down 1 F</td><td>Target up 1 F</td><td>Switch to change mode</td></tr>
+<tr><td>Change mode</td><td>Step through the modes one way</td><td>Step through the modes the other way</td><td>Switch to change target</td></tr>
+</table>
+<p>Every change made here is sent to the server straight away, which is how the web page finds out about it.</p>
+
+<h3>Step 4: deciding when to heat and cool</h3>
+<p>The obvious rule, "heat when the room is below the target", fails in practice. A room sitting right at the target would cross the line constantly, and the heater would switch on and off every few seconds. The fix is hysteresis: use one threshold for turning on and a different one for turning off.</p>
+<table>
+<tr><th>Mode</th><th>Allowed to start when</th><th>Keeps running until</th></tr>
+<tr><td>Heat (LED red)</td><td>The room is more than 1 F below the target</td><td>30 seconds have passed and the room has reached target + 1 F</td></tr>
+<tr><td>Cool (LED blue)</td><td>The room is more than 1 F above the target</td><td>30 seconds have passed and the room has reached target - 1 F</td></tr>
+<tr><td>Off</td><td>Always</td><td>Changed by the user</td></tr>
+</table>
+<p>Take a target of 70 F. Heat can start only when the room reads 68 F or lower, because 70 - 68 = 2 is more than 1. Once running, it continues until the room reads 71 F. So the room has to fall back from 71 to 68, three whole degrees, before heating can start again. That gap is what prevents rapid switching.</p>
+<p>The 30 second minimum covers the other case. If someone moves the target while the heater is running, the stop condition might become true immediately. The timer, started when the mode engaged, keeps it running for at least 30 seconds first. When a run ends, the mode returns to Off and the LED goes dark.</p>
+<p>The same "allowed to start" test is applied wherever a mode request comes from, the buttons or the server. Asking for Heat when the room is already warm enough leaves the thermostat as it is.</p>
+
+<h3>Step 5: keeping the device and the web page in step</h3>
+<p>The server side is two small Python scripts and one database table with three columns: target, mode, and the time the row was written.</p>
+<ul>
+<li><strong>The device endpoint.</strong> When the device sends a POST request (HTTP's way of submitting data) with a target and a mode, the script adds a new row. When it sends a GET request (HTTP's way of asking for data), the script replies with the newest row as plain text, for example <code>72,1</code> for a target of 72 and Heat.</li>
+<li><strong>The web page.</strong> A form with a slider for the target, from 60 to 85, and a list for the mode. Submitting it adds a row to the same table. The page shows the current mode and when the setting was last updated.</li>
+</ul>
+<p>Rows are only ever added, never edited, and "the current setting" is defined as the row with the latest time. This makes the rule for disagreement very simple: whoever wrote last wins, and it does not matter whether that was the device or the page.</p>
+<p>The device has two habits that complete the loop:</p>
+<ol>
+<li><strong>Push on change.</strong> Each time a button changes the target or mode, the device posts the new values.</li>
+<li><strong>Poll on a timer.</strong> Every 6 seconds the device asks for the newest row, splits the reply at the comma, and takes on the target and the mode request. A change made on the web page therefore reaches the device within about 6 seconds.</li>
+</ol>
+<p>Polling, meaning asking on a schedule, is used because the server cannot start a conversation with the device. The device has to be the one that asks. On the device, each request is written out as text, line by line: the request line, the host, and for a POST the content type, the length of the body, and a body such as <code>target=72&amp;mode=1</code>. The reply's headers are read and dropped up to the first blank line, and what follows is the answer. Before any of this, the device joins Wi-Fi at start-up, and restarts itself if it cannot connect.</p>
+
+<h3>Step 6: one loop, several clocks</h3>
+<p>All of this runs in a single loop with no long waits in it. Each job keeps its own timestamp and compares it with the current time, so slow jobs and fast jobs share the loop.</p>
+<table>
+<tr><th>Job</th><th>How often</th></tr>
+<tr><td>Read the sensor, update the four buttons, run the heating logic</td><td>Every pass</td></tr>
+<tr><td>Redraw the screen</td><td>Every 500 ms</td></tr>
+<tr><td>Ask the server for the latest setting</td><td>Every 6,000 ms</td></tr>
+<tr><td>Minimum heater or cooler run</td><td>30,000 ms from when it engaged</td></tr>
+</table>
+<p>The pattern is always the same: "has enough time passed since I last did this?" If yes, do it and note the time. If no, move on. The buttons are checked on every pass, and a slow task that waited in place would hide them from the program for as long as it waited.</p>
+
+<h3>What I learned</h3>
+<ul>
+<li><strong>Hysteresis is what makes on/off control usable.</strong> Two thresholds and a minimum run time turn a flickering comparison into steady behaviour.</li>
+<li><strong>One place for the truth.</strong> Two controls stay consistent when both write to and read from the same record, and "latest row wins" is a rule simple enough to trust.</li>
+<li><strong>A device behind Wi-Fi has to ask.</strong> Push when something changes locally, poll for what changed elsewhere.</li>
+<li><strong>HTTP is only text.</strong> Writing a request by hand, header by header, removed the mystery from it.</li>
+<li><strong>Timestamps, not waits.</strong> Giving each job its own timer lets one loop serve buttons, a screen, a sensor and a network.</li>
+<li><strong>Build the test into the product.</strong> The simulated temperature buttons made every heating and cooling case reachable in seconds.</li>
+</ul>
+
+<h3>My role and credits</h3>
+<p>This was my individual design exercise for MIT 6.08 in spring 2022. The 6.08 staff provided the lab kit, the Button state machine class from the class exercises, and the class server that hosted the Python scripts, including the request format those scripts follow. The sensor and screen are driven with the open-source Adafruit BMP280 and TFT_eSPI libraries, and the web page is styled with Bootstrap. The interface, the heating and cooling logic, the server scripts, the web page and the system diagram are my work.</p>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- End Portfolio Details Section -->
+
+  </main><!-- End #main -->
+
+  <div id="preloader"></div>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="../assets/vendor/purecounter/purecounter.js"></script>
+  <script src="../assets/vendor/aos/aos.js"></script>
+  <script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="../assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="../assets/vendor/typed.js/typed.min.js"></script>
+  <script src="../assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="../assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="../assets/js/main.js"></script>
+
+</body>
+
+</html>
