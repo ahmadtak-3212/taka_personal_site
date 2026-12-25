@@ -15,7 +15,7 @@ export default function PageAbout({ isMobile }) {
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "300px 1fr", gap: isMobile ? 30 : 48, marginBottom: 60 }}>
           <div>
             <img
-              src="https://ahmadtak-3212.github.io/assets/img/taka_profile_1.jpg"
+              src="/assets/img/taka_profile_1.jpg"
               alt="Ahmad Taka"
               style={{ width: "100%", borderRadius: 8, display: "block", boxShadow: "0 4px 20px rgba(0,0,0,0.12)" }}
               onError={e => e.target.style.display = "none"}
@@ -31,7 +31,7 @@ export default function PageAbout({ isMobile }) {
               Making stuff is my passion and my hobby. I enjoy both the hours of debugging and the painstaking construction. I love every second from conception to delivery. MIT's combined EECS program meant I was exposed to both the principles of software construction and solid-state circuits.
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 24px" }}>
-              {[ ["Birthday","July 2000"],["Age","23"],["Degree","Bachelor (MIT)"],["Website","ahmadtak-3212.github.io"],["Email","ahmadtak@mit.edu"] ].map(([l,v]) => (
+              {[ ["Birthday","July 2000"],["Age","23"],["Degree","Bachelor (MIT)"],["Website","ahmadtaka.com"],["Email","ahmadtak@mit.edu"] ].map(([l,v]) => (
                 <div key={l} style={{ fontSize: "0.82rem", paddingBottom: 6, borderBottom: "1px solid #eef1f5" }}>
                   <strong style={{ color: T.textDark }}>{l}:</strong>{" "}
                   <span style={{ color: T.text }}>{v}</span>

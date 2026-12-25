@@ -42,19 +42,19 @@ export const EXP = [
 ];
 
 export const PROJECTS = [
-  { name: "GameMan", cat: "Hardware", img: "https://ahmadtak-3212.github.io/assets/img/projects/gameman/nintendo_logo.jpg", desc: "A cycle-accurate FPGA implementation of the original DMG GameBoy.", link: "https://ahmadtak-3212.github.io/page/gameman-project-details.html" },
-  { name: "Nikolai V1", cat: "Build", img: "https://ahmadtak-3212.github.io/assets/img/projects/nikolai/nikolai-photo.jpg", desc: "An electromagnetically attractive embedded system gauntlet.", link: "https://ahmadtak-3212.github.io/page/nikolai-project-details.html" },
-  { name: "Galina", cat: "Hardware", img: "https://ahmadtak-3212.github.io/assets/img/projects/galina/galina_photo.gif", desc: "An FPGA-driven 3D RGB LED driver with real-time rendering pipeline.", link: "https://ahmadtak-3212.github.io/page/galina-project-details.html" },
-  { name: "Rasputin", cat: "Build", img: "https://ahmadtak-3212.github.io/assets/img/projects/rasputin/rasputin_photo_1.jpeg", desc: "A low-cost custom 3D printer, fully designed and built from scratch.", link: "https://ahmadtak-3212.github.io/page/rasputin-project-details.html" },
-  { name: "Web-based IR Scanner", cat: "Web", img: "https://ahmadtak-3212.github.io/assets/img/projects/irscanner/irscanner_photo_1.jpg", desc: "Browser app for capturing and decoding near-infrared tags in 3D-printed objects.", link: "https://ahmadtak-3212.github.io/page/irscanner-project-details.html" },
-  { name: "Volya", cat: "Build", img: "https://ahmadtak-3212.github.io/assets/img/projects/volya/volya_photo_1.jpg", desc: "A custom 3D-printed brushless motor wound from bare laminations.", link: "https://ahmadtak-3212.github.io/page/volya-project-details.html" },
-  { name: "Ruka", cat: "Hardware", img: "https://ahmadtak-3212.github.io/assets/img/projects/ruka/ruka_photo_1.jpg", desc: "A custom 3D-printed mechanical arm stand.", link: "https://ahmadtak-3212.github.io/page/ruka-project-details.html" },
-  { name: "Esfir", cat: "Build", img: "https://ahmadtak-3212.github.io/assets/img/projects/esfir/esfir_photo_1.png", desc: "A smart light embedded system with custom MCU board and wireless control.", link: "https://ahmadtak-3212.github.io/page/esfir-project-details.html" },
-  { name: "IR Camera Racing Game", cat: "Web", img: "https://ahmadtak-3212.github.io/assets/img/projects/irwebgame/irwebgame_photo_1.gif", desc: "A browser racing game controlled by IR camera input.", link: "https://ahmadtak-3212.github.io/page/irwebgame-project-details.html" },
-  { name: "Taka Spectrum Analyzer", cat: "Electronics", img: "https://ahmadtak-3212.github.io/assets/img/progress/week-7/result.jpg", desc: "Real-time embedded audio spectrum analyzer with FFT visualization.", link: "https://ahmadtak-3212.github.io/page/week-7-details.html" },
-  { name: "PCB with OLED Display", cat: "Electronics", img: "https://ahmadtak-3212.github.io/assets/img/progress/week-5/final-board.jpg", desc: "Custom KiCAD PCB with OLED display, fabricated from scratch.", link: "https://ahmadtak-3212.github.io/page/week-5-details.html" },
-  { name: "Neanderthal 2170XR", cat: "Hardware", img: "https://ahmadtak-3212.github.io/assets/img/projects/neanderthal2170xr/neanderthal2170xr.jpg", desc: "Superscalar 2-way custom FPGA CPU with full pipeline and branch prediction.", link: "https://github.com/nmondal417/Neanderthal2170XR" },
-  { name: "Electric ATV", cat: "Build", img: "https://ahmadtak-3212.github.io/assets/img/progress/final_project/project_image.jpg", desc: "Fully custom electric ATV with bespoke motor controller and chassis.", link: "https://ahmadtak-3212.github.io/page/final-project-details.html" },
+  { name: "GameMan", cat: "Hardware", img: "/assets/img/projects/gameman/nintendo_logo.jpg", desc: "A cycle-accurate FPGA implementation of the original DMG GameBoy.", link: "/page/gameman-project-details.html" },
+  { name: "Nikolai V1", cat: "Build", img: "/assets/img/projects/nikolai/nikolai-photo.jpg", desc: "An electromagnetically attractive embedded system gauntlet.", link: "/page/nikolai-project-details.html" },
+  { name: "Galina", cat: "Hardware", img: "/assets/img/projects/galina/galina_photo.gif", desc: "An FPGA-driven 3D RGB LED driver with real-time rendering pipeline.", link: "/page/galina-project-details.html" },
+  { name: "Rasputin", cat: "Build", img: "/assets/img/projects/rasputin/rasputin_photo_1.jpeg", desc: "A low-cost custom 3D printer, fully designed and built from scratch.", link: "/page/rasputin-project-details.html" },
+  { name: "Web-based IR Scanner", cat: "Web", img: "/assets/img/projects/irscanner/irscanner_photo_1.jpg", desc: "Browser app for capturing and decoding near-infrared tags in 3D-printed objects.", link: "/page/irscanner-project-details.html" },
+  { name: "Volya", cat: "Build", img: "/assets/img/projects/volya/volya_photo_1.jpg", desc: "A custom 3D-printed brushless motor wound from bare laminations.", link: "/page/volya-project-details.html" },
+  { name: "Ruka", cat: "Hardware", img: "/assets/img/projects/ruka/ruka_photo_1.jpg", desc: "A custom 3D-printed mechanical arm stand.", link: "/page/ruka-project-details.html" },
+  { name: "Esfir", cat: "Build", img: "/assets/img/projects/esfir/esfir_photo_1.png", desc: "A smart light embedded system with custom MCU board and wireless control.", link: "/page/esfir-project-details.html" },
+  { name: "IR Camera Racing Game", cat: "Web", img: "/assets/img/projects/irwebgame/irwebgame_photo_1.gif", desc: "A browser racing game controlled by IR camera input.", link: "/page/irwebgame-project-details.html" },
+  { name: "Taka Spectrum Analyzer", cat: "Electronics", img: "/assets/img/progress/week-7/result.jpg", desc: "Real-time embedded audio spectrum analyzer with FFT visualization.", link: "/page/week-7-details.html" },
+  { name: "PCB with OLED Display", cat: "Electronics", img: "/assets/img/progress/week-5/final-board.jpg", desc: "Custom KiCAD PCB with OLED display, fabricated from scratch.", link: "/page/week-5-details.html" },
+  { name: "Neanderthal 2170XR", cat: "Hardware", img: "/assets/img/projects/neanderthal2170xr/neanderthal2170xr.jpg", desc: "Superscalar 2-way custom FPGA CPU with full pipeline and branch prediction.", link: "https://github.com/nmondal417/Neanderthal2170XR" },
+  { name: "Electric ATV", cat: "Build", img: "/assets/img/progress/final_project/project_image.jpg", desc: "Fully custom electric ATV with bespoke motor controller and chassis.", link: "/page/final-project-details.html" },
 ];
 
 export const RESEARCH = [

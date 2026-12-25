@@ -36,7 +36,7 @@ export default function PageHome({ onNav, isMobile }) {
       <div style={{
         minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
         textAlign: "center", padding: isMobile ? "40px 18px" : "60px 40px",
-        background: `linear-gradient(rgba(4,11,20,0.85), rgba(4,11,20,0.85)), url('https://ahmadtak-3212.github.io/assets/img/hero-bg.jpg') center/cover no-repeat`
+        background: `linear-gradient(rgba(4,11,20,0.85), rgba(4,11,20,0.85)), url('/assets/img/taka_banner.jpg') center/cover no-repeat`
       }}>
         <div className="fade-in">
           <h1 style={{ fontFamily: "'Raleway', sans-serif", fontSize: "clamp(2.5rem,5vw,4rem)", fontWeight: 700, color: "#fff", letterSpacing: 2, marginBottom: 20 }}>
