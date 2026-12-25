@@ -18,7 +18,7 @@ RESEARCH (MIT CSAIL, Jan 2021 – Jul 2023): Co-authored 3 papers at the interse
 WORK EXPERIENCE:
 - Contract Engineer, CesiumAstro (Oct 2025–May 2026): implemented a GPS transmitter.
 - Researcher and BeaverCube-2 Electronics Head, MIT STAR Lab (fall 2024–Jun 2026): electronics head for the BeaverCube-2 CubeSat and routed its Versal VC1902 carrier board in 2024 (the project lost funding before it was finished); wrote the HLS matrix multiplication kernel and ran hardware-in-the-loop testing for HOWFSC; worked on FPGA acceleration of high-order wavefront sensing and control on a ZCU104 and co-authored the SPIE paper 'Accelerating High-Order Wavefront Sensing and Control Algorithms with FPGAs'.
-- Partner, Spock Consulting (Aug 2023–present, Cambridge MA): Delivered MVPs for 10+ clients — AI chatbots, hardware products, portfolio sites. Managed a 2-person dev team.
+- Partner, Teal Stone Consulting (Aug 2023–present, Cambridge MA): Delivered MVPs for 10+ clients — AI chatbots, hardware products, portfolio sites. Managed a 2-person dev team.
 - Co-Founder, ApeFit / The New Fitness Corporation (Jun 2023–present): Fitness hardware startup with proprietary sensor technology. Took part in MIT delta v, MIT Sandbox and C10 Labs. 130+ customer interviews.
 - HCI Researcher, MIT CSAIL (Jan 2021–Jul 2023): All research listed above.
 - Contract PCB Designer, Timeback Inc (Dec 2021–Jan 2022): Custom PCBs to client specification.

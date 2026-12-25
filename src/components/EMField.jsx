@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 // Electric field lines of an oscillating point charge, traced in 3D and drawn
-// in perspective from a slowly orbiting camera.
+// in perspective from a slowly drifting camera.
 // A point that left the charge a time tau ago sits at
 //   r(t - tau) + tau * (c * n + v(t - tau)),
 // so each line points at where the charge would be had it kept its old velocity.
@@ -15,15 +15,13 @@ export default function EMField({ isMobile }) {
     const canvas = ref.current;
     const ctx = canvas.getContext("2d");
     const C = 130;            // wave speed, px per second
-    const PERIOD = 2.6;       // seconds per oscillation
+    const PERIOD = 3.2;       // seconds per oscillation
     const W = (2 * Math.PI) / PERIOD;
-    const AMP = 10;           // px; peak speed is about 0.19 c
+    const AMP = 24;           // px; peak speed is about 0.36 c
     const LINES = isMobile ? 60 : 90;
     const STEP = 0.05;        // seconds between traced points
     const CHUNK = 10;         // points per stroke, so brightness can vary along a line
     const FOCAL = 950;        // camera distance, px
-    const TILT = 0.42;        // camera looks slightly down on the motion, radians
-    const SPIN = 0.11;        // camera orbit speed, radians per second
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0, h = 0, raf = 0;
 
@@ -45,12 +43,16 @@ export default function EMField({ isMobile }) {
 
     const draw = (ms) => {
       const t = ms / 1000;
-      const cx = isMobile ? w * 0.5 : w * 0.24;
-      const cy = isMobile ? h * 0.17 : h * 0.5;
+      // the camera drifts: slow, unrelated sways in heading, height and distance
+      const yaw = 0.035 * t + 0.55 * Math.sin(0.13 * t) + 0.3 * Math.sin(0.071 * t + 1.3);
+      const tilt = 0.38 + 0.24 * Math.sin(0.09 * t + 2.1) + 0.1 * Math.sin(0.043 * t);
+      const focal = FOCAL * (1 + 0.14 * Math.sin(0.057 * t + 0.6));
+      const cx = (isMobile ? w * 0.5 : w * 0.24) + 22 * Math.sin(0.067 * t);
+      const cy = (isMobile ? h * 0.17 : h * 0.5) + 14 * Math.sin(0.051 * t + 1.1);
       const reach = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 1.15;
       const n = Math.ceil(reach / C / STEP) + 2;
-      const ang = t * SPIN, ca = Math.cos(ang), sa = Math.sin(ang);
-      const ct = Math.cos(TILT), st = Math.sin(TILT);
+      const ca = Math.cos(yaw), sa = Math.sin(yaw);
+      const ct = Math.cos(tilt), st = Math.sin(tilt);
       ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = "lighter";
       ctx.lineJoin = "round"; ctx.lineCap = "round";
@@ -71,13 +73,13 @@ export default function EMField({ isMobile }) {
           const x = tau * C * dx, y = py[i] + tau * (C * dy + vy[i]), z = tau * C * dz;
           const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
           const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
-          const s = FOCAL / (FOCAL + z2);
+          const s = focal / (focal + z2);
           sx[i] = cx + x1 * s; sy[i] = cy - y2 * s; sz[i] = z2;
         }
         for (let i = 0; i < n - 1; i += CHUNK) {
           const j = Math.min(i + CHUNK, n - 1), m = (i + j) >> 1;
           const z = sz[m];
-          if (z < -FOCAL * 0.72) break;                    // about to pass the camera
+          if (z < -focal * 0.72) break;                    // about to pass the camera
           const near = Math.max(0, Math.min(1, 0.5 - z / (reach * 1.6)));   // 1 near, 0 far
           const fade = Math.max(0, 1 - (m * STEP * C) / reach);
           const alpha = (0.10 + 0.55 * near) * (0.18 + 0.82 * fade * fade);
