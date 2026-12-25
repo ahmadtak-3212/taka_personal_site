@@ -15,7 +15,7 @@ export default function PageContact({ isMobile }) {
             <p style={{ color: T.text, fontSize: "0.88rem", lineHeight: 1.85, marginBottom: 28 }}>
               Whether you need a hardware engineer, an HCI researcher, or someone who can do both — Ahmad would love to connect.
             </p>
-            {[ ["📍", "Location", ""],["✉️", "Email", "ahmadtak@mit.edu"],["📞", "Phone", ""] ].map(([icon, label, value]) => (
+            {[ ["✉️", "Email", "ahmadtak@mit.edu"] ].map(([icon, label, value]) => (
               <div key={label} style={{ display: "flex", gap: 16, marginBottom: 22, alignItems: "flex-start" }}>
                 <div style={{ width: 44, height: 44, borderRadius: "50%", background: `${T.accent}18`, border: `1px solid ${T.accent}44`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1rem", flexShrink: 0 }}>{icon}</div>
                 <div>
