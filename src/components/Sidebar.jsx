@@ -36,7 +36,7 @@ export default function Sidebar({ current, onNav, isMobile, open, onClose }) {
           Ahmad Taka
         </h1>
         <div style={{ color: "rgba(255,255,255,0.55)", fontSize: "0.78rem", marginTop: 6, fontFamily: "'Open Sans', sans-serif" }}>
-          Engineer &amp; Researcher
+          Builder &amp; Engineer
         </div>
         <div style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 14 }}>
           {[

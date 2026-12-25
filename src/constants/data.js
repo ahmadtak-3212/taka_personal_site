@@ -13,20 +13,22 @@ export const PAGE_ICONS = {
 export const TYPED_STRINGS = ["Hardware Engineer", "HCI Researcher", "FPGA Builder", "MIT M.Eng Graduate", "Maker & Inventor"];
 
 export const SKILLS_DATA = [
-  { title: "Programming Languages", tags: ["C/C++","Python","Java","SystemVerilog","Verilog","Bluespec","8080 Assembly","SQL"] },
-  { title: "Web Design & Development", tags: ["HTML","CSS","JavaScript","Flask","NodeJS","JQuery","D3"] },
-  { title: "Electronic & Mechanical Design", tags: ["MATLAB","SolidWorks","Fusion 360","SPICE","KiCAD","Altium","Cadence Virtuoso","Rhino/Grasshopper"] },
-  { title: "Development Ecosystems", tags: ["Visual Studio","Vivado","Vitis HLS","Versal AI Engine","PetaLinux","Synopsys Design Compiler / ICC2","Eclipse","Oracle SQL","PyCharm/IntelliJ"] },
-  { title: "Machining & Manufacturing", tags: ["3D Printing","Laser Cutting","PCB Fabrication","Arduino","Milling","Welding","Woodworking"] },
+  { title: "FPGAs & Digital Design", tags: ["SystemVerilog","Verilog","Bluespec","Vivado","Vitis HLS","Versal AI Engine","Zynq UltraScale+","RISC-V","JESD204B","PetaLinux"] },
+  { title: "Circuit Boards & Electronics", tags: ["KiCad","Altium","High-speed layout","DDR4 routing","Power electronics","Analog design","SPICE","Design for manufacturing"] },
+  { title: "Firmware & Embedded", tags: ["C/C++","RP2040","ESP32","STM32","ATtiny","PlatformIO","Marlin","Embedded Linux"] },
+  { title: "Chip Design", tags: ["Cadence Virtuoso","Synopsys Design Compiler","IC Compiler II","Synthesis","Place and route","Timing and power analysis"] },
+  { title: "Software", tags: ["Python","MATLAB","JavaScript","WebAssembly","Flask","HTML/CSS","SQL","Java"] },
+  { title: "Shop & Fabrication", tags: ["Welding","3D printing","Laser cutting","Milling","Water-jet cutting","PCB milling and etching","Soldering and rework","SolidWorks","Fusion 360","Woodworking"] },
+  { title: "Things I Build for Fun", tags: ["Drones","3D printers","Electric vehicles","LED cubes","Audio gear","Flashlights","Space hardware","Processors"] },
 ];
 
 export const SKILL_BARS = [
-  { label: "C/C++ & Embedded", pct: 90 },
-  { label: "Python", pct: 88 },
-  { label: "HTML/CSS/JS", pct: 80 },
   { label: "FPGA / SystemVerilog", pct: 85 },
   { label: "PCB Design (KiCAD / Altium)", pct: 82 },
+  { label: "C/C++ & Embedded", pct: 90 },
+  { label: "Python", pct: 88 },
   { label: "3D Design (SolidWorks/Fusion)", pct: 78 },
+  { label: "HTML/CSS/JS", pct: 80 },
 ];
 
 export const EDU = [

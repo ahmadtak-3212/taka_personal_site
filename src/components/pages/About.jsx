@@ -10,7 +10,7 @@ export default function PageAbout({ isMobile }) {
   return (
     <Page isMobile={isMobile}>
       <div style={{ padding: isMobile ? "40px 18px 30px" : "60px 48px 40px" }}>
-        <SecHeader title="About" sub="Learn more about my background, skills, and what drives me as an engineer and researcher." />
+        <SecHeader title="About" sub="Who I am, what I build, and the tools I reach for." />
 
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "300px 1fr", gap: isMobile ? 30 : 48, marginBottom: 60 }}>
           <div>
@@ -22,16 +22,16 @@ export default function PageAbout({ isMobile }) {
             />
           </div>
           <div>
-            <h3 style={{ fontFamily: "'Raleway',sans-serif", fontSize: "1.4rem", fontWeight: 700, color: T.heading, marginBottom: 4 }}>Engineer &amp; Researcher</h3>
-            <p style={{ color: T.accent, fontStyle: "italic", marginBottom: 18, fontSize: "0.88rem" }}>MIT M.Eng 2026 · FPGA and Digital Design · PCB Design · Embedded Systems</p>
+            <h3 style={{ fontFamily: "'Raleway',sans-serif", fontSize: "1.4rem", fontWeight: 700, color: T.heading, marginBottom: 4 }}>Builder. Tinkerer. Engineer.</h3>
+            <p style={{ color: T.accent, fontStyle: "italic", marginBottom: 18, fontSize: "0.88rem" }}>MIT M.Eng 2026 · FPGAs · Circuit Boards · Firmware · Anything With a Weld</p>
             <p style={{ color: T.text, lineHeight: 1.85, marginBottom: 14, fontSize: "0.88rem" }}>
-              I am a hardware engineer with two degrees from MIT: a Master of Engineering in EECS (2026) and an S.B. in EECS with a minor in Physics (2023). I design digital systems, circuit boards and the firmware that runs on them, and I take them from a first sketch to hardware that works on the bench.
+              I build things. Circuit boards, FPGA designs, firmware, a 3D printer, a drone whose frame is its own circuit board, and one full-size electric ATV that a friend and I welded together. If I can't buy something the way I want it, I make it.
             </p>
             <p style={{ color: T.text, lineHeight: 1.85, marginBottom: 14, fontSize: "0.88rem" }}>
-              My Master's thesis at the MIT STAR Lab set out a design methodology for the AMD Versal AI Engine and proved it on three designs running on hardware: a matrix-multiply kernel, an image classifier and a GPS transmitter. In the same lab I was the electronics head for the BeaverCube-2 CubeSat and co-authored a paper on FPGA acceleration of wavefront control for space telescopes. Before that I spent two and a half years in HCI research at MIT CSAIL, co-authoring three papers on digital fabrication.
+              I have two degrees from MIT, an M.Eng (2026) and an S.B. (2023), both in EECS. For my thesis I put three designs on an AMD Versal chip and made all of them run on real hardware: a matrix multiplier, an image classifier and a GPS transmitter. I ran electronics for a CubeSat, co-authored a paper on speeding up space-telescope math with FPGAs, and before that I spent two and a half years at MIT CSAIL hiding invisible tags inside 3D prints.
             </p>
             <p style={{ color: T.text, lineHeight: 1.85, marginBottom: 20, fontSize: "0.88rem" }}>
-              Outside the lab I build things with friends: client hardware and software through Tealstone Consulting Group, smart fridges at RoomSnack, and kicloud, an electronics design editor that runs in the browser. Making things is my work and my hobby. I enjoy the hours of debugging as much as the construction.
+              These days I split my time between client hardware at Tealstone, smart fridges at RoomSnack, and kicloud, a circuit design tool that runs in a browser. Hand me a problem, a deadline and a bench and I'm happy. I like the debugging as much as the building. Mostly.
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 24px" }}>
               {[ ["Birthday","July 2000"],["Age","26"],["Degree","M.Eng, EECS (MIT)"],["Website","ahmadtaka.com"],["Email","ahmadtak@mit.edu"] ].map(([l,v]) => (
