@@ -43,7 +43,7 @@ export default function PageChat({ isMobile }) {
             <p style={{ color: T.text, fontSize: "0.88rem", lineHeight: 1.85, marginBottom: 20 }}>
               This demo assistant can answer common questions about Ahmad's degree, research, projects, and work history. Try the suggestion chips or type your own question.
             </p>
-            {[ ["🎓","MIT M.Eng 2026 · S.B. EECS + Physics Minor 2023"],["🔬","3 co-authored papers at MIT CSAIL"],["🚀","Co-founder ApeFit · Partner Teal Stone Consulting"],["📍","Open to remote work"] ].map(([icon, text]) => (
+            {[ ["🎓","MIT M.Eng 2026 · S.B. EECS + Physics Minor 2023"],["🔬","3 co-authored papers at MIT CSAIL"],["🚀","Co-founder ApeFit · Partner Tealstone Consulting"],["📍","Open to remote work"] ].map(([icon, text]) => (
               <div key={text} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", background: "#fff", border: "1px solid #eef1f5", borderRadius: 8, marginBottom: 10, boxShadow: "0 1px 6px rgba(0,0,0,0.04)" }}>
                 <span style={{ fontSize: "1.1rem" }}>{icon}</span>
                 <span style={{ fontSize: "0.82rem", color: T.textDark }}>{text}</span>

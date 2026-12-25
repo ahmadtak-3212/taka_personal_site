@@ -3,17 +3,43 @@ import { THEME } from "../../constants/theme";
 import Page from "../Page";
 import SecHeader from "../SecHeader";
 
+// Web3Forms access key. It is meant to be public: it only lets the form deliver to the
+// inbox registered with it. While it is empty, Send opens the visitor's email app instead.
+const WEB3FORMS_KEY = "6648ba3a-4d0b-4ebe-bb1a-3f36f4be5876";
+
 export default function PageContact({ isMobile }) {
   const T = THEME;
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", botcheck: "" });
+  const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const set = k => e => setForm({ ...form, [k]: e.target.value });
-  const send = e => {
+  const send = async e => {
     e.preventDefault();
+    if (busy) return;
     if (!form.name.trim() || !form.message.trim()) { setNote("Please add your name and a message."); return; }
-    const body = `${form.message.trim()}\n\nFrom: ${form.name.trim()}${form.email.trim() ? ` <${form.email.trim()}>` : ""}`;
-    window.location.href = `mailto:ahmadtak@mit.edu?subject=${encodeURIComponent(form.subject.trim() || `Message from ${form.name.trim()}`)}&body=${encodeURIComponent(body)}`;
-    setNote("Your email app should now open with the message ready to send. If it doesn't, write to ahmadtak@mit.edu.");
+    if (WEB3FORMS_KEY && !/^\S+@\S+\.\S+$/.test(form.email.trim())) { setNote("Please add an email address so Ahmad can reply."); return; }
+    const subject = form.subject.trim() || `Message from ${form.name.trim()}`;
+    if (!WEB3FORMS_KEY) {
+      // no form service key yet: hand the message to the visitor's email app
+      const body = `${form.message.trim()}\n\nFrom: ${form.name.trim()}${form.email.trim() ? ` <${form.email.trim()}>` : ""}`;
+      window.location.href = `mailto:ahmadtak@mit.edu?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setNote("Your email app should now open with the message ready to send. If it doesn't, write to ahmadtak@mit.edu.");
+      return;
+    }
+    setBusy(true); setNote("Sending…");
+    try {
+      const r = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ access_key: WEB3FORMS_KEY, from_name: "ahmadtaka.com contact form", subject, name: form.name.trim(), email: form.email.trim(), message: form.message.trim(), botcheck: form.botcheck })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.success) throw new Error("send failed");
+      setForm({ name: "", email: "", subject: "", message: "", botcheck: "" });
+      setNote("Thanks, your message was sent.");
+    } catch {
+      setNote("Sorry, that didn't send. Please try again, or write to ahmadtak@mit.edu.");
+    } finally { setBusy(false); }
   };
 
   return (
@@ -49,6 +75,8 @@ export default function PageContact({ isMobile }) {
 
           <form onSubmit={send} style={{ background: "#fff", borderRadius: 10, padding: 32, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", border: "1px solid #eef1f5" }}>
             <h4 style={{ fontFamily: "'Raleway',sans-serif", fontWeight: 700, color: T.heading, marginBottom: 20, fontSize: "1rem" }}>Send a Message</h4>
+            {/* hidden field that people never see; scripts that fill it in are dropped as spam */}
+            <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" checked={!!form.botcheck} onChange={e => setForm({ ...form, botcheck: e.target.checked ? "1" : "" })} style={{ display: "none" }} />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
               {[["Your Name","name","text"], ["Your Email","email","email"]].map(([ph,k,type]) => (
                 <input key={ph} placeholder={ph} aria-label={ph} type={type} value={form[k]} onChange={set(k)} style={{ padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", width: "100%" }} />
@@ -56,7 +84,7 @@ export default function PageContact({ isMobile }) {
             </div>
             <input placeholder="Subject" aria-label="Subject" value={form.subject} onChange={set("subject")} style={{ width: "100%", padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", marginBottom: 16, display: "block" }} />
             <textarea placeholder="Message" aria-label="Message" value={form.message} onChange={set("message")} rows={5} style={{ width: "100%", padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", resize: "vertical", marginBottom: 20, display: "block" }} />
-            <button type="submit" style={{ padding: "10px 28px", background: T.accent, border: "none", color: "#fff", borderRadius: 50, fontFamily: "'Raleway',sans-serif", fontSize: "0.82rem", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", cursor: "pointer" }}
+            <button type="submit" disabled={busy} style={{ padding: "10px 28px", background: T.accent, border: "none", color: "#fff", borderRadius: 50, fontFamily: "'Raleway',sans-serif", fontSize: "0.82rem", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", cursor: "pointer" }}
               onMouseEnter={e => e.currentTarget.style.background = "#0d7cbf"}
               onMouseLeave={e => e.currentTarget.style.background = T.accent}>
               Send Message
