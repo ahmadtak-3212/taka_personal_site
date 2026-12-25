@@ -1,16 +1,47 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { THEME } from "../../constants/theme";
 import Page from "../Page";
 import SecHeader from "../SecHeader";
 
 // Web3Forms access key. It is meant to be public: it only lets the form deliver to the
 // inbox registered with it. While it is empty, Send opens the visitor's email app instead.
+// hCaptcha site key that Web3Forms provides for its free plan.
+const HCAPTCHA_SITEKEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
 const WEB3FORMS_KEY = "6648ba3a-4d0b-4ebe-bb1a-3f36f4be5876";
 
 export default function PageContact({ isMobile }) {
   const T = THEME;
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", botcheck: "" });
   const [busy, setBusy] = useState(false);
+  const [token, setToken] = useState("");
+  const capBox = useRef(null), capId = useRef(null);
+
+  // load hCaptcha once and draw its "I am human" box in the form
+  useEffect(() => {
+    if (!WEB3FORMS_KEY) return;
+    let gone = false;
+    const render = () => {
+      if (gone || !capBox.current || capId.current !== null || !window.hcaptcha) return;
+      capId.current = window.hcaptcha.render(capBox.current, {
+        sitekey: HCAPTCHA_SITEKEY,
+        callback: t => { setToken(t); setNote(""); },
+        "expired-callback": () => setToken(""),
+        "error-callback": () => setToken("")
+      });
+    };
+    if (window.hcaptcha) render();
+    else {
+      let sc = document.getElementById("hcaptcha-api");
+      if (!sc) {
+        sc = document.createElement("script");
+        sc.id = "hcaptcha-api"; sc.async = true; sc.defer = true;
+        sc.src = "https://js.hcaptcha.com/1/api.js?render=explicit";
+        document.head.appendChild(sc);
+      }
+      sc.addEventListener("load", render);
+    }
+    return () => { gone = true; capId.current = null; };
+  }, []);
   const [note, setNote] = useState("");
   const set = k => e => setForm({ ...form, [k]: e.target.value });
   const send = async e => {
@@ -26,12 +57,13 @@ export default function PageContact({ isMobile }) {
       setNote("Your email app should now open with the message ready to send. If it doesn't, write to ahmadtak@mit.edu.");
       return;
     }
+    if (!token) { setNote("Please tick the \"I am human\" box first."); return; }
     setBusy(true); setNote("Sending…");
     try {
       const r = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ access_key: WEB3FORMS_KEY, from_name: "ahmadtaka.com contact form", subject, name: form.name.trim(), email: form.email.trim(), message: form.message.trim(), botcheck: form.botcheck })
+        body: JSON.stringify({ access_key: WEB3FORMS_KEY, from_name: "ahmadtaka.com contact form", subject, name: form.name.trim(), email: form.email.trim(), message: form.message.trim(), botcheck: form.botcheck, "h-captcha-response": token })
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.success) throw new Error("send failed");
@@ -39,7 +71,10 @@ export default function PageContact({ isMobile }) {
       setNote("Thanks, your message was sent.");
     } catch {
       setNote("Sorry, that didn't send. Please try again, or write to ahmadtak@mit.edu.");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false); setToken("");
+      if (window.hcaptcha && capId.current !== null) window.hcaptcha.reset(capId.current);
+    }
   };
 
   return (
@@ -84,6 +119,7 @@ export default function PageContact({ isMobile }) {
             </div>
             <input placeholder="Subject" aria-label="Subject" value={form.subject} onChange={set("subject")} style={{ width: "100%", padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", marginBottom: 16, display: "block" }} />
             <textarea placeholder="Message" aria-label="Message" value={form.message} onChange={set("message")} rows={5} style={{ width: "100%", padding: "10px 14px", border: "1px solid #d4dfea", borderRadius: 6, fontSize: "0.82rem", fontFamily: "'Open Sans',sans-serif", color: T.textDark, outline: "none", resize: "vertical", marginBottom: 20, display: "block" }} />
+            {WEB3FORMS_KEY && <div ref={capBox} style={{ marginBottom: 18, minHeight: 78 }} />}
             <button type="submit" disabled={busy} style={{ padding: "10px 28px", background: T.accent, border: "none", color: "#fff", borderRadius: 50, fontFamily: "'Raleway',sans-serif", fontSize: "0.82rem", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", cursor: "pointer" }}
               onMouseEnter={e => e.currentTarget.style.background = "#0d7cbf"}
               onMouseLeave={e => e.currentTarget.style.background = T.accent}>
