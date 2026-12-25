@@ -83,12 +83,40 @@ function renderSky() {
   const xray = $("xray").checked;
   X.render(canvas.width, canvas.height, CAM.yaw, CAM.pitch, CAM.fov, (xray ? 1 : 0) | ($("paths").checked ? 2 : 0));
   ctx.putImageData(img, 0, 0);
+  drawTrail(xray);
   for (const l of LABELS) tag(l.s, l.az, l.alt, l.dy, true);
   const off = 0.036 * cssW / (2 * Math.tan(CAM.fov * D2R / 2)) + 14;     // just below each disc
   tag(sunTag, SKY.sun.az, SKY.sun.alt, off, xray || SKY.sun.alt > -1);
   tag(moonTag, SKY.moon.az, SKY.moon.alt, off, xray || SKY.moon.alt > -1);
   const p = Math.round(CAM.pitch);
-  $("readout").textContent = `Looking ${compass(CAM.yaw)}, ${p >= 0 ? p + "° up" : -p + "° down"} · drag to look around`;
+  $("readout").textContent = `${compass(CAM.yaw)} · ${p >= 0 ? p + "° up" : -p + "° down"} · drag to look`;
+}
+/* ---------- traces: where the Sun and Moon sit at the same clock time, day after day ---------- */
+let TRAIL = [];                                // one entry per simulated day while Month or Year is playing
+function clearTrail() { TRAIL = []; $("clearTrail").hidden = true; }
+function addTrail(D) {
+  const a = astro(utcOf(D, S.tod), 1);
+  TRAIL.push({ sun: a.sun, moon: a.moon });
+  const cap = S.mode === "year" ? 366 : 30; if (TRAIL.length > cap) TRAIL.shift();
+  $("clearTrail").hidden = false;
+}
+function drawTrail(xray) {
+  if (!TRAIL.length) return;
+  const w = canvas.width, dot = (b, r, fill, glow) => {
+    if ((b.alt <= 0 && !xray) || !X.project(b.az, b.alt)) return;
+    const x = OUT[40], y = OUT[41]; if (x < -20 || x > w + 20 || y < -20 || y > canvas.height + 20) return;
+    if (glow) { ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, 7); ctx.fill(); }
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  };
+  const rs = Math.max(2.2, w * 0.0052), rm = Math.max(1.6, w * 0.0036);
+  for (const p of TRAIL) dot(p.moon, rm, S.mode === "year" ? "rgba(214,222,240,0.5)" : "rgba(214,222,240,0.9)", null);
+  for (const p of TRAIL) dot(p.sun, rs, "rgba(255,244,200,0.97)", "rgba(255,214,110,0.28)");
+}
+/* turn to the middle of the Sun's yearly figure-eight for this clock time */
+function faceYearTrace() {
+  let sx = 0, sy = 0, alt = 0; const y0 = jan1(yearOf(S.D));
+  for (let k = 0; k < 12; k++) { const a = astro(utcOf(y0 + Math.round(k * 30.4), S.tod), 1).sun; sx += sin(a.az); sy += cos(a.az); alt += a.alt / 12; }
+  CAM.yaw = norm(Math.atan2(sx, sy) / D2R); CAM.pitch = Math.max(-30, Math.min(70, alt)); if (alt < 12) $("xray").checked = true;
 }
 function look(dyaw, dpitch) { CAM.yaw = norm(CAM.yaw + dyaw); CAM.pitch = Math.max(-40, Math.min(89, CAM.pitch + dpitch)); renderSky(); }
 let dragId = null, lastX = 0, lastY = 0;
@@ -107,6 +135,7 @@ function face(b) { CAM.yaw = b.az; CAM.pitch = Math.max(-35, Math.min(80, b.alt 
 $("faceSun").onclick = () => SKY && face(SKY.sun);
 $("faceMoon").onclick = () => SKY && face(SKY.moon);
 $("xray").onchange = $("paths").onchange = renderSky;
+$("clearTrail").onclick = () => { clearTrail(); render(); };
 if (window.ResizeObserver) new ResizeObserver(() => X && renderSky()).observe($("viewport"));
 else window.addEventListener("resize", () => X && renderSky());
 
@@ -129,11 +158,11 @@ function render() {
 
   // the sky
   renderSky();
-  const where = (b, n) => b.alt > 0 ? `${n} is <strong>${Math.round(b.alt)}° above the horizon</strong>, toward the ${compass(b.az)}` : `${n} is <strong>${Math.round(-b.alt)}° below the horizon</strong>`;
+  const where = (b, n) => b.alt > 0 ? `${n} <strong>${Math.round(b.alt)}° up</strong>, ${compass(b.az)}` : `${n} <strong>${Math.round(-b.alt)}° below the horizon</strong>`;
   const light = K.sun.alt > 0 ? "daytime" : K.sun.alt > -6 ? "twilight" : K.sun.alt > -18 ? "getting dark (or light)" : "full night";
-  $("cap3").innerHTML = `At ${hhmm(S.tod)} in ${placeName()} it is ${light}. The ${where(K.sun, "Sun")}. The ${where(K.moon, "Moon")}.`;
+  $("cap3").innerHTML = `${hhmm(S.tod)}, ${light}. ${where(K.sun, "Sun")}. ${where(K.moon, "Moon")}.`;
   const rs = (e, a, b) => e.rise < 0 && e.set < 0 ? (e.up ? `${a} stays up all day` : `${a} never rises today`) : `${b}rise ${e.rise < 0 ? "none today" : hhmm(e.rise)}, ${b.toLowerCase()}set ${e.set < 0 ? "none today" : hhmm(e.set)}`;
-  $("fine3").textContent = `${rs(T.sun, "The Sun", "Sun")}. ${rs(T.moon, "The Moon", "Moon")}. The ground grid is 5 m squares with lines running north–south and east–west through your feet. The Sun and Moon are drawn about 6× their real size so the phase is visible; the stars are real bright stars plus filler.`;
+  $("fine3").textContent = TRAIL.length ? `Dots: the ${S.mode === "month" ? "Moon and Sun" : "Sun and Moon"} at ${hhmm(S.tod)} on each day played (${TRAIL.length} day${TRAIL.length > 1 ? "s" : ""}).` : `${rs(T.sun, "The Sun", "Sun")}. ${rs(T.moon, "The Moon", "Moon")}.`;
 
   // Earth's orbit
   drawMonths(y);
@@ -145,9 +174,8 @@ function render() {
   const L0 = X.earth_lon(j1 * DAY - S.tz * 36e5), [sx, sy] = P1(L0, 130), sweep = norm(L - L0);
   $("travel").setAttribute("d", sweep < 0.3 ? "" : `M${sx} ${sy}A130 130 0 ${sweep > 180 ? 1 : 0} 0 ${ex} ${ey}`);
   const dec = A.sun.dec, q = Math.floor(A.sunLon / 90) % 4, season = (south ? ["autumn", "winter", "spring", "summer"] : ["spring", "summer", "autumn", "winter"])[q];
-  const lean = Math.abs(dec) < 1 ? "Neither pole leans toward the Sun right now, so day and night are nearly equal everywhere" : `The North Pole leans <strong>${Math.abs(dec).toFixed(1)}° ${dec > 0 ? "toward" : "away from"}</strong> the Sun`;
-  $("cap1").innerHTML = `Earth is <strong>${Math.round(sweep / 3.6)}%</strong> of the way around this year's lap. ${lean}, which makes it <strong>${season}</strong> in ${placeName()}.`;
-  $("fine1").textContent = `Distance to the Sun now: ${(A.rs * 149.6).toFixed(1)} million km (147.1 in early January, 152.1 in early July).`;
+  const lean = Math.abs(dec) < 1 ? "Neither pole leans toward the Sun" : `North Pole leans <strong>${Math.abs(dec).toFixed(1)}° ${dec > 0 ? "toward" : "away from"}</strong> the Sun`;
+  $("cap1").innerHTML = `<strong>${Math.round(sweep / 3.6)}%</strong> around the Sun. ${lean}: <strong>${season}</strong> in ${placeName()}.`;
 
   // the Moon's orbit
   const p = A.phase, mx = 172 + 110 * cos(p), my = 188 - 110 * sin(p);
@@ -157,39 +185,40 @@ function render() {
   $("you2").setAttribute("transform", `translate(172 188) rotate(${-h})`);
   $("you2lbl").setAttribute("x", 172 + 44 * cos(h)); $("you2lbl").setAttribute("y", 188 - 44 * sin(h) + 3.5);
   const big = litPath(22, p, south); $("phaseBig").setAttribute("d", big.d); $("phaseBig").setAttribute("transform", big.flip ? "scale(-1 1)" : "");
-  $("cap2").innerHTML = `The Moon is <strong>${(p / 360 * 29.53).toFixed(1)} days</strong> into its 29.5-day cycle: a <strong>${phaseName(p)}</strong>, ${Math.round(A.illum * 100)}% lit as we see it.`;
-  $("fine2").textContent = `The red dot is you, carried around once a day as Earth spins. The white line is your flat ground: you only see what is on the outer side of it. Moon distance: ${Math.round(A.rm * 6371 / 1000) * 1000} km.`;
+  $("cap2").innerHTML = `Day <strong>${(p / 360 * 29.53).toFixed(1)}</strong> of 29.5: <strong>${phaseName(p)}</strong>, ${Math.round(A.illum * 100)}% lit.`;
 }
 
 /* ---------- controls ---------- */
 PLACES.forEach((p, i) => el.place.add(new Option(p[0], i))); el.place.add(new Option("Custom coordinates", -1));
 function syncPlaceInputs() { el.place.value = S.place; el.lat.value = S.lat; el.lon.value = S.lon; el.tz.value = S.tz; }
-el.place.onchange = () => { const i = +el.place.value; S.place = i; if (i >= 0) { [, S.lat, S.lon, S.tz] = PLACES[i]; } syncPlaceInputs(); render(); };
+el.place.onchange = () => { clearTrail(); const i = +el.place.value; S.place = i; if (i >= 0) { [, S.lat, S.lon, S.tz] = PLACES[i]; } syncPlaceInputs(); render(); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function coordInput() {
   const la = parseFloat(el.lat.value), lo = parseFloat(el.lon.value); if (isNaN(la) || isNaN(lo)) return;
-  const moved = lo !== S.lon; S.lat = clamp(la, -90, 90); S.lon = clamp(lo, -180, 180); S.place = -1; el.place.value = -1;
+  clearTrail(); const moved = lo !== S.lon; S.lat = clamp(la, -90, 90); S.lon = clamp(lo, -180, 180); S.place = -1; el.place.value = -1;
   if (moved) { S.tz = Math.round(S.lon / 15); el.tz.value = S.tz; } render();
 }
 el.lat.oninput = el.lon.oninput = coordInput;
-el.tz.oninput = () => { const v = parseFloat(el.tz.value); if (!isNaN(v)) { S.tz = clamp(v, -12, 14); render(); } };
+el.tz.oninput = () => { const v = parseFloat(el.tz.value); if (!isNaN(v)) { clearTrail(); S.tz = clamp(v, -12, 14); render(); } };
 el.doy.oninput = () => { S.D = jan1(yearOf(S.D)) + +el.doy.value; S.frac = 0; render(); };
 el.date.oninput = () => { const t = Date.parse(el.date.value + "T00:00:00Z"); if (!isNaN(t)) { S.D = Math.round(t / DAY); S.frac = 0; render(); } };
-el.tod.oninput = () => { S.tod = +el.tod.value; render(); };
+el.tod.oninput = () => { clearTrail(); S.tod = +el.tod.value; render(); };
 $("now").onclick = () => { setNow(); render(); };
-const HINTS = { day: "Earth spins once: watch the Sun, Moon and stars wheel across the sky.", month: "Same clock time every day: watch the Moon circle Earth and change phase.", year: "Same clock time every day: watch Earth circle the Sun and the Sun's height change." };
-function setMode(m) { S.mode = m; document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m)); $("modeHint").textContent = HINTS[m]; }
+function setMode(m) { S.mode = m; document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m)); clearTrail(); }
 document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
 let last = 0;
 function tick(ts) {
   if (!S.playing) return; const dt = Math.min(.1, (ts - last) / 1000); last = ts;
   if (S.mode === "day") { S.tod += dt * 120; if (S.tod >= 1440) { S.tod -= 1440; S.D++; } }
-  else { S.frac += dt * (S.mode === "month" ? 2 : 12); while (S.frac >= 1) { S.frac--; S.D++; } }
+  else { S.frac += dt * (S.mode === "month" ? 2 : 12); while (S.frac >= 1) { S.frac--; S.D++; addTrail(S.D); } }
   render(); requestAnimationFrame(tick);
 }
 $("play").onclick = () => {
   S.playing = !S.playing; $("play").textContent = S.playing ? "Pause" : "Play";
-  if (S.playing) { last = performance.now(); requestAnimationFrame(tick); } else { S.frac = 0; S.tod = Math.round(S.tod); render(); }
+  if (S.playing) {
+    if (S.mode !== "day") { if (!TRAIL.length) { if (S.mode === "year") faceYearTrace(); addTrail(S.D); } }
+    last = performance.now(); requestAnimationFrame(tick);
+  } else { S.frac = 0; S.tod = Math.round(S.tod); render(); }
 };
 
 /* ---------- start: load the C module ---------- */
