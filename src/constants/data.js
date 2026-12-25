@@ -10,13 +10,13 @@ export const PAGE_ICONS = {
   Contact: "bi-envelope",
 };
 
-export const TYPED_STRINGS = ["Hardware Engineer", "HCI Researcher", "FPGA Builder", "MIT EECS Graduate", "Maker & Inventor"];
+export const TYPED_STRINGS = ["Hardware Engineer", "HCI Researcher", "FPGA Builder", "MIT M.Eng Graduate", "Maker & Inventor"];
 
 export const SKILLS_DATA = [
-  { title: "Programming Languages", tags: ["C/C++","Python","Java","SystemVerilog","8080 Assembly","SQL"] },
+  { title: "Programming Languages", tags: ["C/C++","Python","Java","SystemVerilog","Verilog","Bluespec","8080 Assembly","SQL"] },
   { title: "Web Design & Development", tags: ["HTML","CSS","JavaScript","Flask","NodeJS","JQuery","D3"] },
-  { title: "Electronic & Mechanical Design", tags: ["MATLAB","SolidWorks","Fusion 360","SPICE","KiCAD","Rhino/Grasshopper"] },
-  { title: "Development Ecosystems", tags: ["Visual Studio","Vivado","Eclipse","Oracle SQL","PyCharm/IntelliJ"] },
+  { title: "Electronic & Mechanical Design", tags: ["MATLAB","SolidWorks","Fusion 360","SPICE","KiCAD","Altium","Cadence Virtuoso","Rhino/Grasshopper"] },
+  { title: "Development Ecosystems", tags: ["Visual Studio","Vivado","Vitis HLS","Versal AI Engine","PetaLinux","Synopsys Design Compiler / ICC2","Eclipse","Oracle SQL","PyCharm/IntelliJ"] },
   { title: "Machining & Manufacturing", tags: ["3D Printing","Laser Cutting","PCB Fabrication","Arduino","Milling","Welding","Woodworking"] },
 ];
 
@@ -25,7 +25,7 @@ export const SKILL_BARS = [
   { label: "Python", pct: 88 },
   { label: "HTML/CSS/JS", pct: 80 },
   { label: "FPGA / SystemVerilog", pct: 85 },
-  { label: "PCB Design (KiCAD)", pct: 82 },
+  { label: "PCB Design (KiCAD / Altium)", pct: 82 },
   { label: "3D Design (SolidWorks/Fusion)", pct: 78 },
 ];
 

@@ -23,7 +23,7 @@ export default function Sidebar({ current, onNav, isMobile, open, onClose }) {
       <div style={{ padding: "30px 20px 20px", textAlign: "center", borderBottom: `1px solid ${T.sidebarBdr}` }}>
         <div style={{ width: 120, height: 120, borderRadius: "50%", overflow: "hidden", margin: "0 auto 15px", border: `4px solid rgba(255,255,255,0.1)` }}>
           <img
-            src="/assets/img/taka_profile_1.jpg"
+            src="/assets/img/taka_profile_2.jpg"
             alt="Ahmad Taka"
             style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
             onError={e => { e.target.style.display = "none"; e.target.parentElement.style.background = "#173b6c"; }}
