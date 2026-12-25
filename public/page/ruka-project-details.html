@@ -28,17 +28,8 @@
 
   <!-- Template Main CSS File -->
   <link href="../assets/css/style.css" rel="stylesheet">
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
 
-  <style>
-    .project-docs { padding-top: 10px; }
-    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
-    .project-docs p, .project-docs li { line-height: 1.75; }
-    .project-docs ul { padding-left: 20px; }
-    .project-docs table { width: 100%; margin: 10px 0 0; }
-    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
-    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
-    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
-  </style>
 </head>
 
 <body>
@@ -97,12 +88,131 @@
 
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
-            <h3>How it works</h3>
-            <p>The stand has a base, a base-to-arm connector, two arm links, and a camera mount with a joiner. The links join at pivot holes. It was designed in SolidWorks and printed on a FlashForge printer.</p>
-            <h3>Status</h3>
+            <div class="toc"><b>Contents</b>
+              <ol>
+                <li><a href="#what">What it is</a></li>
+                <li><a href="#numbers">Key numbers</a></li>
+                <li><a href="#design">Mechanical design</a></li>
+                <li><a href="#joints">Joints and fasteners</a></li>
+                <li><a href="#reach">Geometry and reach</a></li>
+                <li><a href="#print">Printing</a></li>
+                <li><a href="#timeline">Timeline</a></li>
+                <li><a href="#status">Status, role and files</a></li>
+              </ol>
+            </div>
+
+            <h3 id="what">What it is</h3>
+            <p>Ruka is a printed, articulated desk stand. The stand has a base, a base-to-arm connector, two arm links, and a camera mount with a joiner. The links join at pivot holes. It was designed in SolidWorks and printed on a FlashForge printer. The head was drawn for a Raspberry Pi camera module, and the original SolidWorks assembly was named <code>Pi_Cam_Assembl_V1</code>.</p>
+            <p>The project is mechanical only: there is no electronics or code in it. The dimensions on this page were measured from the exported STL files, which are saved in assembly coordinates, so the pivot positions and part sizes below are the ones in the CAD model.</p>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/ruka/ruka_photo_1.jpg" alt="The printed Ruka stand on a desk">
+                <figcaption>The printed stand: white base and connector, blue first link, red second link and head.</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/ruka/ruka_cad_assembly.png" alt="Render of the Ruka CAD assembly">
+                <figcaption>The CAD assembly, rendered from the eight exported STL files and coloured to match the print.</figcaption>
+              </figure>
+            </div>
+
+            <h3 id="numbers">Key numbers</h3>
+            <div class="stats">
+              <div class="stat"><b>8</b><span>printed parts from 6 part designs</span></div>
+              <div class="stat"><b>3</b><span>parallel pivot axes: base joint, elbow, wrist</span></div>
+              <div class="stat"><b>150.0 mm</b><span>first link, pivot to pivot</span></div>
+              <div class="stat"><b>117.4 mm</b><span>second link, pivot to pivot</span></div>
+              <div class="stat"><b>125 mm</b><span>base diameter</span></div>
+              <div class="stat"><b>238 cm&sup3;</b><span>total solid volume of the printed parts</span></div>
+            </div>
+
+            <h3 id="design">Mechanical design</h3>
+            <p>The arm is a planar two-link chain on a round base. A peg on the connector drops into a socket in the base. The first link is a pair of flat plates, one on each side of the connector. The second link is a single bar that sits between those two plates at the elbow and narrows to a tongue at the wrist. The head is made of two mirrored halves that close around that tongue, and a flat joiner plate screws across their front faces to tie them together.</p>
+            <figure class="wide">
+              <img src="../assets/img/projects/ruka/ruka_cad_exploded.png" alt="Exploded render of the Ruka assembly">
+              <figcaption>Exploded view rendered from the STL files: base, connector, the two first-link plates (blue), the second link, the two head halves and the joiner plate (red).</figcaption>
+            </figure>
+            <figure class="wide">
+              <img src="../assets/img/projects/ruka/ruka_cad_parts.png" alt="The six part designs rendered individually">
+              <figcaption>The six part designs and how many of each are printed. Part names are the SolidWorks file names.</figcaption>
+            </figure>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Part</th><th>Qty</th><th>Size (mm)</th><th>Volume (cm&sup3;)</th><th>Function</th></tr>
+                <tr><td><code>Base</code></td><td>1</td><td>125 diameter, 35 tall</td><td>126.4</td><td>Round foot with a 20 mm boss and a 10 mm socket, 25 mm deep.</td></tr>
+                <tr><td><code>Arm_To_Base_Connector</code></td><td>1</td><td>45 x 25 x 25</td><td>14.2</td><td>Block with a 9.9 mm peg for the base socket and the base-joint pivot.</td></tr>
+                <tr><td><code>Arm_Main</code></td><td>2</td><td>170 x 20 x 6.5</td><td>16.7 each</td><td>First-link plates, one on each side.</td></tr>
+                <tr><td><code>Arm_2</code></td><td>1</td><td>140 x 25 x 25</td><td>27.2</td><td>Second link, 25 mm wide at the elbow and 10 mm wide at the wrist.</td></tr>
+                <tr><td><code>Mount_For_Camera</code></td><td>2</td><td>56 x 26 x 25 to 28</td><td>12.9 and 13.4</td><td>Left and right halves of the head.</td></tr>
+                <tr><td><code>Camera_Mount_Joiner</code></td><td>1</td><td>54 x 28 x 7.5</td><td>10.5</td><td>Front plate with four 3.1 mm holes on a 40 x 14 mm pattern.</td></tr>
+              </table>
+            </div>
+            <figure class="wide">
+              <svg viewBox="0 0 700 260" width="700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of part volumes" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="700" height="260" fill="#fff"/><text x="10" y="22" text-anchor="start" font-size="14" fill="#173b6c" font-weight="700">Solid volume of each printed part (from the STL meshes)</text><text x="242" y="51.68" text-anchor="end" font-size="13" fill="#272829">Base</text><rect x="250" y="34" width="360.0" height="26" rx="3" fill="#149ddd"/><text x="618.0" y="51.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">126.4 cm³</text><text x="242" y="87.68" text-anchor="end" font-size="13" fill="#272829">Arm_Main (2 plates)</text><rect x="250" y="70" width="95.1" height="26" rx="3" fill="#149ddd"/><text x="353.126582278481" y="87.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">33.4 cm³</text><text x="242" y="123.68" text-anchor="end" font-size="13" fill="#272829">Arm_2</text><rect x="250" y="106" width="77.5" height="26" rx="3" fill="#149ddd"/><text x="335.46835443037975" y="123.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">27.2 cm³</text><text x="242" y="159.68" text-anchor="end" font-size="13" fill="#272829">Mount_For_Camera (2 halves)</text><rect x="250" y="142" width="74.9" height="26" rx="3" fill="#149ddd"/><text x="332.90506329113924" y="159.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">26.3 cm³</text><text x="242" y="195.68" text-anchor="end" font-size="13" fill="#272829">Arm_To_Base_Connector</text><rect x="250" y="178" width="40.4" height="26" rx="3" fill="#149ddd"/><text x="298.44303797468353" y="195.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">14.2 cm³</text><text x="242" y="231.68" text-anchor="end" font-size="13" fill="#272829">Camera_Mount_Joiner</text><rect x="250" y="214" width="29.9" height="26" rx="3" fill="#149ddd"/><text x="287.90506329113924" y="231.68" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">10.5 cm³</text><line x1="250" y1="30" x2="250" y2="252" stroke="#173b6c" stroke-width="1.2"/></svg>
+              <figcaption>Solid volume of each part, computed from the STL meshes. The base is a little over half of the total, which puts most of the printed mass at the bottom of the stand. This is CAD volume, not filament used: the slicer's infill setting decides that.</figcaption>
+            </figure>
+
+            <h3 id="joints">Joints and fasteners</h3>
+            <p>All three pivots use the same detail. A 3.1 mm hole runs through the stack, which is the usual clearance size for an M3 screw. Around the hole, each mating face has a round pocket about 16 mm across and 2.5 mm deep, so two facing pockets form a 16 mm by 5 mm cavity on each side of the joint. That cavity is where the bearings sit; the CAD does not record the bearing part number or the screw lengths. The outer faces carry 6 mm recesses, 3 mm deep, and hexagonal pockets for screw heads and nuts.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Feature (measured from the STL files)</th><th>Size</th></tr>
+                <tr><td>Pivot through-hole</td><td>3.1 mm diameter</td></tr>
+                <tr><td>Bearing pocket in each first-link plate</td><td>16.2 mm diameter, 2.5 mm deep, with a 5.2 mm centre boss</td></tr>
+                <tr><td>Matching pocket in the connector, second link and head halves</td><td>16.0 to 16.6 mm diameter, 2.5 mm deep</td></tr>
+                <tr><td>Screw-head recess on outer faces</td><td>6.0 mm diameter, 3.0 mm deep</td></tr>
+                <tr><td>Connector peg and base socket</td><td>9.9 mm peg, 17.8 mm long, in a 10.0 mm socket</td></tr>
+                <tr><td>Cross hole through the base boss and the peg</td><td>3.1 mm diameter</td></tr>
+                <tr><td>Joiner plate holes</td><td>4 x 3.1 mm on a 40 x 14 mm rectangle</td></tr>
+              </table>
+            </div>
+            <p>The peg is 0.1 mm smaller in diameter than the base socket, and a 3.1 mm cross hole passes through both parts, which lets a screw through the boss lock the connector in place.</p>
+
+            <h3 id="reach">Geometry and reach</h3>
+            <figure>
+              <svg viewBox="0 0 1200 1320" width="620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Side view of the Ruka assembly with pivot spacing dimensions" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="1200" height="1320" fill="#fff"/><image href="../assets/img/projects/ruka/ruka_cad_side.png" x="0" y="0" width="1200" height="1300"/><circle cx="719" cy="1009" r="16" fill="none" stroke="#149ddd" stroke-width="5"/><text x="794" y="987" text-anchor="start" font-size="30" font-weight="700" fill="#272829">A: base joint</text><circle cx="298" cy="597" r="16" fill="none" stroke="#149ddd" stroke-width="5"/><text x="238" y="607" text-anchor="end" font-size="30" font-weight="700" fill="#272829">B: elbow</text><circle cx="456" cy="164" r="16" fill="none" stroke="#149ddd" stroke-width="5"/><text x="446" y="89" text-anchor="middle" font-size="30" font-weight="700" fill="#272829">C: wrist</text><line x1="298" y1="597" x2="385" y2="509" stroke="#5a6570" stroke-width="1.5"/><line x1="719" y1="1009" x2="805" y2="922" stroke="#5a6570" stroke-width="1.5"/><line x1="375" y1="519" x2="796" y2="931" stroke="#173b6c" stroke-width="3" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="628" y="692" text-anchor="middle" font-size="30" font-weight="700" fill="#173b6c">150.0 mm</text><line x1="298" y1="597" x2="141" y2="540" stroke="#5a6570" stroke-width="1.5"/><line x1="456" y1="164" x2="298" y2="106" stroke="#5a6570" stroke-width="1.5"/><line x1="157" y1="546" x2="315" y2="112" stroke="#173b6c" stroke-width="3" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="159" y="311" text-anchor="middle" font-size="30" font-weight="700" fill="#173b6c">117.4 mm</text><line x1="474" y1="1246" x2="964" y2="1246" stroke="#173b6c" stroke-width="3" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="719" y="1291" text-anchor="middle" font-size="30" font-weight="700" fill="#173b6c">125 mm diameter</text><line x1="739" y1="1009" x2="1080" y2="1009" stroke="#5a6570" stroke-width="1.5" stroke-dasharray="8 6"/><line x1="1060" y1="1009" x2="1060" y2="1196" stroke="#173b6c" stroke-width="3" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="1074" y="1113" font-size="30" font-weight="700" fill="#173b6c">47.5</text></svg>
+              <figcaption>Side view of the CAD assembly in its saved pose, with the pivot spacing measured from the STL files. Dimensions in millimetres. The base-joint axis is 47.5 mm above the table.</figcaption>
+            </figure>
+            <p>With link lengths L1 = 150.0 mm and L2 = 117.4 mm, the wrist pivot can lie anywhere between L1 &minus; L2 = 32.6 mm and L1 + L2 = 267.4 mm from the base joint, in the plane of the arm. Added to the 47.5 mm height of the base joint, the wrist pivot tops out about 315 mm above the table with the arm straight up. This is the geometric limit only. It ignores the angles at which the parts collide with each other.</p>
+            <figure>
+              <svg viewBox="0 0 640 400" width="640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reach envelope of the wrist pivot" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="640" height="400" fill="#fff"/><defs><clipPath id="above"><rect x="0" y="0" width="640" height="347.5"/></clipPath></defs><g clip-path="url(#above)"><circle cx="320" cy="300" r="267.4" fill="#f5f8fd" stroke="#149ddd" stroke-width="2"/><circle cx="320" cy="300" r="32.599999999999994" fill="#fff" stroke="#149ddd" stroke-width="2" stroke-dasharray="5 4"/></g><line x1="20" y1="347.5" x2="620" y2="347.5" stroke="#173b6c" stroke-width="2"/><text x="618" y="365.5" text-anchor="end" font-size="12" fill="#5a6570">table surface</text><rect x="257.5" y="337.5" width="125" height="10" fill="#e6ecf2" stroke="#173b6c"/><polyline points="320,300 212.9,194.98000000000002 253.02,84.60000000000002" fill="none" stroke="#173b6c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="320" cy="300" r="5" fill="#fff" stroke="#149ddd" stroke-width="3"/><text x="330" y="320" text-anchor="start" font-size="13" fill="#272829" font-weight="700">A</text><circle cx="212.9" cy="194.98000000000002" r="5" fill="#fff" stroke="#149ddd" stroke-width="3"/><text x="200.9" y="198.98000000000002" text-anchor="end" font-size="13" fill="#272829" font-weight="700">B</text><circle cx="253.02" cy="84.60000000000002" r="5" fill="#fff" stroke="#149ddd" stroke-width="3"/><text x="265.02" y="88.60000000000002" text-anchor="start" font-size="13" fill="#272829" font-weight="700">C (CAD pose)</text><line x1="320" y1="300" x2="562.3467022536001" y2="186.99187681053698" stroke="#149ddd" stroke-width="1.6" marker-end="url(#ahb)"/><text x="470" y="212" text-anchor="middle" font-size="13" fill="#173b6c" font-weight="700">outer limit 267.4 mm</text><text x="278" y="304" text-anchor="end" font-size="12" fill="#5a6570">inner limit 32.6 mm</text><text x="20" y="24" text-anchor="start" font-size="14" fill="#173b6c" font-weight="700">Positions the wrist pivot C can reach in the plane of the arm</text></svg>
+              <figcaption>Reach of the wrist pivot from the two link lengths: the shaded band between the inner and outer limits, cut off at the table. The dark line is the pose saved in the CAD assembly, drawn to the same scale as the 125 mm base.</figcaption>
+            </figure>
+
+            <h3 id="print">Printing</h3>
+            <p>The parts were sliced in FlashPrint, FlashForge's slicer. The project keeps three FlashPrint project files, which group the parts into print jobs: one for the first-link plate, one for the connector together with the base, and one for the camera mount. The print-ready STL set has eight files: one base, one connector, two first-link plates, one second link, two head halves and one joiner.</p>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/ruka/ruka_photo_2.jpg" alt="Ruka stand seen from the side">
+                <figcaption>Side view of the print.</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/ruka/ruka_photo_3.jpg" alt="Ruka stand with the head lowered">
+                <figcaption>The same stand with the arm folded lower.</figcaption>
+              </figure>
+            </div>
+
+            <h3 id="timeline">Timeline</h3>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Date</th><th>Event (from file dates and git history)</th></tr>
+                <tr><td>16 Aug 2021</td><td>Connector part saved; the three FlashPrint print jobs saved.</td></tr>
+                <tr><td>17 to 19 Aug 2021</td><td>Arm links, camera mount, joiner and base parts last saved.</td></tr>
+                <tr><td>9 Sep 2021</td><td>Top-level assembly last saved.</td></tr>
+                <tr><td>2 Jul 2022</td><td>Files published to GitHub.</td></tr>
+              </table>
+            </div>
+
+            <h3 id="status">Status</h3>
             <p>Finished, August to September 2021. It holds a Raspberry Pi camera module.</p>
             <h3>My role</h3>
             <p>I designed and printed it.</p>
+            <h3>Files and tools</h3>
+            <ul>
+              <li>SolidWorks: one assembly (<code>Ruka_V1.SLDASM</code>) and seven part files.</li>
+              <li>Eight STL exports, one per printed part.</li>
+              <li>Three FlashPrint project files for the print jobs.</li>
+              <li>The files are in the GitHub repository linked at the top of the page.</li>
+            </ul>
           </div>
         </div>
 

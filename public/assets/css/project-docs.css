@@ -1,0 +1,32 @@
+/* Shared styles for the long-form documentation block on project detail pages. */
+.project-docs { padding-top: 10px; color: #272829; }
+.project-docs h3 { font-size: 22px; font-weight: 700; margin: 44px 0 12px; color: #173b6c; padding-bottom: 8px; border-bottom: 2px solid #e6ecf2; }
+.project-docs h4 { font-size: 17px; font-weight: 700; margin: 26px 0 8px; color: #173b6c; }
+.project-docs p, .project-docs li { line-height: 1.75; }
+.project-docs p { margin: 0 0 14px; max-width: 105ch; }
+.project-docs ul, .project-docs ol { padding-left: 22px; margin: 0 0 14px; max-width: 105ch; }
+.project-docs table { width: 100%; margin: 10px 0 18px; border-collapse: collapse; font-size: 15px; }
+.project-docs th, .project-docs td { padding: 7px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
+.project-docs th { background: #f5f8fd; color: #173b6c; font-weight: 700; }
+.project-docs .table-wrap { overflow-x: auto; }
+.project-docs figure { margin: 22px 0 26px; text-align: center; }
+.project-docs figure img, .project-docs figure svg, .project-docs figure video { max-width: 100%; height: auto; border: 1px solid #e6ecf2; border-radius: 6px; background: #fff; }
+.project-docs figure.wide img, .project-docs figure.wide svg { width: 100%; max-width: 900px; }
+.project-docs figure.narrow img, .project-docs figure.narrow svg, .project-docs figure.narrow video { max-width: min(100%, 520px); }
+.project-docs figcaption { font-size: 14px; color: #5a6570; margin-top: 8px; line-height: 1.5; }
+.project-docs .fig-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; align-items: start; margin: 22px 0 26px; }
+.project-docs .fig-row figure { margin: 0; }
+.project-docs .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 18px 0 24px; }
+.project-docs .stat { background: #f5f8fd; border-radius: 8px; padding: 14px 16px; }
+.project-docs .stat b { display: block; font-size: 24px; color: #149ddd; font-family: "Raleway", sans-serif; }
+.project-docs .stat span { font-size: 13px; color: #5a6570; }
+.project-docs .note { background: #f5f8fd; border-left: 4px solid #149ddd; padding: 12px 16px; margin: 16px 0 20px; border-radius: 0 6px 6px 0; max-width: 105ch; }
+.project-docs pre { background: #0f1b2d; color: #e6edf5; padding: 14px 16px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; margin: 12px 0 20px; }
+.project-docs code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 0.92em; }
+.project-docs p code, .project-docs li code, .project-docs td code { background: #eef3f9; padding: 1px 5px; border-radius: 4px; }
+.project-docs .toc { background: #f5f8fd; border-radius: 8px; padding: 14px 18px; margin: 8px 0 8px; }
+.project-docs .toc b { color: #173b6c; }
+.project-docs .toc ol { margin: 8px 0 0; columns: 2; column-gap: 32px; }
+.project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
+.project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
+@media (max-width: 640px) { .project-docs .toc ol { columns: 1; } .project-docs h3 { font-size: 20px; } }

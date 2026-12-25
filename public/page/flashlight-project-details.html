@@ -28,17 +28,8 @@
 
   <!-- Template Main CSS File -->
   <link href="../assets/css/style.css" rel="stylesheet">
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
 
-  <style>
-    .project-docs { padding-top: 10px; }
-    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
-    .project-docs p, .project-docs li { line-height: 1.75; }
-    .project-docs ul { padding-left: 20px; }
-    .project-docs table { width: 100%; margin: 10px 0 0; }
-    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
-    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
-    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
-  </style>
   <style>
     .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
     .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
@@ -104,26 +95,349 @@
 
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
-            <h3>What it is</h3>
+            <div class="toc">
+              <b>Contents</b>
+              <ol>
+                <li><a href="#what">What it is</a></li>
+                <li><a href="#numbers">Key numbers</a></li>
+                <li><a href="#requirements">Requirements</a></li>
+                <li><a href="#architecture">How it works</a></li>
+                <li><a href="#circuit">Circuit design</a></li>
+                <li><a href="#calcs">Design calculations</a></li>
+                <li><a href="#model">Loop model in MATLAB</a></li>
+                <li><a href="#bench">Bench build and bring-up</a></li>
+                <li><a href="#results">Measurements</a></li>
+                <li><a href="#switch">Silicon against GaN</a></li>
+                <li><a href="#flash">Flash supply extension</a></li>
+                <li><a href="#boards">The boards around it</a></li>
+                <li><a href="#timeline">Timeline</a></li>
+                <li><a href="#status">Status</a></li>
+                <li><a href="#role">My role and credits</a></li>
+              </ol>
+            </div>
+
+            <h3 id="what">What it is</h3>
             <p>The goal is a handheld flashlight around a Cree XHP50.3 LED. The finished part is the power converter: it takes 3 V, the voltage of two alkaline cells, up to about 6 to 6.5 V and regulates the LED current.</p>
-            <h3>How it works</h3>
+            <p>The converter is a boost converter, a switching circuit that stores energy in an inductor and releases it at a higher voltage than the input. It regulates current instead of voltage, because the brightness of an LED follows its current. Every block in the control loop is an analog part on a breadboard: op-amps, a comparator and a gate driver. There is no microcontroller in the loop, so every internal signal can be probed with an oscilloscope.</p>
+            <p>The repository holds two threads of work. The first is this converter, which is finished and documented in my final report for MIT 6.2222 (dated December 9th, 2025), including the graduate extension. The second is a set of product boards that are still in progress: an STM32 controller with shake-to-wake, a USB-PD charger board and an integrated board.</p>
+            <p>The discrete design came out of earlier work. I had designed two test boards around commercial boost LED driver ICs, the TPS61169 and the TPS61500. My report records that they could not deliver enough current to fully drive the XHP50.3, which is why the report design measures the LED current with a shunt resistor and regulates it directly.</p>
+
+            <h3 id="numbers">Key numbers</h3>
+            <div class="stats">
+              <div class="stat"><b>3 V</b><span>input, two alkaline cells (bench supply in testing)</span></div>
+              <div class="stat"><b>6 to 6.5 V</b><span>output at the LED</span></div>
+              <div class="stat"><b>about 1 A</b><span>regulated LED current measured on the bench</span></div>
+              <div class="stat"><b>100 kHz</b><span>nominal switching frequency</span></div>
+              <div class="stat"><b>22 µH, 120 µF</b><span>inductor and output capacitor</span></div>
+              <div class="stat"><b>0.2 Ω</b><span>current-sense shunt</span></div>
+            </div>
+
+            <h3 id="requirements">Requirements</h3>
+            <p>These are the targets I set in the report before choosing parts.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Requirement</th><th>Target</th></tr>
+                <tr><td>Supply</td><td>A single 3 V rail standing in for a fresh pair of alkaline cells, with no regulator ahead of the converter</td></tr>
+                <tr><td>Load</td><td>Cree XHP50.3 in its 6 V configuration, driven near 1 to 1.5 A, with a hard ceiling around 2 A against the LED's 3 A maximum rating</td></tr>
+                <tr><td>Output voltage</td><td>Roughly 6 to 6.5 V</td></tr>
+                <tr><td>Conduction mode</td><td>Continuous conduction (the inductor current never falls to zero) in the main operating region</td></tr>
+                <tr><td>LED current ripple</td><td>Below about 10% of the DC level</td></tr>
+                <tr><td>Loop crossover</td><td>Below both the right-half-plane zero of the boost stage and one tenth of the switching frequency, with at least 45 to 60° of phase margin</td></tr>
+                <tr><td>Setpoint steps</td><td>Settle without sustained oscillation and with limited overshoot</td></tr>
+                <tr><td>Test access</td><td>Probe points on the sense output, the setpoint, the triangle wave, the control voltage and the switch node</td></tr>
+              </table>
+            </div>
+
+            <h3 id="architecture">How it works</h3>
+            <p>The loop has a power path and a signal path. The power path carries amps from the 3 V input through the inductor to the LED. The signal path measures the LED current, compares it with the setpoint and adjusts the fraction of each switching period for which the switch is on (the duty cycle).</p>
+            <figure class="wide">
+              <svg viewBox="0 0 820 310" role="img" aria-label="Block diagram of the LED current control loop" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif" font-size="12">
+                <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="820" height="310" fill="#fff"/>
+                <g fill="#f5f8fd" stroke="#173b6c" stroke-width="1.4">
+                  <rect x="8" y="44" width="110" height="58" rx="6"/>
+                  <circle cx="158" cy="73" r="13" fill="#fff"/>
+                  <rect x="198" y="44" width="118" height="58" rx="6"/>
+                  <rect x="356" y="44" width="118" height="58" rx="6"/>
+                  <rect x="514" y="44" width="118" height="58" rx="6"/>
+                  <rect x="198" y="204" width="118" height="58" rx="6"/>
+                  <rect x="356" y="204" width="118" height="58" rx="6"/>
+                  <rect x="514" y="204" width="118" height="58" rx="6"/>
+                </g>
+                <g fill="#e8f5fc" stroke="#149ddd" stroke-width="1.6">
+                  <rect x="668" y="44" width="146" height="58" rx="6"/>
+                  <rect x="668" y="204" width="146" height="58" rx="6"/>
+                </g>
+                <g fill="#272829" text-anchor="middle">
+                  <text x="63" y="66" font-weight="700" fill="#173b6c">Setpoint</text><text x="63" y="82">pot and divider</text><text x="63" y="96" font-size="11">0 to 1 V</text>
+                  <text x="158" y="78" font-size="15" font-weight="700" fill="#173b6c">Σ</text>
+                  <text x="257" y="66" font-weight="700" fill="#173b6c">PI controller</text><text x="257" y="82">LM358</text><text x="257" y="96" font-size="11">10 kΩ, 680 Ω, 10 µF</text>
+                  <text x="415" y="66" font-weight="700" fill="#173b6c">PWM comparator</text><text x="415" y="82">LM311</text><text x="415" y="96" font-size="11">with hysteresis</text>
+                  <text x="573" y="66" font-weight="700" fill="#173b6c">Gate driver</text><text x="573" y="82">IR2125</text><text x="573" y="96" font-size="11">12 V supply</text>
+                  <text x="741" y="66" font-weight="700" fill="#173b6c">Boost power stage</text><text x="741" y="82">22 µH, switch, diode</text><text x="741" y="96" font-size="11">120 µF output capacitor</text>
+                  <text x="741" y="230" font-weight="700" fill="#173b6c">LED</text><text x="741" y="246">Cree XHP50.3 (6 V)</text>
+                  <text x="573" y="230" font-weight="700" fill="#173b6c">Shunt</text><text x="573" y="246">0.2 Ω to ground</text>
+                  <text x="415" y="226" font-weight="700" fill="#173b6c">Sense amplifier</text><text x="415" y="242">LM358</text><text x="415" y="256" font-size="11">with RC filter</text>
+                  <text x="257" y="226" font-weight="700" fill="#173b6c">Triangle</text><text x="257" y="242">LM358</text><text x="257" y="256" font-size="11">about 100 kHz</text>
+                </g>
+                <g stroke="#173b6c" stroke-width="1.6" fill="none" marker-end="url(#fa)">
+                  <path d="M118 73H144"/><path d="M171 73H197"/><path d="M316 73H355"/><path d="M474 73H513"/><path d="M632 73H667"/>
+                  <path d="M741 102V203"/><path d="M668 233H633"/><path d="M514 233H475"/>
+                  <path d="M415 262V292H158V87"/>
+                  <path d="M257 204V156H390V103"/>
+                </g>
+                <g fill="#5a6570" font-size="11" text-anchor="middle">
+                  <text x="131" y="36">Vset</text><text x="184" y="36">error</text><text x="336" y="36">Vctrl</text><text x="494" y="36">PWM</text><text x="650" y="36">gate</text>
+                  <text x="778" y="156">LED current</text><text x="290" y="286">Vmeas, 0 to 1 V</text><text x="324" y="150">Vtri, 0 to 1 V</text>
+                  <text x="146" y="100" font-size="13">−</text>
+                  <text x="741" y="16">3 V in</text>
+                </g>
+                <path d="M741 22V43" stroke="#149ddd" stroke-width="1.6" fill="none" marker-end="url(#fa)"/>
+              </svg>
+              <figcaption>The current loop as I built it. Blue boxes carry the LED current; the others are small-signal blocks. Drawn for this page from the report's block descriptions.</figcaption>
+            </figure>
             <ul>
               <li><strong>Power stage:</strong> a non-synchronous boost converter with a 22 µH inductor, a low-side switch, a Schottky rectifier and a 120 µF output capacitor, switching at about 100 kHz. The LED returns to ground through a 0.2 Ω shunt.</li>
               <li><strong>Control loop:</strong> an LM358 amplifies the shunt voltage, a second LM358 stage is the PI controller, and a third generates a triangle wave. An LM311 comparator compares the two to make the PWM signal, and an IR2125 gate driver drives the switch.</li>
               <li><strong>Switch comparison:</strong> the same power stage was run with a silicon MOSFET (RFD3055LESM) and a GaN FET (GAN041-650WSBQ).</li>
               <li>A MATLAB state-space model of the converter and the PI loop predicts the loop response.</li>
             </ul>
-            <h3>Status</h3>
+            <p>A PI controller is a proportional-integral controller: its output is a gain times the error plus the running integral of the error, so the steady-state error is driven to zero. PWM is pulse-width modulation: the comparator output is high whenever the control voltage is above the triangle wave, so a higher control voltage gives a wider pulse.</p>
+
+            <h3 id="circuit">Circuit design</h3>
+            <figure class="wide">
+              <img src="../assets/img/projects/flashlight/control_loop_schematic.png" alt="Simulation schematic of the boost converter and its analog control loop" loading="lazy">
+              <figcaption>The converter and control loop as I drew them in a circuit simulator for the report (Figure 3 of the report). Left to right: power stage and shunt, sense amplifier, PI stage with the setpoint divider below it, the comparator with the triangle generator below it, and the output stage that returns the duty signal D to the switch.</figcaption>
+            </figure>
+            <h4>Power stage</h4>
+            <p>The inductor sits in series with the 3 V input. While the low-side switch is on, the inductor is connected across the input and its current ramps up. When the switch turns off, the inductor current flows through the Schottky diode into the output capacitor and the LED. The LED and the 0.2 Ω shunt are in series, so the shunt voltage is a direct measure of LED current.</p>
+            <h4>Current sense and setpoint</h4>
+            <p>With LED current between 0 and 2 A the shunt voltage spans 0 to 0.4 V. An LM358 amplifier turns that into a ground-referenced signal, <code>Vmeas</code>, scaled so that the working current range maps onto 0 to 1 V. The setpoint comes from a potentiometer across the 3 V rail followed by a divider of about one third, which also gives 0 to 1 V, and an LM358 buffer. In the simulation schematic the divider is 47 kΩ over 22 kΩ. When the loop is settled <code>Vmeas</code> equals <code>Vset</code>, so the LED current is the setpoint voltage divided by the sense gain.</p>
+            <h4>PI stage, modulator and gate drive</h4>
+            <p>The PI stage is an LM358 with a 10 kΩ input resistor and a 680 Ω resistor in series with 10 µF in its feedback path. These are the values in both the simulation schematic and the MATLAB model. Its output, <code>Vctrl</code>, goes to the LM311 comparator, which compares it against a 0 to 1 V triangle wave near 100 kHz. The simulation schematic draws the output stage as a transistor pair. On the bench the gate of the switch is driven by an IR2125 gate driver, which I ran from a separate 12 V supply so that the GaN FET turns on fully.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Part</th><th>Role</th><th>Why, as recorded in the report</th></tr>
+                <tr><td>Cree XHP50.3, 6 V</td><td>Load</td><td>Typical forward voltage 5.6 to 6.2 V at 1.4 A and a 3 A continuous rating</td></tr>
+                <tr><td>22 µH inductor</td><td>Energy storage</td><td>Sized from the 20% ripple rule in the calculations below</td></tr>
+                <tr><td>120 µF output capacitor</td><td>Output filter</td><td>Keeps output ripple to tens of millivolts</td></tr>
+                <tr><td>0.2 Ω shunt</td><td>Current sense</td><td>Gives a large sense signal; 0.45 to 0.8 W at 1.5 to 2 A, acceptable for a 1 W resistor over short lab runs</td></tr>
+                <tr><td>LM358 (three stages)</td><td>Sense amplifier, PI controller, triangle generator</td><td>Run from the same 3 V rail as the power stage</td></tr>
+                <tr><td>LM311</td><td>PWM comparator</td><td>Compares <code>Vctrl</code> with the triangle; a positive-feedback resistor adds hysteresis</td></tr>
+                <tr><td>IR2125</td><td>Gate driver</td><td>Chosen with an external 12 V supply to give the GaN FET enough gate voltage</td></tr>
+                <tr><td>RFD3055LESM</td><td>Silicon switch</td><td>About 107 mΩ on-resistance at 5 V gate drive, 11.3 nC gate charge</td></tr>
+                <tr><td>GAN041-650WSBQ</td><td>GaN switch</td><td>About 41 mΩ on-resistance (35 mΩ typical) and faster edges</td></tr>
+              </table>
+            </div>
+
+            <h3 id="calcs">Design calculations</h3>
+            <p>These are the calculations from the report's design chapter, with the numbers I used.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Quantity</th><th>Formula</th><th>Values</th><th>Result</th></tr>
+                <tr><td>Duty cycle</td><td>D = 1 − V<sub>in</sub> / V<sub>out</sub></td><td>3 V, 6.2 V</td><td>0.52</td></tr>
+                <tr><td>Output power</td><td>P = V<sub>out</sub> · I<sub>out</sub></td><td>6.2 V, 1.5 A</td><td>9.3 W</td></tr>
+                <tr><td>Average inductor current</td><td>I<sub>L</sub> = V<sub>out</sub> · I<sub>out</sub> / (η · V<sub>in</sub>)</td><td>η = 0.8</td><td>3.9 A</td></tr>
+                <tr><td>Inductor ripple</td><td>ΔI<sub>L</sub> = V<sub>in</sub> · D / (L · f<sub>sw</sub>)</td><td>22 µH, 100 kHz</td><td>0.7 A, about 18% of I<sub>L</sub></td></tr>
+                <tr><td>Minimum inductance</td><td>L ≥ V<sub>in</sub> · D / (ρ · f<sub>sw</sub> · I<sub>L</sub>)</td><td>ρ = 0.2 ripple fraction</td><td>about 20 µH, so 22 µH</td></tr>
+                <tr><td>Output ripple</td><td>ΔV<sub>out</sub> ≈ I<sub>out</sub> · D / (C<sub>out</sub> · f<sub>sw</sub>)</td><td>1.5 A, 120 µF</td><td>about 65 mV</td></tr>
+                <tr><td>Shunt dissipation</td><td>P<sub>s</sub> = I<sub>out</sub>² · R<sub>s</sub></td><td>1.5 to 2 A, 0.2 Ω</td><td>0.45 to 0.8 W</td></tr>
+              </table>
+            </div>
+            <p class="note">The report quotes the minimum inductance as about 18 µH. Putting the report's own values into its formula gives 20 µH. The 22 µH part satisfies both figures.</p>
+            <h4>Small-signal behaviour</h4>
+            <p>A boost converter in continuous conduction has two features that limit how fast the loop can be made. The inductor and output capacitor form a resonance, and the stage has a right-half-plane zero: when the duty cycle steps up, the output first dips, because the switch spends more time charging the inductor and less time delivering current. Both are standard results for this topology, and I took the expressions from the Texas Instruments application reports cited in the credits.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Quantity</th><th>Formula</th><th>With the MATLAB model's values (6 V, 1 A, D = 0.5)</th></tr>
+                <tr><td>Equivalent load</td><td>R<sub>load</sub> = V<sub>out</sub> / I<sub>out</sub></td><td>6 Ω</td></tr>
+                <tr><td>LC resonance</td><td>f<sub>0</sub> = (1 − D) / (2π · √(L · C))</td><td>about 1.5 kHz</td></tr>
+                <tr><td>Quality factor</td><td>Q = (1 − D) · R<sub>load</sub> / √(L / C)</td><td>about 7</td></tr>
+                <tr><td>Right-half-plane zero</td><td>f<sub>rhp</sub> = R<sub>load</sub> · (1 − D)² / (2π · L)</td><td>about 10.9 kHz</td></tr>
+              </table>
+            </div>
+            <p>The design rule I followed from those reports is to keep the loop crossover well below the right-half-plane zero, typically at one fifth of it or lower.</p>
+
+            <h3 id="model">Loop model in MATLAB</h3>
+            <p>The script <code>analysis/sim/boost_transfer.m</code> builds the averaged model of the converter and closes the PI loop around it. The state vector is the inductor current and the capacitor voltage. The script writes one state matrix for the switch-on interval and one for the switch-off interval, averages them by duty cycle, and adds the duty perturbation input. A third state holds the PI integrator.</p>
+<pre><code>% Duty-averaged A
+A = D*A1 + (1-D)*A2;
+
+% Duty perturbation input (Erickson/Maksimovic form)
+Bd = [ V_o / L;
+      -I_L / C ];
+
+% States: [ x ; z ], x = [iL; vC], z = integrator state
+A_cl = [A - Bd*Kp*K_pwm*C_vsense,  Bd*Ki*K_pwm;
+        -C_vsense,                0              ];</code></pre>
+            <p>The model uses the hardware values: 3 V in, 6 V and 1 A nominal out, 22 µH, 120 µF, a 0.2 Ω shunt and a sense gain of 4, so that 0 to 1.25 A maps to 0 to 1 V. The PI gains follow from the resistor and capacitor values as K<sub>p</sub> = R<sub>f</sub> / R<sub>in</sub> = 0.068 and K<sub>i</sub> = 1 / (R<sub>in</sub> · C<sub>f</sub>) = 10 per second. The PWM gain is normalised to 1 because the triangle and the control voltage share the same 0 to 1 V range.</p>
+                          <figure class="wide">
+                <img src="../assets/img/projects/flashlight/model_bode.png" alt="Bode plot of the closed-loop transfer from setpoint to LED current" loading="lazy">
+                <figcaption>Closed-loop frequency response from setpoint to LED current, from the MATLAB script. The peak near 10<sup>4</sup> rad/s is the LC resonance of the power stage.</figcaption>
+              </figure>
+              <figure class="wide">
+                <img src="../assets/img/projects/flashlight/model_step.png" alt="Simulated response to a setpoint step" loading="lazy">
+                <figcaption>Simulated response with the setpoint stepping to 0.7 V. The sensed voltage settles on the setpoint and the LED current settles at 0.875 A, which is 0.7 V times the 1.25 A/V scale.</figcaption>
+              </figure>
+            <p>In the simulated step the sensed voltage rises to the setpoint without overshoot. The time axis of the plot runs to 1000 ms and the response has settled by roughly 300 ms.</p>
+
+            <h3 id="bench">Bench build and bring-up</h3>
+            <figure>
+              <img src="../assets/img/projects/flashlight/bench_setup.jpg" alt="The converter built on a breadboard" loading="lazy">
+              <figcaption>The prototype on a breadboard. The toroidal inductor is on the left.</figcaption>
+            </figure>
+            <p>I built the prototype on a breadboard. The inductor, diode and switch are clustered together with short ground returns for the input and output capacitors, to keep the loops that carry fast-changing current small. The shunt has its own short sense connections to the amplifier so that wiring resistance does not add to the reading. A bench supply provided the 3 V input, and all waveforms were taken with a digital oscilloscope and 10× probes.</p>
+            <p>I brought the circuit up in stages before closing the loop:</p>
+            <ol>
+              <li>Ran the boost stage open-loop at about 100 kHz with a fixed duty cycle and checked the duty-to-voltage relation and the switch-node waveform.</li>
+              <li>Checked the triangle generator and the comparator on their own for clean PWM.</li>
+              <li>Checked the DC transfer of the sense path and the setpoint path, so that both span 0 to 1 V over the intended current range.</li>
+              <li>Closed the PI loop around the current sense.</li>
+            </ol>
+            <p>Three problems came up during bring-up, and the report records the fix for each.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Problem</th><th>Fix</th></tr>
+                <tr><td>Switching noise coupled into the input of the sense amplifier and made the PWM jitter</td><td>An RC low-pass filter (100 Ω, 1 nF) at the amplifier input, and separating power ground from signal ground</td></tr>
+                <tr><td>The comparator triggered several times at the noisy peaks of the triangle wave</td><td>A positive-feedback resistor on the LM311 for a small amount of hysteresis</td></tr>
+                <tr><td>The GaN FET needs enough gate voltage to turn on fully without exceeding its gate rating</td><td>A dedicated IR2125 gate driver on an external 12 V supply</td></tr>
+              </table>
+            </div>
+
+            <h3 id="results">Measurements</h3>
             <ul>
               <li>Built on a breadboard and measured: the loop is closed and stable at about 1 A of LED current from a 3 V input, with 6 to 6.5 V at the output.</li>
               <li>The measured duty cycle is about 0.5, against 0.52 predicted.</li>
+              <li>Output voltage ripple is tens of millivolts.</li>
+              <li>For a setpoint step made by turning the potentiometer, the sensed voltage tracks the setpoint with a small steady-state error, and I saw no sustained ringing or oscillation at half the switching frequency.</li>
+            </ul>
+            <figure>
+              <img src="../assets/img/projects/flashlight/scope_pwm_ramp.png" alt="Oscilloscope capture of the triangle wave and the control voltage" loading="lazy">
+              <figcaption>The two inputs of the PWM comparator. Yellow is the triangle wave and blue is the PI output <code>Vctrl</code>, both at 500 mV per division and 10 µs per division. The scope reads 116 kHz for the triangle.</figcaption>
+            </figure>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/flashlight/scope_gate_si.png" alt="Gate waveform with the silicon MOSFET" loading="lazy">
+                <figcaption>Gate waveform with the silicon MOSFET: 2.70 V top level, 90.9 kHz.</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/flashlight/scope_gate_gan.png" alt="Gate waveform with the GaN FET" loading="lazy">
+                <figcaption>Gate waveform with the GaN FET through the IR2125: 11.5 V top level, 84.0 kHz.</figcaption>
+              </figure>
+            </div>
+            <p>The duty cycle of about 0.5 is the figure in the report. The two gate captures above show narrower pulses than that, and the report does not record the operating point at which each one was taken. The frequencies read by the scope, between 84 and 116 kHz across the three captures, sit around the 100 kHz design value.</p>
+            <h4>Thermal</h4>
+            <figure class="narrow">
+              <img src="../assets/img/projects/flashlight/thermal.jpg" alt="Thermal image of the running LED" loading="lazy">
+              <figcaption>Thermal image of the running LED. The colour bar on this image is labelled in °F and I do not read a temperature from it here.</figcaption>
+            </figure>
+            <p>The report gives the LED case temperature as settling near 70 °C at the operating point. The LED dissipates roughly 10 W at full brightness, and the XHP50.3 is rated to a junction temperature of 150 °C, so the report's target is to stay well below 100 °C. On the bench the shunt ran warm.</p>
+
+            <h3 id="switch">Silicon against GaN</h3>
+            <p>I ran the same power stage with a silicon MOSFET and with a gallium nitride (GaN) FET. The report estimates the loss in each switch at the design point (D = 0.52, 3.9 A average inductor current, 100 kHz) from two terms.</p>
+            <ul>
+              <li>Conduction loss: P<sub>cond</sub> ≈ D · I<sub>L</sub>² · R<sub>ds,on</sub></li>
+              <li>Switching loss: P<sub>sw</sub> ≈ 0.5 · V<sub>in</sub> · I<sub>L</sub> · (t<sub>r</sub> + t<sub>f</sub>) · f<sub>sw</sub>, with about 144 ns of total edge time for the silicon part and about 31 ns for the GaN part</li>
+            </ul>
+            <figure class="wide">
+              <svg viewBox="0 0 760 190" role="img" aria-label="Bar chart of estimated switch losses for the silicon MOSFET and the GaN FET" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif" font-size="12">
+                <rect width="760" height="190" fill="#fff"/>
+                <g stroke="#e6ecf2">
+                  <line x1="150" y1="20" x2="150" y2="140"/><line x1="260" y1="20" x2="260" y2="140"/><line x1="370" y1="20" x2="370" y2="140"/><line x1="480" y1="20" x2="480" y2="140"/><line x1="590" y1="20" x2="590" y2="140"/><line x1="700" y1="20" x2="700" y2="140"/>
+                </g>
+                <g fill="#272829" text-anchor="middle">
+                  <text x="150" y="156">0</text><text x="260" y="156">0.2 W</text><text x="370" y="156">0.4 W</text><text x="480" y="156">0.6 W</text><text x="590" y="156">0.8 W</text><text x="700" y="156">1.0 W</text>
+                </g>
+                <g fill="#272829" text-anchor="end"><text x="140" y="56">Silicon</text><text x="140" y="70" font-size="11" fill="#5a6570">RFD3055LESM</text><text x="140" y="106">GaN</text><text x="140" y="120" font-size="11" fill="#5a6570">GAN041-650WSBQ</text></g>
+                <rect x="150" y="40" width="467.5" height="32" fill="#173b6c"/>
+                <rect x="619.5" y="40" width="46.2" height="32" fill="#149ddd"/>
+                <rect x="150" y="90" width="176" height="32" fill="#173b6c"/>
+                <rect x="328" y="90" width="9.9" height="32" fill="#149ddd"/>
+                <g fill="#fff"><text x="160" y="61">conduction 0.85 W</text><text x="160" y="111">conduction 0.32 W</text></g>
+                <g fill="#272829"><text x="672" y="54">+ 84 mW</text><text x="672" y="68" font-size="11" fill="#5a6570">0.93 W</text><text x="344" y="104">+ 18 mW switching</text><text x="344" y="118" font-size="11" fill="#5a6570">0.34 W total</text></g>
+                <g font-size="11" fill="#272829"><rect x="150" y="170" width="12" height="10" fill="#173b6c"/><text x="168" y="179">Conduction loss</text><rect x="290" y="170" width="12" height="10" fill="#149ddd"/><text x="308" y="179">Switching loss</text></g>
+              </svg>
+              <figcaption>Estimated switch loss at the design point, from the report's loss formulas and its datasheet values. These are calculated estimates, not measurements.</figcaption>
+            </figure>
+            <p>At 100 kHz both devices are dominated by conduction loss, and the estimate for the GaN part is less than half of the silicon one. On the bench both switches brought the converter to the same operating point. With the GaN FET the switch-node edges were faster and the device ran cooler over a run of several minutes.</p>
+
+            <h3 id="flash">Flash supply extension</h3>
+            <p>For the graduate extension of the class I added a second small supply that produces short, brighter flashes. A switched-capacitor network (a charge pump, which raises voltage by moving charge between capacitors instead of using an inductor) runs from the same 3 V input and charges a storage capacitor to about 10 V through four pumping stages. A MOSFET then connects the storage capacitor to the LED through a series resistor.</p>
+            <figure class="wide">
+              <img src="../assets/img/projects/flashlight/flash_quadrupler_schematic.png" alt="Simulation schematic of the switched-capacitor flash supply" loading="lazy">
+              <figcaption>The flash supply in the circuit simulator (Figure 4 of the report). The oscillator at the top left drives the capacitor chain; the timer blocks at the bottom drive the flash MOSFET.</figcaption>
+            </figure>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Quantity</th><th>Formula</th><th>Values</th><th>Result</th></tr>
+                <tr><td>Energy per flash</td><td>E = ½ · C · (V<sub>hi</sub>² − V<sub>lo</sub>²)</td><td>1000 µF, 10 V, 8 V</td><td>18 mJ</td></tr>
+                <tr><td>Peak LED current</td><td>I<sub>pk</sub> ≈ (V<sub>hi</sub> − V<sub>LED</sub>) / R</td><td>10 V, 6 V, 1 Ω</td><td>about 4 A</td></tr>
+                <tr><td>Decay time constant</td><td>τ ≈ R · C</td><td>1 Ω, 1000 µF</td><td>about 1 ms</td></tr>
+                <tr><td>Flashes before recharge</td><td>N &lt; (V<sub>hi</sub> − V<sub>min</sub>) · C / (I<sub>avg</sub> · t<sub>p</sub>)</td><td>8 V minimum, 3 A average, 0.3 ms pulse</td><td>2.2, so two flashes</td></tr>
+              </table>
+            </div>
+            <p>The charge pump can supply only a small average current from the 3 V input, so the storage capacitor recharges slowly between flashes.</p>
+
+            <h3 id="boards">The boards around it</h3>
+            <p>The converter in the report is a breadboard circuit. The repository also holds the KiCad boards I designed for the flashlight as a product. KiCad is an open-source PCB design tool.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Board</th><th>What it is</th><th>Key parts</th><th>State</th></tr>
+                <tr><td><code>flashlight-boost-dev</code></td><td>First boost LED driver test board</td><td>TPS61169, NSR0240 Schottky, 4.7 µH inductor</td><td>2 layers, routed, with fabrication files</td></tr>
+                <tr><td><code>flashlight-boost-dev-2</code></td><td>Higher-power boost test board</td><td>TPS61500, 10 µH inductor, 3 A Schottky</td><td>2 layers, routed, with fabrication files</td></tr>
+                <tr><td><code>flashlight-stm32-dev</code></td><td>"STM32L151C8 Battery Dev Board" for controller and charging bring-up</td><td>STM32L151C8, BQ25185 charger and power path, MMA8452Q accelerometer, MCP1703A regulators, USB-C</td><td>6 layers, routed, with fabrication files</td></tr>
+                <tr><td><code>flashlight-power-input-dev</code></td><td>USB Power Delivery input and charger module</td><td>CYPD3177 USB-PD sink, BQ25792 charger</td><td>4 layers, routed; fabrication outputs need regenerating</td></tr>
+                <tr><td><code>flashlight-full-v1-1</code></td><td>Integrated flashlight</td><td>STM32F070F6P, the LM358, LM311 and IR2125 current loop, BQ25185, BQ27220 fuel gauge, MMA8452Q, TMP102</td><td>Schematic only, not laid out</td></tr>
+              </table>
+            </div>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/flashlight/boost_dev_render.png" alt="Render of the TPS61169 test board">
+                <figcaption>The TPS61169 test board.</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/flashlight/boost_dev_2_render.png" alt="Render of the TPS61500 test board">
+                <figcaption>The TPS61500 test board.</figcaption>
+              </figure>
+            </div>
+            <figure class="wide">
+              <img src="../assets/img/projects/flashlight/stm32_dev_render.jpg" alt="Render of the STM32 battery development board">
+              <figcaption>The STM32L151C8 battery development board, top side, rendered from the KiCad layout.</figcaption>
+            </figure>
+            <p>The firmware in the repository is a proof of concept of about 100 lines for the STM32 board, built with PlatformIO. It sets up the transient (shake) detector in the MMA8452Q accelerometer over I²C, a two-wire serial bus. The accelerometer interrupt wakes the microcontroller from deep sleep, and a shake toggles an output pin.</p>
+
+            <h3 id="timeline">Timeline</h3>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Date</th><th>Event</th><th>Source</th></tr>
+                <tr><td>February 2025</td><td>Schematics for the TPS61169 test board and the STM32 development board; first commit on February 16</td><td>Schematic title blocks, git log</td></tr>
+                <tr><td>April 2025</td><td>A commit titled "jlc result" (April 1), firmware added (April 3), integrated board schematic started (April 20 to 26)</td><td>Git log</td></tr>
+                <tr><td>October 28, 2025</td><td>Project proposal for the discrete converter</td><td>Proposal</td></tr>
+                <tr><td>December 9, 2025</td><td>Final report</td><td>Final report</td></tr>
+                <tr><td>September 30, 2026</td><td>Repository reorganised, with the power-input board and the report added</td><td>Git log</td></tr>
+              </table>
+            </div>
+
+            <h3 id="status">Status</h3>
+            <ul>
+              <li>Built on a breadboard and measured: the loop is closed and stable at about 1 A of LED current from a 3 V input, with 6 to 6.5 V at the output.</li>
               <li>The LED case settles near 70 °C at the operating point. Both switches reach the same operating point, and the GaN FET runs cooler.</li>
               <li>The product boards (an STM32 controller with shake-to-wake, a USB-PD charger board and an integrated board) are in progress.</li>
+              <li>The integrated board still needs layout, and the firmware still needs brightness control, battery reporting and thermal limiting.</li>
+              <li>The report lists the next steps for the converter itself: a PCB implementation, current-mode control with slope compensation, and more systematic efficiency and transient measurements.</li>
             </ul>
-            <h3>My role</h3>
-            <p>I designed, built and measured the converter and wrote the report.</p>
+
+            <h3 id="role">My role</h3>
+            <p>I designed, built and measured the converter and wrote the report. I also designed the KiCad boards; the development board schematics carry my name in their title blocks.</p>
             <h3>Credits</h3>
             <p>Final project for MIT 6.2222. The report draws on the Texas Instruments application notes it cites.</p>
+            <ul>
+              <li>S. W. Lee, "Practical Feedback Loop Analysis for Voltage-Mode Boost Converter" (SLVA633) and "Practical Feedback Loop Analysis for Current-Mode Boost Converter" (SLVA636), Texas Instruments, 2014.</li>
+              <li>The duty-perturbation form of the averaged model follows Erickson and Maksimovic, as noted in the MATLAB script.</li>
+              <li>The firmware was committed to the repository by Travis Ziegler. It uses the SparkFun MMA8452Q library and the STM32duino Low Power library.</li>
+            </ul>
+            <h3>Tools</h3>
+            <p>MATLAB with the Control System Toolbox for the model, a circuit simulator for the schematics, Typst for the report, KiCad for the boards, PlatformIO for the firmware and SolidWorks for the mechanical model.</p>
           </div>
         </div>
 

@@ -28,17 +28,8 @@
 
   <!-- Template Main CSS File -->
   <link href="../assets/css/style.css" rel="stylesheet">
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
 
-  <style>
-    .project-docs { padding-top: 10px; }
-    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
-    .project-docs p, .project-docs li { line-height: 1.75; }
-    .project-docs ul { padding-left: 20px; }
-    .project-docs table { width: 100%; margin: 10px 0 0; }
-    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
-    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
-    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
-  </style>
 </head>
 
 <body>
@@ -115,6 +106,33 @@
 
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
+
+            <div class="toc">
+              <b>Contents</b>
+              <ol>
+                <li><a href="#what">What it is</a></li>
+                <li><a href="#numbers">Key numbers</a></li>
+                <li><a href="#arch">System architecture</a></li>
+                <li><a href="#coil">The coil</a></li>
+                <li><a href="#driver">Coil driver board</a></li>
+                <li><a href="#wrist">Wrist board</a></li>
+                <li><a href="#firmware">Firmware</a></li>
+                <li><a href="#server">Server and web page</a></li>
+                <li><a href="#mech">Printed parts</a></li>
+                <li><a href="#calc">Design numbers worked out</a></li>
+                <li><a href="#test">Testing and results</a></li>
+                <li><a href="#timeline">Timeline</a></li>
+                <li><a href="#status">Status</a></li>
+                <li><a href="#role">My role</a></li>
+                <li><a href="#credits">Credits</a></li>
+                <li><a href="#files">Files and tools</a></li>
+              </ol>
+            </div>
+
+            <h3 id="what">What it is</h3>
+            <p>Nikolai is a wearable electromagnet. A hand-wound coil sits in the palm of a 3D-printed mount, a small power board switches battery current through it, and an ESP32 with a touchscreen on the forearm sets how hard the coil is driven. The same ESP32 watches the coil current and the coil temperature and shuts the coil off if either one passes a limit that the wearer has set. A small web server keeps those limits per user and stores a history of the sensor readings.</p>
+            <p>The project was built by a team of five for MIT 6.08 (Interconnected Embedded Systems) in spring 2022. The summary below is the short version; the sections after it go through each part at schematic and code level.</p>
+
             <h3>How it works</h3>
             <ul>
               <li>An ESP32 on the wrist sets coil power with 10 kHz PWM and shows a touchscreen interface.</li>
@@ -123,10 +141,380 @@
               <li>A small web server stores each user's safety limits and logs the sensor data.</li>
               <li>The coil is about 700 turns of 24 AWG magnet wire on a 3D-printed bobbin with a permalloy core.</li>
             </ul>
-            <h3>Status</h3>
+
+            <h3 id="numbers">Key numbers</h3>
+            <div class="stats">
+              <div class="stat"><b>~700</b><span>turns of 24 AWG wire on the coil</span></div>
+              <div class="stat"><b>10 kHz</b><span>coil PWM frequency, 8-bit duty</span></div>
+              <div class="stat"><b>145 W</b><span>coil power held for about 3 s in testing</span></div>
+              <div class="stat"><b>20 s</b><span>lock-out after a safety trip</span></div>
+              <div class="stat"><b>3</b><span>circuit boards designed (two driver versions, one wrist board)</span></div>
+              <div class="stat"><b>5</b><span>people on the team</span></div>
+            </div>
+            <p>Sources: the coil figures and the 145 W test come from the team's final report; the PWM settings and the 20 s lock-out are constants in the firmware (<code>GLOBAL_PWM_FREQ</code>, <code>GLOBAL_PWM_RES</code>, <code>E_PERIOD</code>).</p>
+
+            <h3 id="arch">System architecture</h3>
+            <p>The hardware is split across the arm. The battery and the power electronics sit away from the hand, the microcontroller and screen sit on the forearm and wrist, and only the coil with its temperature sensor is in the palm. A short cable carries five signals between the wrist board and the coil driver: 3.3 V, ground, the PWM command, the analog current reading and the temperature sensor's data line.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nikolai system block diagram" font-family="Open Sans, Arial, sans-serif">
+                <defs>
+                  <marker id="nk-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker>
+                </defs>
+                <rect width="760" height="430" fill="#fff"/>
+                <!-- battery -->
+                <rect x="20" y="40" width="130" height="70" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="85" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">3S LiPo battery</text>
+                <text x="85" y="90" text-anchor="middle" font-size="12" fill="#272829">"+12V" rail</text>
+                <!-- coil driver -->
+                <rect x="230" y="20" width="300" height="170" rx="8" fill="#fff" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="380" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Coil driver board</text>
+                <rect x="245" y="55" width="125" height="52" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                <text x="307" y="77" text-anchor="middle" font-size="12" fill="#272829">Gate driver</text>
+                <text x="307" y="94" text-anchor="middle" font-size="11" fill="#5a6570">MCP14A0304</text>
+                <rect x="390" y="55" width="125" height="52" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                <text x="452" y="77" text-anchor="middle" font-size="12" fill="#272829">SiC MOSFET</text>
+                <text x="452" y="94" text-anchor="middle" font-size="11" fill="#5a6570">C3M0065090J</text>
+                <rect x="390" y="122" width="125" height="52" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                <text x="452" y="144" text-anchor="middle" font-size="12" fill="#272829">Hall current sensor</text>
+                <text x="452" y="161" text-anchor="middle" font-size="11" fill="#5a6570">TMCS1107</text>
+                <line x1="370" y1="81" x2="388" y2="81" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr)"/>
+                <line x1="452" y1="107" x2="452" y2="120" stroke="#173b6c" stroke-width="1.5" marker-start="url(#nk-arr)" marker-end="url(#nk-arr)"/>
+                <!-- coil -->
+                <rect x="610" y="40" width="130" height="130" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="675" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Coil (palm)</text>
+                <text x="675" y="88" text-anchor="middle" font-size="12" fill="#272829">~700 turns</text>
+                <text x="675" y="106" text-anchor="middle" font-size="12" fill="#272829">permalloy core</text>
+                <text x="675" y="128" text-anchor="middle" font-size="12" fill="#272829">flyback diode</text>
+                <text x="675" y="146" text-anchor="middle" font-size="12" fill="#272829">DS18B20 sensor</text>
+                <!-- wrist -->
+                <rect x="230" y="260" width="300" height="150" rx="8" fill="#fff" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="380" y="282" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Wrist board</text>
+                <rect x="245" y="295" width="125" height="46" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                <text x="307" y="323" text-anchor="middle" font-size="12" fill="#272829">ESP32 dev board</text>
+                <rect x="390" y="295" width="125" height="46" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                <text x="452" y="315" text-anchor="middle" font-size="12" fill="#272829">ILI9341</text>
+                <text x="452" y="331" text-anchor="middle" font-size="12" fill="#272829">touchscreen</text>
+                <rect x="245" y="352" width="270" height="44" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                <text x="380" y="379" text-anchor="middle" font-size="12" fill="#272829">Switching regulator module, battery to 3.3 V</text>
+                <line x1="370" y1="318" x2="388" y2="318" stroke="#173b6c" stroke-width="1.5" marker-start="url(#nk-arr)" marker-end="url(#nk-arr)"/>
+                <!-- server -->
+                <rect x="610" y="280" width="130" height="110" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="675" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Server</text>
+                <text x="675" y="328" text-anchor="middle" font-size="12" fill="#272829">server.py</text>
+                <text x="675" y="346" text-anchor="middle" font-size="12" fill="#272829">SQLite database</text>
+                <text x="675" y="364" text-anchor="middle" font-size="12" fill="#272829">login + plots page</text>
+                <!-- links -->
+                <line x1="150" y1="75" x2="228" y2="75" stroke="#149ddd" stroke-width="2.5" marker-end="url(#nk-arr)"/>
+                <text x="189" y="66" text-anchor="middle" font-size="11" fill="#272829">battery</text>
+                <path d="M85 110 V335 H228" fill="none" stroke="#149ddd" stroke-width="2.5" marker-end="url(#nk-arr)"/>
+                <text x="150" y="327" text-anchor="middle" font-size="11" fill="#272829">battery</text>
+                <line x1="530" y1="100" x2="608" y2="100" stroke="#149ddd" stroke-width="2.5" marker-end="url(#nk-arr)"/>
+                <text x="569" y="88" text-anchor="middle" font-size="11" fill="#272829">coil current</text>
+                <line x1="608" y1="150" x2="532" y2="150" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr)"/>
+                <text x="569" y="167" text-anchor="middle" font-size="11" fill="#272829">1-Wire</text>
+                <line x1="300" y1="258" x2="300" y2="192" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr)"/>
+                <text x="294" y="222" text-anchor="end" font-size="11" fill="#272829">PWM, IO12</text>
+                <text x="294" y="237" text-anchor="end" font-size="11" fill="#272829">+ 3.3 V</text>
+                <line x1="400" y1="190" x2="400" y2="258" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr)"/>
+                <text x="408" y="216" font-size="11" fill="#272829">current (analog), IO33</text>
+                <text x="408" y="232" font-size="11" fill="#272829">temperature (1-Wire), IO32</text>
+                <line x1="530" y1="335" x2="608" y2="335" stroke="#173b6c" stroke-width="1.5" stroke-dasharray="5 4" marker-start="url(#nk-arr)" marker-end="url(#nk-arr)"/>
+                <text x="569" y="326" text-anchor="middle" font-size="11" fill="#272829">HTTP, Wi-Fi</text>
+              </svg>
+              <figcaption>System block diagram, drawn from the KiCad schematics and the firmware pin definitions. Thick lines carry battery or coil current; thin lines are signals.</figcaption>
+            </figure>
+
+            <h3 id="coil">The coil</h3>
+            <p>The coil was wound by hand with a drill: about 700 turns of 24 AWG magnet wire on a 3D-printed bobbin, with a bore through the middle for a permalloy core (a nickel-iron alloy that concentrates magnetic flux). The bobbin is also the mechanical part that fixes the coil to the palm mount, and it has room for the temperature sensor and for the flyback diode, the diode placed across a coil so that its current has a path to keep flowing when the switch turns off.</p>
+            <p>The final report records one sizing decision: the team chose more turns of thinner wire in order to raise the coil's resistance and so reduce the current drawn from the battery.</p>
+            <figure class="narrow">
+              <img src="../assets/img/projects/nikolai/coil_bobbin_cad.png" alt="CAD model of the two-part coil bobbin">
+              <figcaption>The two-part coil bobbin in SolidWorks (from the project's report figures). The centre bore takes the core.</figcaption>
+            </figure>
+
+            <h3 id="driver">Coil driver board</h3>
+            <p>The driver is a low-side switch. One end of the coil is tied to the battery rail and the other end returns to ground through the current sensor and an N-channel MOSFET. When the PWM signal is high the MOSFET conducts and current builds in the coil; when it is low the MOSFET opens and the coil current circulates through the flyback diode. The average coil current follows the PWM duty cycle.</p>
+            <figure class="wide">
+              <img src="../assets/img/projects/nikolai/coil_driver_v2_schematic.png" alt="Schematic of the single-channel coil driver">
+              <figcaption>Schematic of the single-channel coil driver (version 2), exported from the KiCad project. L1 and the diode stand for the coil and its flyback diode, which are off the board.</figcaption>
+            </figure>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Ref</th><th>Part</th><th>What it does in this circuit</th></tr></thead>
+                <tbody>
+                  <tr><td>Q1</td><td>C3M0065090J silicon-carbide MOSFET, TO-263-7</td><td>The switch. Its source pins go to ground and its drain goes to the coil through the current sensor.</td></tr>
+                  <tr><td>U1</td><td>MCP14A0304 dual MOSFET gate driver</td><td>Takes the 3.3 V PWM signal from the ESP32 (<code>IN_A</code>) and drives the MOSFET gate from the 12 V rail. Only channel A is used on version 2; channel B's inputs are grounded.</td></tr>
+                  <tr><td>U2</td><td>TMCS1107 Hall-effect current sensor</td><td>Sits in series with the coil and outputs a voltage proportional to coil current (<code>A_CUR</code>). It is powered from 3.3 V, so its output fits the ESP32's ADC range.</td></tr>
+                  <tr><td>U3</td><td>DS18B20 digital temperature sensor</td><td>Reports coil temperature over a single data wire (<code>A_TEMP</code>). The README places it in the coil housing.</td></tr>
+                  <tr><td>C1 to C4</td><td>0.1 µF and 1 µF capacitors</td><td>One pair decouples the gate driver's 12 V supply, the other the current sensor's 3.3 V supply.</td></tr>
+                  <tr><td>J1</td><td>2-pin connector</td><td>Battery input.</td></tr>
+                  <tr><td>J2</td><td>5-pin connector</td><td>To the wrist board: temperature data, 3.3 V, current reading, PWM in, ground.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The schematic keeps two ground symbols, one for the power path and one for the sensors and logic, and joins them at the battery connector.</p>
+            <h4>Two versions</h4>
+            <p>The first driver board has two identical channels, each with its own MOSFET, current sensor and temperature sensor input, sharing the one dual gate driver. Its netlist names the flyback diode as a C3D06065E silicon-carbide Schottky. The second board is the same circuit cut down to one channel on a smaller outline with mounting holes. Its schematic and board files were saved between 23 April and 10 May 2022.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th></th><th>Version 1</th><th>Version 2</th></tr></thead>
+                <tbody>
+                  <tr><td>Channels</td><td>2</td><td>1</td></tr>
+                  <tr><td>MOSFETs</td><td>2 × C3M0065090J</td><td>1 × C3M0065090J</td></tr>
+                  <tr><td>Gate driver</td><td>MCP14A0304, both outputs used</td><td>MCP14A0304, one output used</td></tr>
+                  <tr><td>Current sensors</td><td>2 × TMCS1107</td><td>1 × TMCS1107</td></tr>
+                  <tr><td>Connector to wrist</td><td>8 pins</td><td>5 pins</td></tr>
+                  <tr><td>Board outline</td><td>48.3 × 55.9 mm, 2 layers</td><td>30 × 45 mm, 2 layers</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/nikolai/coil_driver_v1_render.png" alt="Render of coil driver version 1">
+                <figcaption>Version 1, two channels. Rendered from the KiCad board file.</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/nikolai/coil_driver_v2_render.png" alt="Render of coil driver version 2">
+                <figcaption>Version 2, one channel, 30 × 45 mm. Rendered from the KiCad board file.</figcaption>
+              </figure>
+            </div>
+            <p>A note left in the version 1 board folder asks for a minimum copper spacing of 33 mil "so it can mill faster", and the boards in the demo videos are bare copper, so the layouts were drawn for a PCB mill and not for a board house.</p>
+
+            <h3 id="wrist">Wrist board</h3>
+            <p>The wrist board is a carrier: it has no chips of its own, only sockets and a few discrete parts. It is a two-layer, all through-hole board, 93.5 × 45.5 mm.</p>
+            <figure class="wide">
+              <img src="../assets/img/projects/nikolai/wrist_schematic.png" alt="Schematic of the wrist carrier board">
+              <figcaption>Wrist board schematic, exported from the KiCad project.</figcaption>
+            </figure>
+            <ul>
+              <li><strong>ESP32 sockets.</strong> Two 1 × 19 rows take a 38-pin ESP32 development board.</li>
+              <li><strong>Display socket.</strong> A 1 × 14 row takes the ILI9341 touchscreen module. Pins 10, 12 and 13 of that socket repeat the nets on pins 7, 6 and 9 (IO18, IO23, IO19), so the touch controller shares the display's SPI lines.</li>
+              <li><strong>Regulator socket.</strong> A 1 × 4 row takes a switching regulator module that turns the battery voltage into the 3.3 V rail (<code>VCC</code>). The report notes that the team checked this module's output ripple on an oscilloscope before trusting it to power the ESP32.</li>
+              <li><strong>Driver connectors.</strong> A 3-pin header carries IO12 (PWM), IO33 (current) and IO32 (temperature) to the coil driver, and a 2-pin header carries 3.3 V and ground. A 4.7 kΩ resistor pulls IO32 up to 3.3 V, which the DS18B20's 1-Wire bus needs.</li>
+              <li><strong>Battery sense.</strong> A two-resistor divider from the 12 V input feeds IO14.</li>
+              <li><strong>Backlight switch.</strong> A PNP transistor between 3.3 V and the display's LED pin, with its base on IO16 through 3.6 kΩ.</li>
+              <li><strong>Extras.</strong> The schematic also has an NPN transistor driving a small speaker and an 8-pin socket for an IMU breakout on IO21 and IO22. The final firmware does not use either.</li>
+            </ul>
+            <figure>
+              <img src="../assets/img/projects/nikolai/wrist_pcb_render.png" alt="Render of the wrist carrier board">
+              <figcaption>Wrist board, rendered from the KiCad board file. The two long rows are the ESP32 sockets and the column on the left is the display socket.</figcaption>
+            </figure>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ESP32 pin</th><th>Function</th><th>Firmware name</th></tr></thead>
+                <tbody>
+                  <tr><td>GPIO 12</td><td>Coil PWM output</td><td><code>COIL_OUT_PIN</code></td></tr>
+                  <tr><td>GPIO 33</td><td>Current sensor, analog in</td><td><code>CURR_IN_PIN</code></td></tr>
+                  <tr><td>GPIO 32</td><td>DS18B20 data</td><td><code>TEMP_IN_PIN</code></td></tr>
+                  <tr><td>GPIO 14</td><td>Battery voltage, analog in</td><td><code>BATT_IN_PIN</code></td></tr>
+                  <tr><td>GPIO 16</td><td>Display backlight</td><td><code>ILI9431_BRIGHTNESS_PIN</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 id="firmware">Firmware</h3>
+            <p>There are two generations of firmware in the repository. The first is a set of Arduino sketches that drew the interface directly on the display with TFT_eSPI calls. The final report says that approach lagged badly on touch input, so the team moved to GUIslice, a library that provides pages, buttons, sliders and gauges. The second generation, <code>Firmware_V2</code>, is a PlatformIO project for the <code>esp32dev</code> board built on GUIslice, TFT_eSPI, OneWire, DallasTemperature and ArduinoJson.</p>
+            <h4>Two tasks on two cores</h4>
+            <p>The ESP32 has two processor cores, and the firmware pins one task to each: sensing, safety and the PWM output on one core, the screen on the other.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Firmware task diagram" font-family="Open Sans, Arial, sans-serif">
+                <defs><marker id="nk-arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="760" height="250" fill="#fff"/>
+                <rect x="15" y="15" width="470" height="220" rx="8" fill="#fff" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="30" y="38" font-size="14" font-weight="700" fill="#173b6c">Core 0: "Producer" task, repeats with a 20 ms delay</text>
+                <g font-size="12" fill="#272829">
+                  <rect x="30" y="55" width="130" height="60" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                  <text x="95" y="80" text-anchor="middle">Read current</text>
+                  <text x="95" y="97" text-anchor="middle">and temperature</text>
+                  <rect x="185" y="55" width="130" height="60" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                  <text x="250" y="80" text-anchor="middle">Update gauges</text>
+                  <text x="250" y="97" text-anchor="middle">and readouts</text>
+                  <rect x="340" y="55" width="130" height="60" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                  <text x="405" y="80" text-anchor="middle">Safety state</text>
+                  <text x="405" y="97" text-anchor="middle">machine</text>
+                  <rect x="340" y="150" width="130" height="60" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                  <text x="405" y="175" text-anchor="middle">Write PWM duty</text>
+                  <text x="405" y="192" text-anchor="middle">to the coil pin</text>
+                  <rect x="30" y="150" width="130" height="60" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                  <text x="95" y="185" text-anchor="middle">delay(20)</text>
+                </g>
+                <line x1="160" y1="85" x2="183" y2="85" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr2)"/>
+                <line x1="315" y1="85" x2="338" y2="85" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr2)"/>
+                <line x1="405" y1="115" x2="405" y2="148" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr2)"/>
+                <line x1="340" y1="180" x2="162" y2="180" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr2)"/>
+                <line x1="95" y1="150" x2="95" y2="117" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr2)"/>
+                <rect x="545" y="15" width="200" height="220" rx="8" fill="#fff" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="560" y="38" font-size="14" font-weight="700" fill="#173b6c">Core 1: "Consumer"</text>
+                <rect x="565" y="55" width="160" height="60" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                <text x="645" y="80" text-anchor="middle" font-size="12" fill="#272829">gslc_Update()</text>
+                <text x="645" y="97" text-anchor="middle" font-size="12" fill="#272829">touch + redraw, forever</text>
+                <rect x="565" y="150" width="160" height="60" rx="6" fill="#f5f8fd" stroke="#e6ecf2"/>
+                <text x="645" y="175" text-anchor="middle" font-size="12" fill="#272829">Button and slider</text>
+                <text x="645" y="192" text-anchor="middle" font-size="12" fill="#272829">callbacks</text>
+                <line x1="645" y1="115" x2="645" y2="148" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr2)"/>
+                <line x1="563" y1="180" x2="487" y2="180" stroke="#149ddd" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#nk-arr2)"/>
+                <text x="515" y="170" text-anchor="middle" font-size="11" fill="#272829">power,</text>
+                <text x="515" y="200" text-anchor="middle" font-size="11" fill="#272829">limits</text>
+              </svg>
+              <figcaption>The two FreeRTOS tasks created in <code>setup()</code> of <code>main.cpp</code>. They share the power setting and the two limits as global variables.</figcaption>
+            </figure>
+            <h4>Reading the sensors</h4>
+            <p>The current sensor's output is read with the ESP32's 12-bit ADC. The firmware scales the reading linearly so that 0 to 3.3 V corresponds to −2.8 to 27.7 A, then adds 1.3 A to correct a sensor bias that the team estimated at −1.3 A:</p>
+            <pre><code>current = (adc / 4095) × (27.7 − (−2.8)) + (−2.8) + 1.3   [amps]</code></pre>
+            <p>The temperature comes from the DallasTemperature library in degrees Celsius. When the sensor does not answer, that library returns −127; the firmware turns that into 0 and the screen keeps showing the last good value instead of a false reading.</p>
+            <p>The battery gauge is the one sensor that did not make it. The divider is wired to GPIO 14, which belongs to the ESP32's second ADC, and that ADC cannot be used while Wi-Fi is on. The code comment says this was found too late, so the battery reading on the screen is a fixed placeholder.</p>
+            <h4>Safety state machine</h4>
+            <p>The safety logic is a three-state machine that runs on every pass of the producer loop, between reading the sensors and writing the PWM duty. It can only ever reduce the power setting, never raise it.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Safety state machine" font-family="Open Sans, Arial, sans-serif">
+                <defs><marker id="nk-arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="760" height="250" fill="#fff"/>
+                <rect x="30" y="85" width="150" height="70" rx="35" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="105" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#173b6c">INIT</text>
+                <text x="105" y="135" text-anchor="middle" font-size="12" fill="#272829">power forced to 0</text>
+                <rect x="305" y="85" width="150" height="70" rx="35" fill="#f5f8fd" stroke="#149ddd" stroke-width="2"/>
+                <text x="380" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#173b6c">OPERATIONAL</text>
+                <text x="380" y="135" text-anchor="middle" font-size="12" fill="#272829">slider sets power</text>
+                <rect x="580" y="85" width="150" height="70" rx="35" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/>
+                <text x="655" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#173b6c">E_STOP</text>
+                <text x="655" y="135" text-anchor="middle" font-size="12" fill="#272829">power forced to 0</text>
+                <line x1="180" y1="120" x2="303" y2="120" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr3)"/>
+                <text x="242" y="100" text-anchor="middle" font-size="11" fill="#272829">current and temperature</text>
+                <text x="242" y="113" text-anchor="middle" font-size="11" fill="#272829">both under limit</text>
+                <path d="M420 85 C 460 25, 590 25, 630 85" fill="none" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr3)"/>
+                <text x="525" y="16" text-anchor="middle" font-size="11" fill="#272829">current over limit OR temperature over limit:</text>
+                <text x="525" y="31" text-anchor="middle" font-size="11" fill="#272829">start 20 s timer</text>
+                <path d="M630 155 C 590 215, 460 215, 420 155" fill="none" stroke="#173b6c" stroke-width="1.5" marker-end="url(#nk-arr3)"/>
+                <text x="525" y="222" text-anchor="middle" font-size="11" fill="#272829">both under limit</text>
+                <text x="525" y="238" text-anchor="middle" font-size="11" fill="#272829">AND 20 s have passed since the trip</text>
+              </svg>
+              <figcaption>The safety state machine as implemented in <code>safety_Update()</code> in <code>main.cpp</code>. The 20 s figure is <code>E_PERIOD</code>.</figcaption>
+            </figure>
+            <p>The limits start at 6 A and 60 °C in the code and can be changed from the Settings page or pulled from the server. Because the state machine overwrites the shared power variable with zero while it is in <code>E_STOP</code>, the coil stays off for the full lock-out even if the wearer moves the slider.</p>
+            <h4>Touchscreen interface</h4>
+            <p>The interface was laid out in GUIslice Builder and has four pages plus a pop-up numeric keypad.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Page</th><th>What is on it</th></tr></thead>
+                <tbody>
+                  <tr><td>Main</td><td>Battery bar, ring gauges for current and temperature, buttons to the Power and Settings pages, a Sync button and a Wi-Fi toggle.</td></tr>
+                  <tr><td>Power</td><td>A slider for coil power (the 8-bit PWM duty) with the same two live gauges.</td></tr>
+                  <tr><td>Settings</td><td>The selected user, maximum current and maximum temperature. Tapping a limit opens the keypad. Leaving the page posts the new limits to the server.</td></tr>
+                  <tr><td>User select</td><td>One button per team member.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Sync asks the server for the selected user's limits and loads them into the state machine. In the copy of <code>main.cpp</code> that was last saved, in June 2022, the Wi-Fi start-up call in <code>setup()</code> is commented out and the periodic sensor upload is not called from the loop, although both functions are still in <code>iot_server.h</code>. The final report describes the ESP32 posting its readings at regular intervals; the code sets that interval to 30 s.</p>
+
+            <h3 id="server">Server and web page</h3>
+            <p>The server side is one Python file, <code>server.py</code>, written for the class's shared web server. That server calls a function named <code>request_handler</code> with the parsed request and returns whatever the function returns. Data is kept in a SQLite file with three tables.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Table</th><th>Columns</th><th>Purpose</th></tr></thead>
+                <tbody>
+                  <tr><td><code>users</code></td><td>time, user, password</td><td>Who may post and log in</td></tr>
+                  <tr><td><code>nikolai_data</code></td><td>time, current, temperature, user</td><td>Sensor history</td></tr>
+                  <tr><td><code>settings</code></td><td>time, user, power_lvl, curr_thresh, temp_thresh</td><td>Per-user safety limits</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Request</th><th>Sent by</th><th>Result</th></tr></thead>
+                <tbody>
+                  <tr><td><code>GET ?Uname=&amp;Pass=</code></td><td>Login page</td><td>JSON saying whether the login is valid</td></tr>
+                  <tr><td><code>GET ?visualize=true&amp;Uname=</code>, optional start and end times</td><td>Home page</td><td>An HTML page with two Bokeh plots, temperature and current against time. Without times it covers the last 10 days.</td></tr>
+                  <tr><td><code>GET ?settings=true&amp;Uname=</code></td><td>Home page, ESP32 Sync button</td><td>JSON with that user's current and temperature limits</td></tr>
+                  <tr><td><code>POST</code> with user, password, current, temperature</td><td>ESP32</td><td>Adds one row to the sensor history</td></tr>
+                  <tr><td><code>POST</code> with user, password, curr_thresh, temp_thresh</td><td>Home page, ESP32 Settings page</td><td>Updates that user's limits</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>This is how a limit changed in a browser reaches the gauntlet: the page posts the new value, the server stores it in <code>settings</code>, and the next press of Sync on the wrist fetches it. The server was a class demonstration and stores passwords as plain text, so it is not something to deploy as it stands.</p>
+
+            <h3 id="mech">Printed parts</h3>
+            <p>One team member's hand, wrist and forearm were measured by hand, and the mounts were modelled around those measurements in SolidWorks 2021: a palm mount that carries the coil, a forearm shell with top and bottom covers that carries the wrist board, and the coil bobbin. The parts were printed in Tough PLA on an Ultimaker S3; the repository keeps the three print projects for the coil, the hand and the forearm.</p>
+            <figure class="narrow">
+              <img src="../assets/img/projects/nikolai/wrist_mount_cad.png" alt="CAD model of the forearm mount">
+              <figcaption>The forearm mount in SolidWorks, with the raised pocket for the wrist board (from the project's report figures).</figcaption>
+            </figure>
+
+            <h3 id="calc">Design numbers worked out</h3>
+            <p>These follow directly from constants in the firmware.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Quantity</th><th>Working</th><th>Result</th></tr></thead>
+                <tbody>
+                  <tr><td>PWM period</td><td>1 / 10 kHz</td><td>100 µs</td></tr>
+                  <tr><td>PWM duty step</td><td>1 / 255 (8-bit duty, 0 to 255)</td><td>about 0.39 % per slider count</td></tr>
+                  <tr><td>Current span on the ADC</td><td>27.7 A − (−2.8 A)</td><td>30.5 A across 0 to 3.3 V</td></tr>
+                  <tr><td>Current resolution</td><td>30.5 A / 4095 counts</td><td>about 7.4 mA per count</td></tr>
+                  <tr><td>ADC reading at the default 6 A limit</td><td>(6 − 1.3 + 2.8) / 30.5 × 4095</td><td>about 1007 counts</td></tr>
+                  <tr><td>Lock-out after a trip</td><td><code>E_PERIOD</code> = 20000 ms</td><td>20 s minimum</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 id="test">Testing and results</h3>
+            <ul>
+              <li><strong>Coil power.</strong> The final report states that the coil could take about 145 W for roughly 3 seconds before heating became a concern.</li>
+              <li><strong>Regulator ripple.</strong> The switching regulator's output was checked on an oscilloscope and judged safe for the ESP32.</li>
+              <li><strong>Current sensor bias.</strong> The team estimated the sensor's bias at −1.3 A and the firmware corrects for it.</li>
+              <li><strong>Full system.</strong> The videos at the top of this page show the assembled gauntlet being worn, with the wrist board, screen and coil connected, picking up metal objects.</li>
+            </ul>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/nikolai/still_wrist_board.jpg" alt="The wrist board and ESP32 mounted on the forearm">
+                <figcaption>The milled wrist board with the ESP32 fitted, on the forearm mount (frame from the demo video).</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/nikolai/still_holding_metal.jpg" alt="The coil in the palm holding a metal object">
+                <figcaption>The coil in the palm holding a metal object (frame from the demo video).</figcaption>
+              </figure>
+            </div>
+            <p>Two problems are recorded in the report. Getting the touch layer to respond at all took time, until the team found that TFT_eSPI handles the touch controller as well as the display. And the first, hand-drawn interface was too slow to use, which led to the rewrite on GUIslice.</p>
+
+            <h3 id="timeline">Timeline</h3>
+            <p>Dates are taken from file timestamps, KiCad's automatic backups and the git history.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Event</th></tr></thead>
+                <tbody>
+                  <tr><td>28 March 2022</td><td>First coil driver netlist exported</td></tr>
+                  <tr><td>10 April 2022</td><td>Coil driver version 1 (two channels) board file saved</td></tr>
+                  <tr><td>23 April to 10 May 2022</td><td>Coil driver version 2 (single channel) drawn and laid out</td></tr>
+                  <tr><td>23 to 30 April 2022</td><td>Print projects made for the coil bobbin, hand mount and forearm</td></tr>
+                  <tr><td>25 to 28 April 2022</td><td>Wrist board laid out in KiCad</td></tr>
+                  <tr><td>2 to 10 May 2022</td><td>Last edits to the first firmware, the GUI assets and <code>server.py</code></td></tr>
+                  <tr><td>25 June 2022</td><td>Final firmware last saved; first commits in the git repository</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 id="status">Status</h3>
             <p>Finished as a class project: the coil driver and wrist boards, the firmware, the server and the printed hand, forearm and coil mounts were all built and demonstrated.</p>
-            <h3>Credits</h3>
-            <p>A five-person team project for MIT 6.08 (Interconnected Embedded Systems), spring 2022: James Adams, Daven Howard, Sebastian Portalatin, Ahmad Taka and Colin Tang.</p>
+            <p>Known gaps, all visible in the files: the battery gauge shows a placeholder, the speaker and IMU positions on the wrist board are unused, and the server ran only on the class's web server, which the firmware addresses by a fixed URL.</p>
+
+            <h3 id="role">My role</h3>
+            <p>I built the hardware myself, with help from Raiphy: the hand-wound coil, the coil driver and wrist circuit boards, and the gauntlet itself. The rest of the project was the work of the class team.</p>
+
+            <h3 id="credits">Credits</h3>
+            <p>A five-person team project for MIT 6.08 (Interconnected Embedded Systems), spring 2022: James Adams, Daven Howard, Sebastian Portalatin, Ahmad Taka and Colin Tang. Raiphy helped me with the hardware.</p>
+            <p>The firmware builds on open-source libraries: GUIslice (ImpulseAdventure), TFT_eSPI (Bodmer), OneWire (Paul Stoffregen), DallasTemperature (Miles Burton) and ArduinoJson (Benoît Blanchon). The server's plots use Bokeh.</p>
+
+            <h3 id="files">Files and tools</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Area</th><th>Tool</th><th>What is in the repository</th></tr></thead>
+                <tbody>
+                  <tr><td>Electronics</td><td>KiCad</td><td>Two coil driver projects and the wrist board, with Gerber files</td></tr>
+                  <tr><td>Firmware</td><td>PlatformIO, Arduino framework for ESP32, GUIslice Builder</td><td><code>Firmware_V2</code> (final) and the archived first firmware with its bring-up sketches</td></tr>
+                  <tr><td>Server</td><td>Python, SQLite, Bokeh</td><td><code>server.py</code> and the login and home pages</td></tr>
+                  <tr><td>Mechanical</td><td>SolidWorks 2021, Ultimaker S3</td><td>Hand, forearm and coil models, STL exports and print projects</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The source is on GitHub at the project URL in the box at the top of this page.</p>
           </div>
         </div>
 

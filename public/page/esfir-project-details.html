@@ -28,17 +28,8 @@
 
   <!-- Template Main CSS File -->
   <link href="../assets/css/style.css" rel="stylesheet">
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
 
-  <style>
-    .project-docs { padding-top: 10px; }
-    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
-    .project-docs p, .project-docs li { line-height: 1.75; }
-    .project-docs ul { padding-left: 20px; }
-    .project-docs table { width: 100%; margin: 10px 0 0; }
-    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
-    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
-    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
-  </style>
 </head>
 
 <body>
@@ -79,7 +70,7 @@
               <h3>Project information</h3>
               <ul>
                 <li><strong>Category</strong>: Build </li>
-                <li><strong>Project date</strong>: April 2022</li>
+                <li><strong>Project date</strong>: March 2022</li>
                 <li><strong>Project URL</strong>: <a
                     href="https://github.com/ahmadtak-3212/Esfir_Project">https://github.com/ahmadtak-3212/Esfir_Project</a>
                 </li>
@@ -98,18 +89,148 @@
 
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
-            <h3>How it works</h3>
+            <div class="toc"><b>Contents</b>
+              <ol>
+                <li><a href="#what">What it is</a></li>
+                <li><a href="#numbers">Key numbers</a></li>
+                <li><a href="#arch">System architecture</a></li>
+                <li><a href="#web">Web page and server</a></li>
+                <li><a href="#fw">ESP32 firmware</a></li>
+                <li><a href="#led">LED drive</a></li>
+                <li><a href="#timing">Timing</a></li>
+                <li><a href="#timeline">Timeline</a></li>
+                <li><a href="#status">Status, role and credits</a></li>
+              </ol>
+            </div>
+
+            <h3 id="what">What it is</h3>
+            <p>Esfir is a lamp with no controls on it. Its colour is chosen on a web page, stored on a server, and fetched by the lamp over Wi-Fi. The lamp itself is an ESP32 microcontroller and one RGB LED on a breadboard.</p>
             <ul>
               <li>A web page with colour inputs posts the chosen red, green and blue values to a server, which stores them in a database.</li>
               <li>The ESP32 asks the server for the latest colour every five seconds.</li>
-              <li>The ESP32 drives each channel of an RGB LED with 8-bit PWM. Green is scaled down slightly to balance the mix.</li>
+              <li>The ESP32 drives each channel of an RGB LED with 8-bit PWM. The green channel's PWM value is multiplied by 0.9, which I added because green looked brighter than the other colours at equal values.</li>
             </ul>
-            <h3>Status</h3>
-            <p>Finished. It was a design exercise for MIT 6.08 (Interconnected Embedded Systems), spring 2022.</p>
+            <div class="fig-row">
+              <figure>
+                <img src="../assets/img/projects/esfir/esfir_photo_1.png" alt="The lamp on a breadboard glowing blue">
+                <figcaption>The breadboard lamp showing blue.</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/projects/esfir/esfir_photo_2.png" alt="The lamp on a breadboard glowing magenta">
+                <figcaption>The same lamp showing magenta.</figcaption>
+              </figure>
+            </div>
+
+            <h3 id="numbers">Key numbers</h3>
+            <div class="stats">
+              <div class="stat"><b>3</b><span>PWM channels, one per LED colour</span></div>
+              <div class="stat"><b>10 kHz</b><span>PWM frequency, 8-bit resolution</span></div>
+              <div class="stat"><b>5 s</b><span>polling interval of the lamp</span></div>
+              <div class="stat"><b>2</b><span>server endpoints: one for people, one for the lamp</span></div>
+              <div class="stat"><b>4</b><span>columns in the one database table</span></div>
+              <div class="stat"><b>3 days</b><span>of commits, 12 to 14 March 2022</span></div>
+            </div>
+
+            <h3 id="arch">System architecture</h3>
+            <p>There are three pieces: the web page, the server with its database, and the ESP32 client. The browser and the lamp never talk to each other. Both talk to the server, and the database row with the newest timestamp is the single source of truth for the lamp's colour.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 780 470" width="780" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture of the Esfir smart lamp" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="780" height="470" fill="#fff"/><rect x="20" y="40" width="150" height="70" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="95.0" y="63.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Web browser</text><text x="95.0" y="79.9" text-anchor="middle" font-size="12" fill="#5a6570">control page</text><text x="95.0" y="95.9" text-anchor="middle" font-size="12" fill="#5a6570">three sliders</text><rect x="310" y="40" width="170" height="70" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="395.0" y="63.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">home.py</text><text x="395.0" y="79.9" text-anchor="middle" font-size="12" fill="#5a6570">serves the page</text><text x="395.0" y="95.9" text-anchor="middle" font-size="12" fill="#5a6570">handles the POST</text><rect x="310" y="250" width="170" height="70" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="395.0" y="273.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">server.py</text><text x="395.0" y="289.9" text-anchor="middle" font-size="12" fill="#5a6570">answers the lamp</text><text x="395.0" y="305.9" text-anchor="middle" font-size="12" fill="#5a6570">with "r,g,b"</text><rect x="560" y="135" width="180" height="90" rx="6" fill="#173b6c" stroke="#173b6c" stroke-width="1.5"/><text x="650.0" y="168.9" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">SQLite database</text><text x="650.0" y="184.9" text-anchor="middle" font-size="12" fill="#e6edf5">colors_table</text><text x="650.0" y="200.9" text-anchor="middle" font-size="12" fill="#e6edf5">red, green, blue, timing</text><rect x="20" y="250" width="150" height="70" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="95.0" y="273.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">ESP32</text><text x="95.0" y="289.9" text-anchor="middle" font-size="12" fill="#5a6570">Wi-Fi client</text><text x="95.0" y="305.9" text-anchor="middle" font-size="12" fill="#5a6570">polls every 5 s</text><rect x="20" y="395" width="150" height="60" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="95.0" y="421.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">RGB LED</text><text x="95.0" y="437.9" text-anchor="middle" font-size="12" fill="#5a6570">common anode</text><line x1="170" y1="62" x2="308" y2="62" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="230" y="54" text-anchor="middle" font-size="12" fill="#272829">POST r, g, b</text><line x1="308" y1="92" x2="170" y2="92" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="230" y="110" text-anchor="middle" font-size="12" fill="#272829">HTML page</text><path d="M480,62 L650,62 L650,133" fill="none" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="565" y="54" text-anchor="middle" font-size="12" fill="#272829">INSERT one row</text><path d="M650,227 L650,285 L482,285" fill="none" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="570" y="303" text-anchor="middle" font-size="12" fill="#272829">SELECT latest row</text><line x1="170" y1="272" x2="308" y2="272" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="230" y="264" text-anchor="middle" font-size="12" fill="#272829">HTTP GET</text><line x1="308" y1="302" x2="170" y2="302" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="230" y="320" text-anchor="middle" font-size="12" fill="#272829">"r,g,b" text</text><line x1="95" y1="322" x2="95" y2="393" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="103" y="362" text-anchor="start" font-size="12" fill="#272829">3 PWM channels</text><rect x="292" y="20" width="466" height="318" rx="10" fill="none" stroke="#149ddd" stroke-dasharray="6 5"/><text x="750" y="14" text-anchor="end" font-size="12" fill="#149ddd">course web server (Python request handlers)</text></svg>
+              <figcaption>Data path from the browser to the LED, drawn from <code>home.py</code>, <code>server.py</code> and <code>smart_lamp.ino</code>.</figcaption>
+            </figure>
+            <p>The lamp pulls its state instead of having it pushed. A device on a home or campus Wi-Fi network usually cannot accept incoming connections from the internet, but it can always make outgoing requests, so polling works without any network setup on the lamp's side.</p>
+
+            <h3 id="web">Web page and server</h3>
+            <p>The server side is two Python scripts. Each one defines a single <code>request_handler(request)</code> function, which is the convention of the course's shared web server: the server calls that function with the HTTP method and the form values and returns whatever the function returns.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Script</th><th>Called by</th><th>Method</th><th>What it does</th></tr>
+                <tr><td><code>home.py</code></td><td>A person's browser</td><td>GET</td><td>Reads the newest row and returns the control page, with the three sliders preset to the stored colour and a "Last Updated" timestamp.</td></tr>
+                <tr><td><code>home.py</code></td><td>The page's form</td><td>POST</td><td>Converts the red, green and blue fields to integers, inserts one row with the current time, and returns the refreshed page. If a field is missing or not a number, nothing is written and the page is returned unchanged.</td></tr>
+                <tr><td><code>server.py</code></td><td>The ESP32</td><td>GET</td><td>Reads the newest row and returns it as plain text in the form <code>r,g,b</code>. Returns <code>0,0,0</code> if the table is empty.</td></tr>
+                <tr><td><code>server.py</code></td><td>Anything else</td><td>other</td><td>Returns an error string.</td></tr>
+              </table>
+            </div>
+            <figure>
+              <img src="../assets/img/projects/esfir/esfir_control_page.png" alt="The Smart Lamp Control web page with red, green and blue sliders">
+              <figcaption>The control page, rendered locally from the standalone copy of the page in the project (<code>web/home.html</code>). Each slider runs from 0 to 255.</figcaption>
+            </figure>
+            <p>The page is one Bootstrap card with three range sliders and a submit button. The HTML is stored as a string inside <code>home.py</code> and filled in with the current values on every request, so there is no separate template file and no JavaScript of my own. Bootstrap and jQuery load from public CDNs.</p>
+            <h4>Database</h4>
+            <p>The database is a single SQLite file with one table. Every submit adds a row, so the table is also a history of every colour the lamp has been set to. Both scripts read it the same way: sort by timestamp, newest first, and take the first row.</p>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Column of <code>colors_table</code></th><th>Type</th><th>Meaning</th></tr>
+                <tr><td><code>red</code></td><td>int</td><td>Red value, 0 to 255</td></tr>
+                <tr><td><code>green</code></td><td>int</td><td>Green value, 0 to 255</td></tr>
+                <tr><td><code>blue</code></td><td>int</td><td>Blue value, 0 to 255</td></tr>
+                <tr><td><code>timing</code></td><td>timestamp</td><td>Server time when the row was inserted</td></tr>
+              </table>
+            </div>
+            <p>The insert uses a parameterised SQL statement, so the form values are passed to SQLite as data and are never pasted into the query text.</p>
+
+            <h3 id="fw">ESP32 firmware</h3>
+            <p>The firmware is an Arduino sketch in two files. <code>smart_lamp.ino</code> holds the Wi-Fi setup, the polling loop, the reply parser and the LED output. <code>support_functions.ino</code> holds the HTTP request helper.</p>
+            <figure>
+              <svg viewBox="0 0 720 575" width="720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flow of the ESP32 firmware" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="720" height="575" fill="#fff"/><rect x="250" y="15" width="220" height="44" rx="6" fill="#173b6c" stroke="#173b6c" stroke-width="1.5"/><text x="360.0" y="41.9" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Power on</text><rect x="250" y="85" width="220" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="360.0" y="108.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Join Wi-Fi</text><text x="360.0" y="124.9" text-anchor="middle" font-size="12" fill="#5a6570">up to 12 checks, 500 ms apart</text><rect x="520" y="85" width="180" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="610.0" y="108.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Restart the ESP32</text><text x="610.0" y="124.9" text-anchor="middle" font-size="12" fill="#5a6570">if not connected</text><rect x="250" y="165" width="220" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="360.0" y="188.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Set up 3 PWM channels</text><text x="360.0" y="204.9" text-anchor="middle" font-size="12" fill="#5a6570">10 kHz, 8-bit, GPIO 2 / 3 / 4</text><rect x="250" y="250" width="220" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="360.0" y="273.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">5 s since last poll?</text><text x="360.0" y="289.9" text-anchor="middle" font-size="12" fill="#5a6570">millis() timer, non-blocking</text><rect x="250" y="335" width="220" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="360.0" y="358.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">HTTP GET to server.py</text><text x="360.0" y="374.9" text-anchor="middle" font-size="12" fill="#5a6570">6 s response timeout</text><rect x="250" y="420" width="220" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="360.0" y="443.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Split reply at commas</text><text x="360.0" y="459.9" text-anchor="middle" font-size="12" fill="#5a6570">three integers: r, g, b</text><rect x="250" y="505" width="220" height="54" rx="6" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5"/><text x="360.0" y="528.9" text-anchor="middle" font-size="14" font-weight="700" fill="#173b6c">Write PWM duties</text><text x="360.0" y="544.9" text-anchor="middle" font-size="12" fill="#5a6570">inverted for common anode</text><line x1="360" y1="59" x2="360" y2="83" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><line x1="360" y1="139" x2="360" y2="163" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><line x1="470" y1="112" x2="518" y2="112" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="494.0" y="104" text-anchor="middle" font-size="12" fill="#272829">fail</text><line x1="360" y1="219" x2="360" y2="248" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><line x1="360" y1="304" x2="360" y2="333" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="372" y="322" text-anchor="start" font-size="12" fill="#272829">yes</text><line x1="360" y1="389" x2="360" y2="418" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><line x1="360" y1="474" x2="360" y2="503" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><path d="M250,532 L170,532 L170,277 L248,277" fill="none" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="162" y="410" text-anchor="end" font-size="12" fill="#272829">loop</text><path d="M470,265 L520,265 L520,290 L472,290" fill="none" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><text x="528" y="282" text-anchor="start" font-size="12" fill="#272829">no: keep waiting</text></svg>
+              <figcaption>Firmware flow, drawn from <code>smart_lamp.ino</code>.</figcaption>
+            </figure>
+            <ul>
+              <li><b>Start-up.</b> The sketch opens the serial port at 115200 baud for debug output and joins the Wi-Fi network. It checks the connection up to 12 times, 500 ms apart, and restarts the ESP32 if it has not connected.</li>
+              <li><b>Polling.</b> The main loop compares <code>millis()</code> against the time of the last poll and only acts when 5000 ms have passed. Nothing in the loop blocks between polls.</li>
+              <li><b>Request.</b> The GET request is written into a character buffer by hand, as a request line, a <code>Host</code> header and a blank line, and sent with the helper, which waits up to 6000 ms for the reply and copies the body into a 1000-byte response buffer.</li>
+              <li><b>Parsing.</b> The body is split at the commas with <code>strtok</code> and each piece is converted with <code>atoi</code> into a three-element integer array.</li>
+              <li><b>Output.</b> The three values are written to the three PWM channels, and the values are printed on the serial port.</li>
+            </ul>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Firmware constant</th><th>Value</th></tr>
+                <tr><td>PWM pins (red, green, blue)</td><td>GPIO 2, GPIO 3, GPIO 4</td></tr>
+                <tr><td>PWM channels (red, green, blue)</td><td>0, 1, 2</td></tr>
+                <tr><td>PWM frequency and resolution</td><td>10,000 Hz, 8 bits</td></tr>
+                <tr><td>Polling interval</td><td>5000 ms</td></tr>
+                <tr><td>HTTP response timeout</td><td>6000 ms</td></tr>
+                <tr><td>Request and response buffers</td><td>3500 and 1000 bytes</td></tr>
+              </table>
+            </div>
+
+            <h3 id="led">LED drive</h3>
+            <p>PWM (pulse-width modulation) switches a pin on and off faster than the eye can follow and sets brightness by the fraction of time the pin spends in each state. The ESP32's LED controller peripheral generates the three signals in hardware. At 10 kHz each PWM period is 100 microseconds, and 8-bit resolution divides it into 256 steps of about 0.39 microseconds.</p>
+            <p>The LED is a common-anode part: the three colours share one positive pin, and a colour lights when its pin is pulled low. The firmware therefore writes the inverse of each value, 255 minus the requested value, so that a higher number on the web page means a brighter colour. The green value is additionally multiplied by 0.9 after the inversion.</p>
+            <figure>
+              <svg viewBox="0 0 660 365" width="660" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PWM duty value written for each colour channel" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="660" height="365" fill="#fff"/><rect x="70" y="30" width="560" height="280" fill="#fff" stroke="#e6ecf2"/><line x1="70.0" y1="30" x2="70.0" y2="310" stroke="#e6ecf2"/><text x="70.0" y="328" text-anchor="middle" font-size="12" fill="#5a6570">0</text><line x1="70" y1="310.0" x2="630" y2="310.0" stroke="#e6ecf2"/><text x="62" y="314.0" text-anchor="end" font-size="12" fill="#5a6570">0</text><line x1="182.0" y1="30" x2="182.0" y2="310" stroke="#e6ecf2"/><text x="182.0" y="328" text-anchor="middle" font-size="12" fill="#5a6570">51</text><line x1="70" y1="254.0" x2="630" y2="254.0" stroke="#e6ecf2"/><text x="62" y="258.0" text-anchor="end" font-size="12" fill="#5a6570">51</text><line x1="294.0" y1="30" x2="294.0" y2="310" stroke="#e6ecf2"/><text x="294.0" y="328" text-anchor="middle" font-size="12" fill="#5a6570">102</text><line x1="70" y1="198.0" x2="630" y2="198.0" stroke="#e6ecf2"/><text x="62" y="202.0" text-anchor="end" font-size="12" fill="#5a6570">102</text><line x1="406.0" y1="30" x2="406.0" y2="310" stroke="#e6ecf2"/><text x="406.0" y="328" text-anchor="middle" font-size="12" fill="#5a6570">153</text><line x1="70" y1="142.0" x2="630" y2="142.0" stroke="#e6ecf2"/><text x="62" y="146.0" text-anchor="end" font-size="12" fill="#5a6570">153</text><line x1="518.0" y1="30" x2="518.0" y2="310" stroke="#e6ecf2"/><text x="518.0" y="328" text-anchor="middle" font-size="12" fill="#5a6570">204</text><line x1="70" y1="86.0" x2="630" y2="86.0" stroke="#e6ecf2"/><text x="62" y="90.0" text-anchor="end" font-size="12" fill="#5a6570">204</text><line x1="630.0" y1="30" x2="630.0" y2="310" stroke="#e6ecf2"/><text x="630.0" y="328" text-anchor="middle" font-size="12" fill="#5a6570">255</text><line x1="70" y1="30.0" x2="630" y2="30.0" stroke="#e6ecf2"/><text x="62" y="34.0" text-anchor="end" font-size="12" fill="#5a6570">255</text><polyline points="70.0,30.0 72.2,31.1 74.4,32.2 76.6,33.3 78.8,34.4 81.0,35.5 83.2,36.6 85.4,37.7 87.6,38.8 89.8,39.9 92.0,41.0 94.2,42.1 96.4,43.2 98.5,44.3 100.7,45.4 102.9,46.5 105.1,47.6 107.3,48.7 109.5,49.8 111.7,50.9 113.9,52.0 116.1,53.1 118.3,54.2 120.5,55.3 122.7,56.4 124.9,57.5 127.1,58.5 129.3,59.6 131.5,60.7 133.7,61.8 135.9,62.9 138.1,64.0 140.3,65.1 142.5,66.2 144.7,67.3 146.9,68.4 149.1,69.5 151.3,70.6 153.5,71.7 155.6,72.8 157.8,73.9 160.0,75.0 162.2,76.1 164.4,77.2 166.6,78.3 168.8,79.4 171.0,80.5 173.2,81.6 175.4,82.7 177.6,83.8 179.8,84.9 182.0,86.0 184.2,87.1 186.4,88.2 188.6,89.3 190.8,90.4 193.0,91.5 195.2,92.6 197.4,93.7 199.6,94.8 201.8,95.9 204.0,97.0 206.2,98.1 208.4,99.2 210.5,100.3 212.7,101.4 214.9,102.5 217.1,103.6 219.3,104.7 221.5,105.8 223.7,106.9 225.9,108.0 228.1,109.1 230.3,110.2 232.5,111.3 234.7,112.4 236.9,113.5 239.1,114.5 241.3,115.6 243.5,116.7 245.7,117.8 247.9,118.9 250.1,120.0 252.3,121.1 254.5,122.2 256.7,123.3 258.9,124.4 261.1,125.5 263.3,126.6 265.5,127.7 267.6,128.8 269.8,129.9 272.0,131.0 274.2,132.1 276.4,133.2 278.6,134.3 280.8,135.4 283.0,136.5 285.2,137.6 287.4,138.7 289.6,139.8 291.8,140.9 294.0,142.0 296.2,143.1 298.4,144.2 300.6,145.3 302.8,146.4 305.0,147.5 307.2,148.6 309.4,149.7 311.6,150.8 313.8,151.9 316.0,153.0 318.2,154.1 320.4,155.2 322.5,156.3 324.7,157.4 326.9,158.5 329.1,159.6 331.3,160.7 333.5,161.8 335.7,162.9 337.9,164.0 340.1,165.1 342.3,166.2 344.5,167.3 346.7,168.4 348.9,169.5 351.1,170.5 353.3,171.6 355.5,172.7 357.7,173.8 359.9,174.9 362.1,176.0 364.3,177.1 366.5,178.2 368.7,179.3 370.9,180.4 373.1,181.5 375.3,182.6 377.5,183.7 379.6,184.8 381.8,185.9 384.0,187.0 386.2,188.1 388.4,189.2 390.6,190.3 392.8,191.4 395.0,192.5 397.2,193.6 399.4,194.7 401.6,195.8 403.8,196.9 406.0,198.0 408.2,199.1 410.4,200.2 412.6,201.3 414.8,202.4 417.0,203.5 419.2,204.6 421.4,205.7 423.6,206.8 425.8,207.9 428.0,209.0 430.2,210.1 432.4,211.2 434.5,212.3 436.7,213.4 438.9,214.5 441.1,215.6 443.3,216.7 445.5,217.8 447.7,218.9 449.9,220.0 452.1,221.1 454.3,222.2 456.5,223.3 458.7,224.4 460.9,225.5 463.1,226.5 465.3,227.6 467.5,228.7 469.7,229.8 471.9,230.9 474.1,232.0 476.3,233.1 478.5,234.2 480.7,235.3 482.9,236.4 485.1,237.5 487.3,238.6 489.5,239.7 491.6,240.8 493.8,241.9 496.0,243.0 498.2,244.1 500.4,245.2 502.6,246.3 504.8,247.4 507.0,248.5 509.2,249.6 511.4,250.7 513.6,251.8 515.8,252.9 518.0,254.0 520.2,255.1 522.4,256.2 524.6,257.3 526.8,258.4 529.0,259.5 531.2,260.6 533.4,261.7 535.6,262.8 537.8,263.9 540.0,265.0 542.2,266.1 544.4,267.2 546.5,268.3 548.7,269.4 550.9,270.5 553.1,271.6 555.3,272.7 557.5,273.8 559.7,274.9 561.9,276.0 564.1,277.1 566.3,278.2 568.5,279.3 570.7,280.4 572.9,281.5 575.1,282.5 577.3,283.6 579.5,284.7 581.7,285.8 583.9,286.9 586.1,288.0 588.3,289.1 590.5,290.2 592.7,291.3 594.9,292.4 597.1,293.5 599.3,294.6 601.5,295.7 603.6,296.8 605.8,297.9 608.0,299.0 610.2,300.1 612.4,301.2 614.6,302.3 616.8,303.4 619.0,304.5 621.2,305.6 623.4,306.7 625.6,307.8 627.8,308.9 630.0,310.0" fill="none" stroke="#173b6c" stroke-width="2.5"/><polyline points="70.0,58.5 72.2,59.6 74.4,60.7 76.6,61.8 78.8,62.9 81.0,62.9 83.2,64.0 85.4,65.1 87.6,66.2 89.8,67.3 92.0,68.4 94.2,69.5 96.4,70.6 98.5,71.7 100.7,72.8 102.9,72.8 105.1,73.9 107.3,75.0 109.5,76.1 111.7,77.2 113.9,78.3 116.1,79.4 118.3,80.5 120.5,81.6 122.7,82.7 124.9,82.7 127.1,83.8 129.3,84.9 131.5,86.0 133.7,87.1 135.9,88.2 138.1,89.3 140.3,90.4 142.5,91.5 144.7,92.6 146.9,92.6 149.1,93.7 151.3,94.8 153.5,95.9 155.6,97.0 157.8,98.1 160.0,99.2 162.2,100.3 164.4,101.4 166.6,102.5 168.8,102.5 171.0,103.6 173.2,104.7 175.4,105.8 177.6,106.9 179.8,108.0 182.0,109.1 184.2,110.2 186.4,111.3 188.6,112.4 190.8,112.4 193.0,113.5 195.2,114.5 197.4,115.6 199.6,116.7 201.8,117.8 204.0,118.9 206.2,120.0 208.4,121.1 210.5,122.2 212.7,122.2 214.9,123.3 217.1,124.4 219.3,125.5 221.5,126.6 223.7,127.7 225.9,128.8 228.1,129.9 230.3,131.0 232.5,132.1 234.7,132.1 236.9,133.2 239.1,134.3 241.3,135.4 243.5,136.5 245.7,137.6 247.9,138.7 250.1,139.8 252.3,140.9 254.5,142.0 256.7,142.0 258.9,143.1 261.1,144.2 263.3,145.3 265.5,146.4 267.6,147.5 269.8,148.6 272.0,149.7 274.2,150.8 276.4,151.9 278.6,151.9 280.8,153.0 283.0,154.1 285.2,155.2 287.4,156.3 289.6,157.4 291.8,158.5 294.0,159.6 296.2,160.7 298.4,161.8 300.6,161.8 302.8,162.9 305.0,164.0 307.2,165.1 309.4,166.2 311.6,167.3 313.8,168.4 316.0,169.5 318.2,170.5 320.4,171.6 322.5,171.6 324.7,172.7 326.9,173.8 329.1,174.9 331.3,176.0 333.5,177.1 335.7,178.2 337.9,179.3 340.1,180.4 342.3,181.5 344.5,181.5 346.7,182.6 348.9,183.7 351.1,184.8 353.3,185.9 355.5,187.0 357.7,188.1 359.9,189.2 362.1,190.3 364.3,191.4 366.5,191.4 368.7,192.5 370.9,193.6 373.1,194.7 375.3,195.8 377.5,196.9 379.6,198.0 381.8,199.1 384.0,200.2 386.2,201.3 388.4,201.3 390.6,202.4 392.8,203.5 395.0,204.6 397.2,205.7 399.4,206.8 401.6,207.9 403.8,209.0 406.0,210.1 408.2,211.2 410.4,211.2 412.6,212.3 414.8,213.4 417.0,214.5 419.2,215.6 421.4,216.7 423.6,217.8 425.8,218.9 428.0,220.0 430.2,221.1 432.4,221.1 434.5,222.2 436.7,223.3 438.9,224.4 441.1,225.5 443.3,226.5 445.5,227.6 447.7,228.7 449.9,229.8 452.1,230.9 454.3,230.9 456.5,232.0 458.7,233.1 460.9,234.2 463.1,235.3 465.3,236.4 467.5,237.5 469.7,238.6 471.9,239.7 474.1,240.8 476.3,240.8 478.5,241.9 480.7,243.0 482.9,244.1 485.1,245.2 487.3,246.3 489.5,247.4 491.6,248.5 493.8,249.6 496.0,250.7 498.2,250.7 500.4,251.8 502.6,252.9 504.8,254.0 507.0,255.1 509.2,256.2 511.4,257.3 513.6,258.4 515.8,259.5 518.0,260.6 520.2,260.6 522.4,261.7 524.6,262.8 526.8,263.9 529.0,265.0 531.2,266.1 533.4,267.2 535.6,268.3 537.8,269.4 540.0,270.5 542.2,270.5 544.4,271.6 546.5,272.7 548.7,273.8 550.9,274.9 553.1,276.0 555.3,277.1 557.5,278.2 559.7,279.3 561.9,280.4 564.1,280.4 566.3,281.5 568.5,282.5 570.7,283.6 572.9,284.7 575.1,285.8 577.3,286.9 579.5,288.0 581.7,289.1 583.9,290.2 586.1,290.2 588.3,291.3 590.5,292.4 592.7,293.5 594.9,294.6 597.1,295.7 599.3,296.8 601.5,297.9 603.6,299.0 605.8,300.1 608.0,300.1 610.2,301.2 612.4,302.3 614.6,303.4 616.8,304.5 619.0,305.6 621.2,306.7 623.4,307.8 625.6,308.9 627.8,310.0 630.0,310.0" fill="none" stroke="#149ddd" stroke-width="2.5"/><text x="333.52941176470586" y="135.76470588235293" text-anchor="start" font-size="13" fill="#173b6c" font-weight="700">red and blue: 255 - value</text><text x="96.35294117647058" y="182.62745098039215" text-anchor="start" font-size="13" fill="#149ddd" font-weight="700">green: 0.9 x (255 - value)</text><circle cx="70.0" cy="58.54901960784312" r="4" fill="#149ddd"/><text x="80.0" y="84.54901960784312" text-anchor="start" font-size="12" fill="#149ddd">229</text><text x="350.0" y="350" text-anchor="middle" font-size="13" fill="#272829">Colour value from the web page (0 to 255)</text><text transform="translate(22,170.0) rotate(-90)" text-anchor="middle" font-size="13" fill="#272829">PWM duty value written (0 to 255)</text></svg>
+              <figcaption>The PWM duty value the firmware writes for each requested colour value, computed from the expressions in <code>setColor()</code>. Red and blue follow 255 minus the value. Green follows 0.9 times that, truncated to an integer, so it starts at 229 instead of 255.</figcaption>
+            </figure>
+
+            <h3 id="timing">Timing</h3>
+            <p>A new colour reaches the lamp at its next poll. The delay between pressing Submit and seeing the LED change is therefore anywhere from almost nothing to 5 seconds, plus the time of one HTTP request. At one request every 5 seconds the lamp makes 12 requests a minute, or 17,280 a day, whether or not the colour has changed.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 700 352" width="700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timing of a colour change relative to the polling interval" font-family="Open Sans, Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#173b6c"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#149ddd"/></marker></defs><rect width="700" height="352" fill="#fff"/><text x="136" y="65" text-anchor="end" font-size="13" fill="#173b6c" font-weight="700">Browser</text><line x1="150" y1="60" x2="660" y2="60" stroke="#e6ecf2" stroke-width="2"/><text x="136" y="135" text-anchor="end" font-size="13" fill="#173b6c" font-weight="700">Database</text><line x1="150" y1="130" x2="660" y2="130" stroke="#e6ecf2" stroke-width="2"/><text x="136" y="205" text-anchor="end" font-size="13" fill="#173b6c" font-weight="700">ESP32 poll</text><line x1="150" y1="200" x2="660" y2="200" stroke="#e6ecf2" stroke-width="2"/><text x="136" y="275" text-anchor="end" font-size="13" fill="#173b6c" font-weight="700">LED colour</text><line x1="150" y1="270" x2="660" y2="270" stroke="#e6ecf2" stroke-width="2"/><line x1="150" y1="40" x2="150" y2="300" stroke="#e6ecf2" stroke-dasharray="3 4"/><text x="150" y="340" text-anchor="middle" font-size="12" fill="#5a6570">0 s</text><line x1="300" y1="40" x2="300" y2="300" stroke="#e6ecf2" stroke-dasharray="3 4"/><text x="300" y="340" text-anchor="middle" font-size="12" fill="#5a6570">5 s</text><line x1="450" y1="40" x2="450" y2="300" stroke="#e6ecf2" stroke-dasharray="3 4"/><text x="450" y="340" text-anchor="middle" font-size="12" fill="#5a6570">10 s</text><line x1="600" y1="40" x2="600" y2="300" stroke="#e6ecf2" stroke-dasharray="3 4"/><text x="600" y="340" text-anchor="middle" font-size="12" fill="#5a6570">15 s</text><circle cx="150" cy="200" r="6" fill="#149ddd"/><circle cx="300" cy="200" r="6" fill="#149ddd"/><circle cx="450" cy="200" r="6" fill="#149ddd"/><circle cx="600" cy="200" r="6" fill="#149ddd"/><circle cx="360.0" cy="60" r="6" fill="#173b6c"/><text x="360.0" y="44" text-anchor="middle" font-size="12" fill="#272829">submit new colour</text><line x1="360.0" y1="68" x2="360.0" y2="122" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)"/><rect x="150" y="121" width="210.0" height="18" fill="#f5f8fd" stroke="#e6ecf2"/><text x="255.0" y="134" text-anchor="middle" font-size="11" fill="#5a6570">old row is latest</text><rect x="360.0" y="121" width="300.0" height="18" fill="#149ddd" opacity="0.25"/><text x="510.0" y="134" text-anchor="middle" font-size="11" fill="#173b6c">new row is latest</text><line x1="450" y1="140" x2="450" y2="192" stroke="#149ddd" stroke-width="1.6" marker-end="url(#ahb)"/><line x1="450" y1="208" x2="450" y2="260" stroke="#149ddd" stroke-width="1.6" marker-end="url(#ahb)"/><rect x="150" y="261" width="300" height="18" fill="#f5f8fd" stroke="#e6ecf2"/><text x="300" y="274" text-anchor="middle" font-size="11" fill="#5a6570">old colour</text><rect x="450" y="261" width="210" height="18" fill="#149ddd" opacity="0.25"/><text x="555.0" y="274" text-anchor="middle" font-size="11" fill="#173b6c">new colour</text><line x1="360.0" y1="292" x2="450" y2="292" stroke="#173b6c" stroke-width="1.6" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="405.0" y="308" text-anchor="middle" font-size="12" fill="#173b6c" font-weight="700">wait: up to 5 s</text><text x="660" y="222" text-anchor="end" font-size="12" fill="#149ddd">poll every 5000 ms</text></svg>
+              <figcaption>Example timeline: a colour submitted 7 s in is picked up by the poll at 10 s. The polling interval is the firmware's <code>RESPONSE_INTERVAL</code>.</figcaption>
+            </figure>
+
+            <h3 id="timeline">Timeline</h3>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Date</th><th>Commit history</th></tr>
+                <tr><td>12 Mar 2022</td><td>Repository created.</td></tr>
+                <tr><td>13 Mar 2022</td><td>Web page, both server scripts and the firmware committed together as "Complete"; write-up started.</td></tr>
+                <tr><td>14 Mar 2022</td><td>Final firmware commit, which trimmed the helper file, and the finished write-up.</td></tr>
+              </table>
+            </div>
+
+            <h3 id="status">Status</h3>
+            <p>Finished. It was a design exercise for MIT 6.08 (Interconnected Embedded Systems), spring 2022. The server scripts depend on the course server's handler convention and a database path on that server, so running it elsewhere needs a small web-framework wrapper and a new database path.</p>
             <h3>My role</h3>
             <p>I wrote the web page, the server scripts and the ESP32 firmware.</p>
             <h3>Credits</h3>
-            <p>The HTTP request helper in the firmware comes from the 6.08 course exercises.</p>
+            <p>The HTTP request helper in the firmware comes from the 6.08 course exercises. The page layout uses Bootstrap, and the server ran on the course's shared web server.</p>
+            <h3>Files and tools</h3>
+            <ul>
+              <li>Arduino IDE with the ESP32 board package for the firmware.</li>
+              <li>Python with the standard-library <code>sqlite3</code> module for the server scripts.</li>
+              <li>Bootstrap 4 for the page layout.</li>
+              <li>The code is in the GitHub repository linked at the top of the page, with a demo video linked from its README.</li>
+            </ul>
           </div>
         </div>
 

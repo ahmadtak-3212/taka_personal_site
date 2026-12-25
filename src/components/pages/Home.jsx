@@ -72,7 +72,7 @@ export default function PageHome({ onNav, isMobile }) {
             </button>
           </div>
           <div style={{ display: "flex", gap: 40, justifyContent: "center", flexWrap: "wrap" }}>
-            {[ ["3+","Years Experience"],["3","Co-authored Papers"],["$50K+","Funding Raised"],["130+","Customer Interviews"] ].map(([n, l]) => (
+            {[ ["3+","Years Experience"],["3","Co-authored Papers"],["130+","Customer Interviews"] ].map(([n, l]) => (
               <div key={l} style={{ textAlign: "center" }}>
                 <div style={{ fontFamily: "'Raleway',sans-serif", fontSize: "2rem", fontWeight: 700, color: T.accent }}>{n}</div>
                 <div style={{ color: "rgba(255,255,255,0.55)", fontSize: "0.72rem", letterSpacing: 1, textTransform: "uppercase", marginTop: 4 }}>{l}</div>

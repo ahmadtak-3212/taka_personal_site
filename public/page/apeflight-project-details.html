@@ -28,17 +28,8 @@
 
   <!-- Template Main CSS File -->
   <link href="../assets/css/style.css" rel="stylesheet">
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
 
-  <style>
-    .project-docs { padding-top: 10px; }
-    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
-    .project-docs p, .project-docs li { line-height: 1.75; }
-    .project-docs ul { padding-left: 20px; }
-    .project-docs table { width: 100%; margin: 10px 0 0; }
-    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
-    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
-    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
-  </style>
   <style>
     .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
     .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
@@ -99,21 +90,389 @@
 
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
-            <h3>What it is</h3>
-            <p>A small quadcopter built as a single 4-layer board. The four arms of the board carry the motor drivers, and the centre carries the processor, the sensors and the power supplies.</p>
-            <h3>How it works</h3>
+            <div class="toc">
+              <b>Contents</b>
+              <ol>
+                <li><a href="#what">What it is</a></li>
+                <li><a href="#numbers">Key numbers</a></li>
+                <li><a href="#revisions">Two revisions</a></li>
+                <li><a href="#arch">System architecture</a></li>
+                <li><a href="#power">Power distribution</a></li>
+                <li><a href="#esc">The motor driver on each arm</a></li>
+                <li><a href="#fc">Flight computer and sensors</a></li>
+                <li><a href="#gnss">Satellite positioning</a></li>
+                <li><a href="#battery">Battery monitoring and the carrier board</a></li>
+                <li><a href="#pcb">Board layout and stack-up</a></li>
+                <li><a href="#firmware">Firmware</a></li>
+                <li><a href="#results">Bring-up and flight</a></li>
+                <li><a href="#timeline">Timeline</a></li>
+                <li><a href="#role">Status, my role and credits</a></li>
+              </ol>
+            </div>
+
+            <h3 id="what">What it is</h3>
+            <p>A small quadcopter built as a single 4-layer board. The four arms of the board carry the motor drivers, and the centre carries the processor, the sensors and the power supplies. The motors bolt to the tips of the arms, so there is no separate frame, no wiring harness between a flight controller and the motor drivers, and no stack of boards. A second board of the same outline sits underneath and holds the battery cells.</p>
+            <p>This page describes the hardware, which is the part of the project I work on, from the KiCad files in the project repository. The schematic excerpts, renders and layer plots below are exported from those files.</p>
+
+            <h3 id="numbers">Key numbers</h3>
+            <div class="stats">
+              <div class="stat"><b>156.5 mm</b><span>square envelope of the X-shaped outline</span></div>
+              <div class="stat"><b>4</b><span>copper layers</span></div>
+              <div class="stat"><b>412</b><span>footprints on the current board file</span></div>
+              <div class="stat"><b>5</b><span>microcontrollers: one ESP32-S3 and four AT32F421</span></div>
+              <div class="stat"><b>24</b><span>power MOSFETs, six per motor</span></div>
+              <div class="stat"><b>4 cells</b><span>in series on the carrier board (21700 size)</span></div>
+            </div>
+
+            <h3 id="revisions">Two revisions</h3>
+            <p>The repository holds two versions of the main board, and it matters which one a picture shows.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th></th><th>First fabricated revision</th><th>Current design</th></tr></thead>
+                <tbody>
+                  <tr><td>Git state</td><td>Commit "sent to JLC", 23 June 2026</td><td>Head of the repository, September 2026</td></tr>
+                  <tr><td>Satellite receiver</td><td>u-blox MAX-M10S with an SMA antenna connector</td><td>Quectel LC29H (EA) with a U.FL antenna connector and a SAW filter</td></tr>
+                  <tr><td>3.3 V supply input</td><td>From the 5 V converter only</td><td>From the 5 V converter or from USB, through two Schottky diodes</td></tr>
+                  <tr><td>Magnetometer</td><td>In the centre of the board, next to the other sensors</td><td>At the end of a tail boom, 73 mm from the centre</td></tr>
+                  <tr><td>Motor-driver reset</td><td>Local to each driver</td><td>Also wired to four ESP32 pins</td></tr>
+                  <tr><td>Footprints</td><td>389</td><td>412</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The photo and the flight video at the top of the page show the first revision: the gold SMA connector is visible next to the processor module. The 3D render in the slider and the figures below show the current design, unless a caption says otherwise.</p>
+            <div class="fig-row">
+              <figure>
+                <a href="../assets/img/projects/apeflight/apeflight_rev_june_top.jpg"><img src="../assets/img/projects/apeflight/apeflight_rev_june_top.jpg" alt="Render of the June 2026 revision"></a>
+                <figcaption>First fabricated revision, rendered from the board file at the "sent to JLC" commit.</figcaption>
+              </figure>
+              <figure>
+                <a href="../assets/img/projects/apeflight/apeflight_built.jpg"><img src="../assets/img/projects/apeflight/apeflight_built.jpg" alt="The assembled drone"></a>
+                <figcaption>The assembled first revision on its battery carrier, with motors and propellers fitted.</figcaption>
+              </figure>
+            </div>
+
+            <h3 id="arch">System architecture</h3>
+            <figure class="wide">
+              <svg viewBox="0 0 780 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System block diagram" font-family="Open Sans, Arial, sans-serif" font-size="13">
+                <defs><marker id="ap-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="780" height="420" fill="#fff"/>
+                <g fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5">
+                  <rect x="15" y="20" width="150" height="56" rx="6"/>
+                  <rect x="15" y="100" width="150" height="56" rx="6"/>
+                  <rect x="15" y="180" width="150" height="56" rx="6"/>
+                  <rect x="15" y="260" width="150" height="56" rx="6"/>
+                  <rect x="15" y="340" width="150" height="56" rx="6"/>
+                  <rect x="300" y="150" width="170" height="120" rx="8" fill="#e3f3fc"/>
+                  <rect x="300" y="20" width="170" height="56" rx="6"/>
+                  <rect x="300" y="340" width="170" height="56" rx="6"/>
+                  <rect x="600" y="20" width="165" height="56" rx="6"/>
+                  <rect x="600" y="100" width="165" height="56" rx="6"/>
+                  <rect x="600" y="180" width="165" height="56" rx="6"/>
+                  <rect x="600" y="260" width="165" height="56" rx="6"/>
+                  <rect x="600" y="340" width="165" height="56" rx="6"/>
+                </g>
+                <g fill="#272829" text-anchor="middle">
+                  <text x="90" y="44" font-weight="700">BMI270</text><text x="90" y="62" font-size="11.5">gyro + accelerometer</text>
+                  <text x="90" y="124" font-weight="700">BMP388</text><text x="90" y="142" font-size="11.5">pressure (altitude)</text>
+                  <text x="90" y="204" font-weight="700">QMC5883P</text><text x="90" y="222" font-size="11.5">magnetometer (heading)</text>
+                  <text x="90" y="284" font-weight="700">LC29H (EA)</text><text x="90" y="302" font-size="11.5">satellite positioning</text>
+                  <text x="90" y="364" font-weight="700">microSD</text><text x="90" y="382" font-size="11.5">flight log storage</text>
+                  <text x="385" y="198" font-weight="700" font-size="15">ESP32-S3-MINI-1</text><text x="385" y="218" font-size="11.5">flight computer,</text><text x="385" y="234" font-size="11.5">Wi-Fi and USB</text>
+                  <text x="385" y="44" font-weight="700">USB-C</text><text x="385" y="62" font-size="11.5">programming, 3.3 V supply</text>
+                  <text x="385" y="364" font-weight="700">Battery monitor</text><text x="385" y="382" font-size="11.5">pack current, four cell taps</text>
+                  <text x="682" y="44" font-weight="700">ESC 4, front left</text><text x="682" y="62" font-size="11.5">AT32F421 + 6 MOSFETs</text>
+                  <text x="682" y="124" font-weight="700">ESC 2, front right</text><text x="682" y="142" font-size="11.5">AT32F421 + 6 MOSFETs</text>
+                  <text x="682" y="204" font-weight="700">ESC 3, back left</text><text x="682" y="222" font-size="11.5">AT32F421 + 6 MOSFETs</text>
+                  <text x="682" y="284" font-weight="700">ESC 1, back right</text><text x="682" y="302" font-size="11.5">AT32F421 + 6 MOSFETs</text>
+                  <text x="682" y="364" font-weight="700">LED connector</text><text x="682" y="382" font-size="11.5">4 addressable LEDs on carrier</text>
+                </g>
+                <g stroke="#173b6c" stroke-width="1.5" fill="none" marker-end="url(#ap-a)">
+                  <path d="M165 48H230V170H298" marker-start="url(#ap-a)"/>
+                  <path d="M165 128H215V190H298" marker-start="url(#ap-a)"/>
+                  <path d="M165 208H298" marker-start="url(#ap-a)"/>
+                  <path d="M165 288H215V228H298" marker-start="url(#ap-a)"/>
+                  <path d="M165 368H230V250H298" marker-start="url(#ap-a)"/>
+                  <path d="M385 76V148" marker-start="url(#ap-a)"/>
+                  <path d="M385 340V272"/>
+                  <path d="M470 170H540V48H598"/>
+                  <path d="M470 190H555V128H598"/>
+                  <path d="M470 210H598"/>
+                  <path d="M470 230H555V288H598"/>
+                  <path d="M470 250H540V368H598"/>
+                </g>
+                <g fill="#5a6570" font-size="11.5">
+                  <text x="236" y="112">SPI</text>
+                  <text x="172" y="120">I²C</text>
+                  <text x="172" y="200">I²C</text>
+                  <text x="150" y="330">UART + PPS</text>
+                  <text x="236" y="352">SDMMC</text>
+                  <text x="392" y="112">USB</text>
+                  <text x="392" y="310">ADC</text>
+                  <text x="476" y="163">throttle</text>
+                  <text x="546" y="330">LED data</text>
+                </g>
+              </svg>
+              <figcaption>Block diagram of the current design, drawn from the netlist of the KiCad project.</figcaption>
+            </figure>
+            <p>The flight computer is an ESP32-S3-MINI-1 module. It reads the motion, pressure and heading sensors, the satellite receiver and the battery monitor, and sends one throttle signal to each of the four motor drivers. Each motor driver, or ESC (electronic speed controller), is a self-contained circuit with its own microcontroller. The hierarchy of the schematic follows the same split: one sheet each for power, USB, the ESP32, each sensor and the battery monitor, and one ESC sheet that is instantiated four times.</p>
+            <figure class="wide">
+              <a href="../assets/img/projects/apeflight/apeflight_sch_arch.png"><img src="../assets/img/projects/apeflight/apeflight_sch_arch.png" alt="Project architecture sheet"></a>
+              <figcaption>The architecture sheet of the schematic. Each coloured box is a sub-sheet.</figcaption>
+            </figure>
+
+            <h3 id="power">Power distribution</h3>
+            <p>The battery comes onto the main board through two large pads on the right-hand edge. From there it goes three ways: through a current-sense resistor to the four ESCs, into a step-down converter for the logic, and through resistor dividers to the processor's analog inputs.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 780 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Power distribution" font-family="Open Sans, Arial, sans-serif" font-size="13">
+                <defs><marker id="ap-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="780" height="330" fill="#fff"/>
+                <g fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5">
+                  <rect x="12" y="130" width="100" height="56" rx="6"/>
+                  <rect x="150" y="130" width="110" height="56" rx="6"/>
+                  <rect x="310" y="20" width="150" height="56" rx="6"/>
+                  <rect x="510" y="20" width="120" height="56" rx="6"/>
+                  <rect x="310" y="130" width="130" height="56" rx="6"/>
+                  <rect x="490" y="130" width="110" height="56" rx="6"/>
+                  <rect x="490" y="230" width="110" height="56" rx="6"/>
+                  <rect x="310" y="230" width="130" height="56" rx="6"/>
+                </g>
+                <g fill="#272829" text-anchor="middle">
+                  <text x="62" y="154" font-weight="700">Battery pads</text><text x="62" y="172" font-size="11.5">Batt_in</text>
+                  <text x="205" y="154" font-weight="700">1 mΩ shunt</text><text x="205" y="172" font-size="11.5">+ INA180B2</text>
+                  <text x="385" y="44" font-weight="700">4 × ESC shunt 1 mΩ</text><text x="385" y="62" font-size="11.5">one per arm</text>
+                  <text x="570" y="44" font-weight="700">4 × ESC</text><text x="570" y="62" font-size="11.5">bridge, 3.3 V, 5 V</text>
+                  <text x="375" y="154" font-weight="700">TPS54331</text><text x="375" y="172" font-size="11.5">step-down, 4.7 µH</text>
+                  <text x="545" y="154" font-weight="700">Schottky OR</text><text x="545" y="172" font-size="11.5">2 × PMEG4030</text>
+                  <text x="545" y="254" font-weight="700">AMS1117-3.3</text><text x="545" y="272" font-size="11.5">linear regulator</text>
+                  <text x="375" y="254" font-weight="700">USB-C VBUS</text><text x="375" y="272" font-size="11.5">net "+4V"</text>
+                </g>
+                <g stroke="#173b6c" stroke-width="1.5" fill="none" marker-end="url(#ap-b)">
+                  <path d="M112 158H148"/>
+                  <path d="M260 158H308"/>
+                  <path d="M285 158V48H308"/>
+                  <path d="M460 48H508"/>
+                  <path d="M440 158H488"/>
+                  <path d="M545 186V228"/>
+                  <path d="M440 258H465V200H520V188" />
+                  <path d="M600 258H648"/>
+                  <path d="M465 158V104H648"/>
+                </g>
+                <g fill="#173b6c" font-weight="700">
+                  <text x="654" y="262">3.3V</text><text x="654" y="108">5V</text>
+                </g>
+                <g fill="#5a6570" font-size="11.5">
+                  <text x="262" y="176">+BATT</text>
+                  <text x="654" y="278">ESP32, sensors,</text><text x="654" y="292">receiver, microSD</text>
+                  <text x="654" y="124">LED connector</text>
+                  <text x="150" y="204">pack current to GPIO6</text>
+                </g>
+              </svg>
+              <figcaption>Power distribution on the main board. Net names are from the schematic.</figcaption>
+            </figure>
+            <p>A TPS54331 switching converter with a 4.7 µH inductor steps the battery down to 5 V. An AMS1117 linear regulator then makes 3.3 V for the ESP32, the sensors, the satellite receiver and the microSD socket. In the current design the regulator's input is fed through two PMEG4030 Schottky diodes, one from the 5 V rail and one from the USB connector, so the logic can run from USB alone with no battery connected. A note next to the diodes records that the net named "+4V" is the USB bus voltage.</p>
+            <p>The ESCs do not use the central rails. Each arm takes battery voltage through its own shunt and has two small HT75xx linear regulators of its own, one for 3.3 V and one for 5 V.</p>
+            <figure class="wide">
+              <a href="../assets/img/projects/apeflight/apeflight_sch_power.png"><img src="../assets/img/projects/apeflight/apeflight_sch_power.png" alt="Power generation schematic sheet"></a>
+              <figcaption>Power sheet: the TPS54331 converter on the left and the diode-OR into the 3.3 V regulator on the right. The input range in the block title does not match the four-cell pack on the battery sheet and has not been updated.</figcaption>
+            </figure>
+
+            <h3 id="esc">The motor driver on each arm</h3>
+            <p>A brushless motor has three windings and no brushes, so the electronics have to switch current between the windings in step with the rotor. Each arm of the board carries a complete circuit for this, and all four are copies of one schematic sheet.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One ESC channel" font-family="Open Sans, Arial, sans-serif" font-size="13">
+                <defs><marker id="ap-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="780" height="300" fill="#fff"/>
+                <g fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5">
+                  <rect x="12" y="110" width="110" height="60" rx="6"/>
+                  <rect x="180" y="95" width="150" height="90" rx="8" fill="#e3f3fc"/>
+                  <rect x="390" y="110" width="120" height="60" rx="6"/>
+                  <rect x="570" y="110" width="120" height="60" rx="6"/>
+                  <rect x="570" y="20" width="120" height="50" rx="6"/>
+                  <rect x="390" y="20" width="120" height="50" rx="6"/>
+                  <rect x="390" y="225" width="300" height="50" rx="6"/>
+                </g>
+                <g fill="#272829" text-anchor="middle">
+                  <text x="67" y="136" font-weight="700">ESP32-S3</text><text x="67" y="154" font-size="11.5">one pin per ESC</text>
+                  <text x="255" y="128" font-weight="700" font-size="14">AT32F421K8U7</text><text x="255" y="147" font-size="11.5">runs AM32,</text><text x="255" y="163" font-size="11.5">six PWM outputs</text>
+                  <text x="450" y="136" font-weight="700">FD6288Q</text><text x="450" y="154" font-size="11.5">gate driver</text>
+                  <text x="630" y="136" font-weight="700">6 × HSBB4072</text><text x="630" y="154" font-size="11.5">three half-bridges</text>
+                  <text x="630" y="42" font-weight="700">1 mΩ shunt</text><text x="630" y="58" font-size="11.5">from +BATT</text>
+                  <text x="450" y="42" font-weight="700">INA180B2</text><text x="450" y="58" font-size="11.5">50 V/V</text>
+                  <text x="540" y="246" font-weight="700">Back-EMF dividers, 10 kΩ / 1 kΩ per phase</text><text x="540" y="263" font-size="11.5">plus three 10 kΩ to a common node</text>
+                </g>
+                <g stroke="#173b6c" stroke-width="1.5" fill="none" marker-end="url(#ap-c)">
+                  <path d="M122 128H178"/>
+                  <path d="M178 156H122"/>
+                  <path d="M330 140H388"/>
+                  <path d="M510 140H568"/>
+                  <path d="M630 70V108"/>
+                  <path d="M568 45H512"/>
+                  <path d="M388 45H300V93"/>
+                  <path d="M690 140H740"/>
+                  <path d="M720 140V250H692"/>
+                  <path d="M388 250H255V187"/>
+                </g>
+                <g fill="#5a6570" font-size="11.5">
+                  <text x="126" y="120">throttle</text>
+                  <text x="120" y="174" font-size="11">telemetry</text>
+                  <text x="306" y="38">current, PA3</text>
+                  <text x="700" y="132">motor</text>
+                  <text x="262" y="215">PA0, PA4, PA5, PA1</text>
+                </g>
+              </svg>
+              <figcaption>One ESC channel. The board has four of these.</figcaption>
+            </figure>
             <ul>
-              <li><strong>Processor:</strong> an ESP32-S3 module, with a microSD socket and USB-C.</li>
-              <li><strong>Sensors:</strong> a BMI270 inertial sensor, a BMP388 pressure sensor, a QMC5883P magnetometer and a Quectel LC29H satellite-positioning module.</li>
-              <li><strong>Motor drivers:</strong> one on each arm, each with its own AT32F421 microcontroller and gate driver.</li>
-              <li><strong>Firmware:</strong> based on <em>madflight</em>, an open-source flight-controller toolbox.</li>
+              <li><strong>Controller:</strong> an AT32F421K8U7 microcontroller. A note on the sheet names the firmware it runs: AM32, an open-source ESC firmware.</li>
+              <li><strong>Gate driver:</strong> an FD6288Q three-phase driver takes six logic signals from the controller and drives the gates of the MOSFETs. Each high-side driver has a bootstrap supply made of a B5819W Schottky diode and a 1 µF capacitor, which is the usual way to drive an N-channel MOSFET whose source is not at ground. Every gate has a 20 Ω series resistor.</li>
+              <li><strong>Power stage:</strong> six HSBB4072 N-channel MOSFETs in 3 × 3 mm packages form three half-bridges, one per motor winding. Eight 22 µF ceramic capacitors sit across the local supply next to the bridge.</li>
+              <li><strong>Rotor position:</strong> the motors have no position sensor. Each motor phase goes through a 10 kΩ / 1 kΩ divider to an input of the controller, and three more 10 kΩ resistors join the phases into a common node that also goes to the controller. The firmware uses the voltage the spinning motor generates on the undriven winding (back-EMF) to time the switching.</li>
+              <li><strong>Current:</strong> the arm's supply passes through a 1 mΩ, 1 W resistor. An INA180B2 amplifier with a gain of 50 turns the drop into 1 mΩ × 50 = 50 mV per amp for the controller's ADC. On a 3.3 V supply that is 3.3 V / 0.05 V/A = 66 A full scale, the figure written on the schematic.</li>
+              <li><strong>Voltage:</strong> a 10 kΩ / 1 kΩ divider gives the controller the supply voltage divided by 11.</li>
+              <li><strong>Signals to the flight computer:</strong> one throttle line in through a 1 kΩ resistor to pin PB4. One telemetry line out of pin PB6 through 1 kΩ; the four telemetry lines join into a single wire to the ESP32 with a 1 kΩ pull-up to 3.3 V.</li>
+              <li><strong>Service access:</strong> two programming pads (SWDIO and SWDCLK) and a status LED on each arm.</li>
             </ul>
-            <h3>Status</h3>
-            <p>In progress. The board was sent for fabrication in June 2026, and the status LED and satellite positioning were working on it in July 2026. The photo above shows the assembled drone, and the video shows a test flight from July 2026.</p>
+            <figure class="wide">
+              <a href="../assets/img/projects/apeflight/apeflight_sch_esc.png"><img src="../assets/img/projects/apeflight/apeflight_sch_esc.png" alt="ESC schematic sheet"></a>
+              <figcaption>The ESC sheet: input capacitors and regulators on the left, the AT32F421 in the middle, the FD6288Q gate driver on the right, the six MOSFETs and the back-EMF network below. Click to enlarge.</figcaption>
+            </figure>
+            <p>The silkscreen on each arm names the motor position and its direction of rotation: ESC1 back right, clockwise; ESC2 front right, counter-clockwise; ESC3 back left, counter-clockwise; ESC4 front left, clockwise. Arrows near the centre mark the +X, −X, +Y and −Y axes of the board.</p>
+
+            <h3 id="fc">Flight computer and sensors</h3>
+            <p>The ESP32-S3-MINI-1 module sits at the front of the centre section with its antenna hanging over the board edge. Almost every pin of the module passes through its own 0 Ω resistor before it reaches the rest of the circuit, about forty links in all. BOOT and RST push buttons sit either side of the logo.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Function</th><th>ESP32-S3 pins</th><th>Notes from the schematic</th></tr></thead>
+                <tbody>
+                  <tr><td>BMI270 inertial sensor</td><td>GPIO11, 12, 13, 14 and GPIO10</td><td>SPI data in, data out, clock, chip select, and the INT1 interrupt</td></tr>
+                  <tr><td>BMP388 and QMC5883P</td><td>GPIO8 (SCL), GPIO9 (SDA)</td><td>Shared I²C bus</td></tr>
+                  <tr><td>Second I²C bus</td><td>GPIO39 (SCL), GPIO33 (SDA)</td><td>Pull-ups fitted, no device on it</td></tr>
+                  <tr><td>Satellite receiver</td><td>GPIO43 (TX), GPIO44 (RX), GPIO21, GPIO26</td><td>UART through 33 Ω, pulse-per-second input, reset</td></tr>
+                  <tr><td>microSD</td><td>GPIO35 (CMD), GPIO36 (CLK), GPIO37 (DAT0)</td><td>One data line; the socket is on the bottom side</td></tr>
+                  <tr><td>ESC throttle 1 to 4</td><td>GPIO48, 46, 16, 1</td><td>One line per ESC</td></tr>
+                  <tr><td>ESC telemetry</td><td>GPIO17</td><td>One shared line</td></tr>
+                  <tr><td>ESC reset 1 to 4</td><td>GPIO40, 41, 42, 45</td><td>Current design only</td></tr>
+                  <tr><td>Battery</td><td>GPIO6 and GPIO5, 4, 3, 2</td><td>Pack current, then the 1-, 2-, 3- and 4-cell taps</td></tr>
+                  <tr><td>LED data</td><td>GPIO34</td><td>To the 3-pin LED connector</td></tr>
+                  <tr><td>USB</td><td>GPIO19, 20</td><td>Through an SMF05C ESD array to the USB-C socket</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The BMI270 is the gyroscope and accelerometer that the attitude control depends on, and it has the SPI bus to itself. The BMP388 measures air pressure for altitude and the QMC5883P measures the Earth's magnetic field for heading. A magnetometer is disturbed by nearby currents, and in the current design the QMC5883P is on its own at the end of the tail boom, with the bottom copper layer removed along the boom.</p>
+            <div class="fig-row">
+              <figure>
+                <a href="../assets/img/projects/apeflight/apeflight_sch_mcu.png"><img src="../assets/img/projects/apeflight/apeflight_sch_mcu.png" alt="ESP32 schematic sheet"></a>
+                <figcaption>ESP32-S3 sheet with the 0 Ω links, the microSD socket and the buttons.</figcaption>
+              </figure>
+              <figure>
+                <a href="../assets/img/projects/apeflight/apeflight_sch_imu.png"><img src="../assets/img/projects/apeflight/apeflight_sch_imu.png" alt="IMU schematic sheet"></a>
+                <figcaption>BMI270 inertial sensor sheet.</figcaption>
+              </figure>
+            </div>
+
+            <h3 id="gnss">Satellite positioning</h3>
+            <p>The current design uses a Quectel LC29H (EA) module; the schematic block is titled "LC29H (EA) RTK GPS module". RTK (real-time kinematic) is a method that uses correction data from a fixed base station to improve position accuracy. The antenna connects through a U.FL socket. From the socket the signal passes a TPD1E0B04 protection diode, a 100 pF series capacitor and a B39162B8389P810 SAW filter into the module's RF input. A second path of 10 Ω and 68 nH from the module's VDD_RF pin to the antenna socket puts a DC supply on the antenna line. The module's pulse-per-second output and its reset input each have their own ESP32 pin.</p>
+            <figure class="wide">
+              <a href="../assets/img/projects/apeflight/apeflight_sch_gnss.png"><img src="../assets/img/projects/apeflight/apeflight_sch_gnss.png" alt="Satellite receiver schematic sheet"></a>
+              <figcaption>Satellite receiver sheet of the current design: antenna socket, protection, filter and the LC29H module.</figcaption>
+            </figure>
+
+            <h3 id="battery">Battery monitoring and the carrier board</h3>
+            <p>The pack current is measured the same way as on the arms: a 1 mΩ, 1 W resistor and an INA180B2, giving 50 mV per amp into GPIO6. The pack voltage and the three intermediate cell taps go to four more ADC pins through dividers. The divider values are chosen so that every tap reads close to 2.5 V when its cells are full, as the table on the schematic sheet shows:</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tap</th><th>Maximum input</th><th>Top resistor</th><th>Bottom resistor</th><th>ADC voltage at maximum</th></tr></thead>
+                <tbody>
+                  <tr><td>Cell 1</td><td>4.2 V</td><td>15 kΩ</td><td>22 kΩ</td><td>2.50 V</td></tr>
+                  <tr><td>Cell 2</td><td>8.4 V</td><td>52.3 kΩ</td><td>22 kΩ</td><td>2.49 V</td></tr>
+                  <tr><td>Cell 3</td><td>12.6 V</td><td>91 kΩ</td><td>22 kΩ</td><td>2.45 V</td></tr>
+                  <tr><td>Cell 4 (pack)</td><td>16.8 V</td><td>130 kΩ</td><td>22 kΩ</td><td>2.43 V</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Each value is the input multiplied by R<sub>bottom</sub> / (R<sub>top</sub> + R<sub>bottom</sub>); for the pack, 16.8 V × 22 / 152 = 2.43 V.</p>
+            <figure class="wide">
+              <a href="../assets/img/projects/apeflight/apeflight_sch_analog.png"><img src="../assets/img/projects/apeflight/apeflight_sch_analog.png" alt="Battery monitor schematic sheet"></a>
+              <figcaption>Battery monitor sheet: pack current sense at the top, the four tap dividers below.</figcaption>
+            </figure>
+            <p>The cells live on a second board, the carrier, which I drew as its own KiCad project. It has the same X outline and mounting holes as the main board and carries four 21700 cell holders wired in series, one along each arm. A 5-pin connector brings out the pack voltage, the three taps and ground; two solder pads take the main battery leads; and a 3-pin connector feeds a chain of four WS2812D addressable LEDs from the main board's 5 V rail and LED data pin. The carrier has 15 footprints and 720 stitching vias.</p>
+            <figure>
+              <a href="../assets/img/projects/apeflight/apeflight_carrier.jpg"><img src="../assets/img/projects/apeflight/apeflight_carrier.jpg" alt="Render of the battery carrier board"></a>
+              <figcaption>Render of the carrier board with its four 21700 holders.</figcaption>
+            </figure>
+
+            <h3 id="pcb">Board layout and stack-up</h3>
+            <figure class="wide">
+              <a href="../assets/img/projects/apeflight/apeflight_top_annotated.jpg"><img src="../assets/img/projects/apeflight/apeflight_top_annotated.jpg" alt="Annotated render of the top of the board"></a>
+              <figcaption>Top side of the current design. 1 ESP32-S3-MINI-1. 2 LC29H satellite receiver. 3 U.FL antenna socket. 4 BMP388 and BMI270. 5 QMC5883P magnetometer on the tail boom. 6 TPS54331 converter and inductor. 7 AMS1117 3.3 V regulator. 8 USB-C. 9 battery pads. 10 pack current shunt and amplifier. 11 AT32F421 ESC controller. 12 FD6288Q gate driver. 13 MOSFET half-bridges and their capacitors. 14 motor mounting holes.</figcaption>
+            </figure>
+            <p>The outline fits in a 156.5 mm square. The four ESCs follow the same arrangement along each arm: the controller nearest the centre, then the gate driver, then the MOSFETs and capacitors nearest the motor. The centre section is split between the processor at the front, the sensors and receiver in the middle, and the power conversion at the back. The microSD socket, the cell-tap header and the LED connector are on the bottom side, facing the carrier.</p>
+            <div class="fig-row">
+              <figure>
+                <a href="../assets/img/projects/apeflight/apeflight_bottom.jpg"><img src="../assets/img/projects/apeflight/apeflight_bottom.jpg" alt="Render of the bottom of the board"></a>
+                <figcaption>Bottom side. The arm tips are bare copper with our names in them.</figcaption>
+              </figure>
+              <figure>
+                <a href="../assets/img/projects/apeflight/apeflight_layers.png"><img src="../assets/img/projects/apeflight/apeflight_layers.png" alt="The four copper layers"></a>
+                <figcaption>The four copper layers of the current design, plotted from the board file. Dark is copper.</figcaption>
+              </figure>
+            </div>
+            <p>The current board file has 2,112 track segments: 1,538 on the top layer, 415 on the bottom, 119 on inner layer 1 and 40 on inner layer 2. Most tracks are 0.254 mm wide, with some at 0.4 and 0.5 mm. There are 727 vias in three sizes. The stack-up entered in the KiCad board setup is the same on the main board and the carrier:</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Layer</th><th>Type</th><th>Thickness</th></tr></thead>
+                <tbody>
+                  <tr><td>F.Cu</td><td>Copper</td><td>0.070 mm</td></tr>
+                  <tr><td>Dielectric 1</td><td>Prepreg, FR4 7628</td><td>0.10 mm</td></tr>
+                  <tr><td>In1.Cu</td><td>Copper</td><td>0.035 mm</td></tr>
+                  <tr><td>Dielectric 2</td><td>Core, FR4</td><td>1.21 mm</td></tr>
+                  <tr><td>In2.Cu</td><td>Copper</td><td>0.035 mm</td></tr>
+                  <tr><td>Dielectric 3</td><td>Prepreg, FR4 7628</td><td>0.10 mm</td></tr>
+                  <tr><td>B.Cu</td><td>Copper</td><td>0.070 mm</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The repository also holds the JLCPCB production set for the main board (Gerbers, a 73-line bill of materials and a placement file) and mechanical exports of the outline (STEP, DXF and a SolidWorks part).</p>
+
+            <h3 id="firmware">Firmware</h3>
+            <p>I did not write the flight firmware. The ESP32-S3 runs a flight controller based on <a href="https://madflight.com/">madflight</a>, an open-source flight-controller toolbox by qqqlab, with Raiphy Jerez's work on top of it. The four ESC controllers run the open-source AM32 firmware; the repository pins a build target for this board to AM32 v2.21 and sets its current scale to the 50 mV per amp that follows from the shunt and amplifier above. My only commit in the firmware tree is a bench test for the microSD card.</p>
+
+            <h3 id="results">Bring-up and flight</h3>
+            <p>The first revision was assembled with motors and propellers on the battery carrier. A serial log from 4 July 2026 shows the firmware finding the BMI270 and a u-blox MAX-M10S receiver on that board, and the commit from the same day is titled "LED and GPS working". The video shows a test flight of the first revision in July 2026.</p>
+            <figure class="narrow">
+              <video src="../assets/img/projects/apeflight/apeflight_flight.mp4" controls playsinline preload="metadata" aria-label="Test flight, July 2026"></video>
+              <figcaption>Test flight of the first revision, July 2026.</figcaption>
+            </figure>
+            <p>I have no measurements of flight time, thrust or current to publish here.</p>
+
+            <h3 id="timeline">Timeline</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date (2026)</th><th>Event in the git history</th><th>Who</th></tr></thead>
+                <tbody>
+                  <tr><td>9 Jun</td><td>First hardware commit: power, USB, ESP32 and satellite receiver sheets and an empty board</td><td>Me</td></tr>
+                  <tr><td>12 to 13 Jun</td><td>ESC, inertial, magnetometer and pressure sheets added; "erc clean"</td><td>Me</td></tr>
+                  <tr><td>14 Jun</td><td>"preliminary frame" (the X outline) and "ready to start routing"</td><td>Me</td></tr>
+                  <tr><td>15 to 17 Jun</td><td>Battery monitor sheet, MOSFET change, ESC sheets merged into one reused sheet, ESC layout</td><td>Raiphy and the third contributor</td></tr>
+                  <tr><td>20 to 22 Jun</td><td>"digital placement", "placement + routing"; further layout passes; "main board ready for final review"</td><td>All three</td></tr>
+                  <tr><td>21 to 22 Jun</td><td>Battery carrier board</td><td>Me</td></tr>
+                  <tr><td>23 Jun</td><td>"sent to JLC"</td><td>Me</td></tr>
+                  <tr><td>4 Jul</td><td>"LED and GPS working"</td><td>Me</td></tr>
+                  <tr><td>10 Aug</td><td>LC29H symbol, footprint and reference documents added; receiver and pressure sheets reworked</td><td>Me</td></tr>
+                  <tr><td>27 Aug</td><td>"reverted to 0402, added rtk gps and ufl connector, digital circuits can powered from usb, layout done"</td><td>Raiphy</td></tr>
+                  <tr><td>1 to 5 Sep</td><td>Manufacturing data, fabrication outputs, magnetometer boom</td><td>Raiphy</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 id="role">Status</h3>
+            <p>In progress. The first board was sent for fabrication in June 2026, and the status LED and satellite positioning were working on it in July 2026. The photo above shows the assembled drone, and the video shows a test flight from July 2026. The design has since been revised for the LC29H receiver as described above.</p>
             <h3>My role</h3>
-            <p>I drew the schematic and laid out the board.</p>
+            <p>The board is shared work between three people, and all three names are in the copper on the bottom of the arms. My part, as the git history records it: I started the KiCad project and drew the first version of the schematic, including the ESC and sensor sheets; I drew the X-shaped outline; I did placement and routing of the centre section; I designed the battery carrier board; and I made the June release to the fabricator. In August I started the move to the LC29H receiver. The battery monitor sheet, much of the ESC layout and the August and September redesign are my teammates' work.</p>
             <h3>Credits</h3>
-            <p>Built with Raiphy Jerez, who leads the firmware. The firmware builds on <a href="https://madflight.com/">madflight</a> by qqqlab, and the motor drivers run the open-source AM32 firmware.</p>
+            <p>Built with Raiphy Jerez, who leads the firmware. The firmware builds on <a href="https://madflight.com/">madflight</a> by qqqlab, and the motor drivers run the open-source AM32 firmware. Travis Ziegler is the third name on the board.</p>
+            <h3>Tools</h3>
+            <p>KiCad for the schematics and layout (the project was moved to KiCad 10 in September 2026), JLCPCB production files, SolidWorks and PlatformIO.</p>
           </div>
         </div>
 

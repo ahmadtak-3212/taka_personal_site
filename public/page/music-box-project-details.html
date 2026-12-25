@@ -28,17 +28,8 @@
 
   <!-- Template Main CSS File -->
   <link href="../assets/css/style.css" rel="stylesheet">
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
 
-  <style>
-    .project-docs { padding-top: 10px; }
-    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
-    .project-docs p, .project-docs li { line-height: 1.75; }
-    .project-docs ul { padding-left: 20px; }
-    .project-docs table { width: 100%; margin: 10px 0 0; }
-    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
-    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
-    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
-  </style>
   <style>
     .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
     .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
@@ -58,6 +49,18 @@
           <div class="col-lg-8">
             <div class="portfolio-details-slider swiper">
               <div class="swiper-wrapper align-items-center">
+
+                <div class="swiper-slide">
+                  <img src="../assets/img/projects/music_box/music_box_built.jpg" alt="The finished Music Box: a heart-shaped printed case with a stone set in the lid" style="max-width:100%;height:auto">
+                </div>
+
+                <div class="swiper-slide">
+                  <video controls muted playsinline preload="metadata" style="max-width:100%;max-height:640px"><source src="../assets/img/projects/music_box/music_box_open.mp4" type="video/mp4"></video>
+                </div>
+
+                <div class="swiper-slide">
+                  <video controls muted playsinline preload="metadata" style="max-width:100%;max-height:640px"><source src="../assets/img/projects/music_box/music_box_opening.mp4" type="video/mp4"></video>
+                </div>
 
                 <div class="swiper-slide">
                   <img src="../assets/img/projects/music_box/music_box_render_3d.jpg" alt="3D render of the Rev 3.1 board with its parts" style="max-width:100%;height:auto">
@@ -92,27 +95,373 @@
 
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
-            <h3>What it is</h3>
-            <p>A custom board and a printed case for a music box that plays MP3 files. This is the second version; the first used an ESP32-C3 driving a DFPlayer module.</p>
-            <h3>How it works</h3>
+            <div class="toc">
+              <b>Contents</b>
+              <ol>
+                <li><a href="#what">What it is</a></li>
+                <li><a href="#numbers">Key numbers</a></li>
+                <li><a href="#arch">System architecture</a></li>
+                <li><a href="#power">Power: USB-C, charger and rails</a></li>
+                <li><a href="#battery">Battery and fuel gauge</a></li>
+                <li><a href="#mcu">Processor, flash and microSD</a></li>
+                <li><a href="#audio">Audio chain</a></li>
+                <li><a href="#pcb">Board layout and stack-up</a></li>
+                <li><a href="#firmware">Firmware</a></li>
+                <li><a href="#case">Case</a></li>
+                <li><a href="#timeline">Timeline and versions</a></li>
+                <li><a href="#status">Status</a></li>
+                <li><a href="#role">My role and credits</a></li>
+              </ol>
+            </div>
+
+            <h3 id="what">What it is</h3>
+            <p>A custom board and a printed case for a music box that plays MP3 files. This is the second version; the first used an ESP32-C3 driving a DFPlayer module. In this version the MP3 decoding moved onto an RP2040 microcontroller, and the charger, the battery fuel gauge and the speaker amplifier all sit on one heart-shaped board that I drew in KiCad.</p>
+            <p>Everything on this page comes from the design files: the KiCad schematic and layout, the JLCPCB production files, the PlatformIO firmware project and the SolidWorks and Bambu Studio case files. The photo and videos at the top of the page show the finished box; the other pictures are renders and exports from the design files.</p>
+
+            <h3 id="numbers">Key numbers</h3>
+            <div class="stats">
+              <div class="stat"><b>4</b><span>copper layers</span></div>
+              <div class="stat"><b>60 × 56 mm</b><span>board outline (heart-shaped)</span></div>
+              <div class="stat"><b>121</b><span>footprints, all on the top side</span></div>
+              <div class="stat"><b>173</b><span>vias, 0.61 mm pad / 0.30 mm drill</span></div>
+              <div class="stat"><b>1 A</b><span>charge current set by the ISET resistor</span></div>
+              <div class="stat"><b>16 MB</b><span>QSPI program flash</span></div>
+            </div>
+
+            <h3 id="arch">System architecture</h3>
+            <p>The board has four jobs: take power from USB-C or one lithium cell, hold the processor and its memory, read MP3 files from a microSD card, and drive a small speaker. The schematic is hierarchical, with one sheet for each of those jobs.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block diagram of the Music Box board" font-family="Open Sans, Arial, sans-serif" font-size="13">
+                <defs><marker id="mb-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="760" height="380" fill="#fff"/>
+                <g fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5">
+                  <rect x="20" y="30" width="120" height="54" rx="6"/>
+                  <rect x="190" y="30" width="140" height="54" rx="6"/>
+                  <rect x="190" y="130" width="140" height="54" rx="6"/>
+                  <rect x="20" y="130" width="120" height="54" rx="6"/>
+                  <rect x="380" y="30" width="130" height="54" rx="6"/>
+                  <rect x="560" y="30" width="180" height="54" rx="6"/>
+                  <rect x="300" y="230" width="160" height="70" rx="6" fill="#e3f3fc"/>
+                  <rect x="20" y="238" width="150" height="54" rx="6"/>
+                  <rect x="150" y="320" width="150" height="46" rx="6"/>
+                  <rect x="520" y="150" width="100" height="54" rx="6"/>
+                  <rect x="520" y="238" width="100" height="54" rx="6"/>
+                  <rect x="520" y="320" width="100" height="46" rx="6"/>
+                  <rect x="660" y="238" width="80" height="54" rx="6"/>
+                </g>
+                <g fill="#272829" text-anchor="middle">
+                  <text x="80" y="53" font-weight="700">USB-C</text><text x="80" y="71" font-size="11.5">5 V, ESD diodes</text>
+                  <text x="260" y="53" font-weight="700">BQ25185</text><text x="260" y="71" font-size="11.5">charger + power path</text>
+                  <text x="260" y="153" font-weight="700">BQ27220</text><text x="260" y="171" font-size="11.5">fuel gauge, 10 mΩ shunt</text>
+                  <text x="80" y="153" font-weight="700">Battery</text><text x="80" y="171" font-size="11.5">one Li-ion cell</text>
+                  <text x="445" y="53" font-weight="700">Reed switch pads</text><text x="445" y="71" font-size="11.5">VSYS_T to VSYS</text>
+                  <text x="650" y="53" font-weight="700">Regulators</text><text x="650" y="71" font-size="11.5">2.85 V, 2.85 V analog, 3.3 V</text>
+                  <text x="380" y="260" font-weight="700" font-size="15">RP2040</text><text x="380" y="280" font-size="11.5">dual-core microcontroller</text>
+                  <text x="95" y="261" font-weight="700">microSD socket</text><text x="95" y="279" font-size="11.5">MP3 files, SPI</text>
+                  <text x="225" y="340" font-weight="700">W25Q128 flash</text><text x="225" y="356" font-size="11.5">16 MB, QSPI</text>
+                  <text x="570" y="173" font-weight="700">NC7WZ16</text><text x="570" y="191" font-size="11.5">PWM buffer</text>
+                  <text x="570" y="261" font-weight="700">RC filter</text><text x="570" y="279" font-size="11.5">divide, low-pass</text>
+                  <text x="570" y="340" font-weight="700">PAM8302</text><text x="570" y="356" font-size="11.5">class-D amp</text>
+                  <text x="700" y="261" font-weight="700">Speaker</text><text x="700" y="279" font-size="11.5">LS1 pads</text>
+                </g>
+                <g stroke="#173b6c" stroke-width="1.5" fill="none" marker-end="url(#mb-a)">
+                  <path d="M140 57H188"/><path d="M330 57H378"/><path d="M510 57H558"/>
+                  <path d="M140 157H188" marker-start="url(#mb-a)"/>
+                  <path d="M260 130V86" marker-start="url(#mb-a)"/>
+                  <path d="M650 84V118H400V228"/>
+                  <path d="M298 265H172" marker-start="url(#mb-a)"/>
+                  <path d="M340 300V343H302" marker-start="url(#mb-a)"/>
+                  <path d="M460 250H490V177H518"/>
+                  <path d="M570 204V236"/><path d="M570 292V318"/>
+                  <path d="M620 343H700V294"/>
+                  <path d="M300 245H270V186" stroke-dasharray="5 4" marker-start="url(#mb-a)"/>
+                </g>
+                <g fill="#5a6570" font-size="11.5">
+                  <text x="408" y="140">rails</text>
+                  <text x="196" y="258">SPI0</text>
+                  <text x="276" y="212">I²C (dashed)</text>
+                  <text x="462" y="268">PWM</text>
+                  <text x="636" y="336">bridged output</text>
+                </g>
+              </svg>
+              <figcaption>Block diagram, drawn from the netlist of the KiCad project (<code>electrical/mp3-project-v2</code>).</figcaption>
+            </figure>
+
+            <h3 id="power">Power: USB-C, charger and rails</h3>
+            <p>USB-C brings in 5 V. The two CC pins each have a 5.1 kΩ resistor to ground, which is how a USB-C device asks a charger for the default 5 V. The data pair goes through an SMF05C diode array for static protection and two 27 Ω series resistors to the RP2040. A red LED on the 5 V rail shows that USB power is present.</p>
+            <p>The charger is a TI BQ25185, a linear single-cell charger with a power path. A power path means the charger has a separate system output (SYS) next to the battery pin, so the board can run from USB while the cell charges and from the cell when USB is removed. The schematic carries the note "Charger with Power Path Management". Three resistors set its behaviour, and the values can be checked against the BQ25185 datasheet that is stored with the project:</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Pin</th><th>Resistor</th><th>What it sets</th></tr></thead>
+                <tbody>
+                  <tr><td>ISET</td><td>RU46 = 300 Ω</td><td>Fast-charge current. I<sub>CHG</sub> = K<sub>ISET</sub> / R<sub>ISET</sub> = 300 AΩ / 300 Ω = 1 A (K<sub>ISET</sub> is typically 300 AΩ).</td></tr>
+                  <tr><td>ILIM/VSET</td><td>RU45 = 13 kΩ</td><td>In the datasheet's resistor map, 13 kΩ selects a 1100 mA input current limit and a 4.2 V battery regulation voltage.</td></tr>
+                  <tr><td>TS/MR</td><td>RU44 = 10 kΩ</td><td>A fixed resistor to ground in place of a battery thermistor.</td></tr>
+                  <tr><td>CE</td><td>RU42 = 10 kΩ to ground</td><td>Charging is always enabled.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The charger's two open-drain status pins, STAT1 and STAT2, go to RP2040 GPIO2 and GPIO3 with 10 kΩ pull-ups, to two test points, and to the gates of two 2N7002 transistors that switch two of the three colours of an LED at the bottom tip of the heart. The firmware does not read these pins yet.</p>
+            <p>Between the charger's system output (net <code>VSYS_T</code>) and the rest of the board (net <code>VSYS</code>) there are two pads, J5 and J4, drawn in the schematic with a normally-closed reed switch across them. A reed switch is a contact that a magnet opens or closes. That contact is the on/off switch for everything after the charger.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 850 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Power tree" font-family="Open Sans, Arial, sans-serif" font-size="13">
+                <defs><marker id="mb-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="850" height="330" fill="#fff"/>
+                <g fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5">
+                  <rect x="15" y="60" width="95" height="50" rx="6"/>
+                  <rect x="160" y="60" width="110" height="50" rx="6"/>
+                  <rect x="160" y="170" width="110" height="50" rx="6"/>
+                  <rect x="160" y="260" width="110" height="50" rx="6"/>
+                  <rect x="320" y="60" width="90" height="50" rx="6"/>
+                  <rect x="470" y="20" width="110" height="44" rx="6"/>
+                  <rect x="470" y="84" width="110" height="44" rx="6"/>
+                  <rect x="470" y="148" width="110" height="44" rx="6"/>
+                  <rect x="320" y="260" width="110" height="50" rx="6"/>
+                </g>
+                <g fill="#272829" text-anchor="middle">
+                  <text x="62" y="82" font-weight="700">USB-C</text><text x="62" y="99" font-size="11.5">+5V</text>
+                  <text x="215" y="82" font-weight="700">BQ25185</text><text x="215" y="99" font-size="11.5">IN, BAT, SYS</text>
+                  <text x="215" y="192" font-weight="700">10 mΩ shunt</text><text x="215" y="209" font-size="11.5">BQ27220 across it</text>
+                  <text x="215" y="282" font-weight="700">Li-ion cell</text><text x="215" y="299" font-size="11.5">BAT+</text>
+                  <text x="365" y="82" font-weight="700">Reed pads</text><text x="365" y="99" font-size="11.5">J5 to J4</text>
+                  <text x="525" y="47" font-weight="700">TLV733 (U3)</text>
+                  <text x="525" y="111" font-weight="700">TLV733 (U8)</text>
+                  <text x="525" y="175" font-weight="700">PAM8302 VDD</text>
+                  <text x="375" y="282" font-weight="700">XC6206 (U5)</text><text x="375" y="299" font-size="11.5">from +5V</text>
+                </g>
+                <g stroke="#173b6c" stroke-width="1.5" fill="none" marker-end="url(#mb-b)">
+                  <path d="M110 85H158"/><path d="M270 85H318"/>
+                  <path d="M215 110V168" marker-start="url(#mb-b)"/><path d="M215 220V258" marker-start="url(#mb-b)"/>
+                  <path d="M410 85H440V42H468"/><path d="M440 85V106H468"/><path d="M440 106V170H468"/>
+                  <path d="M580 42H628"/><path d="M580 106H628"/>
+                  <path d="M135 85V322H300V285H318"/>
+                  <path d="M430 285H478"/>
+                </g>
+                <g fill="#173b6c" font-weight="700">
+                  <text x="634" y="38">+2V85</text><text x="634" y="102">+2V85A</text><text x="484" y="281">+3V3</text>
+                </g>
+                <g fill="#5a6570" font-size="11.5">
+                  <text x="634" y="54">RP2040 I/O, flash, microSD,</text><text x="634" y="68">fuel gauge, then +1V1 core</text>
+                  <text x="634" y="118">audio buffer only</text>
+                  <text x="590" y="175">straight from VSYS</text>
+                  <text x="484" y="297">RP2040 USB_VDD and ADC_AVDD</text>
+                  <text x="276" y="78">VSYS_T</text><text x="414" y="78">VSYS</text>
+                  <text x="222" y="145">VBAT_LOAD</text>
+                </g>
+              </svg>
+              <figcaption>Power tree. Net names are the ones used in the schematic. The 1.1 V core rail comes from the RP2040's own regulator, fed from +2V85.</figcaption>
+            </figure>
+            <p>Two TLV733 2.85 V linear regulators hang off VSYS, each with its enable pin tied to its input. One makes <code>+2V85</code> for the RP2040 I/O, the flash, the microSD socket and the fuel gauge. The other makes <code>+2V85A</code>, which feeds only the audio buffer, so the PWM edges that become the audio signal are referenced to a rail with no digital load on it. A third regulator, an XC6206, makes 3.3 V directly from the USB 5 V and feeds only the RP2040's USB and ADC supply pins; the schematic block is titled "3.3V LDO for USB". The amplifier takes its supply straight from VSYS.</p>
+            <figure class="wide">
+              <a href="../assets/img/projects/music_box/music_box_sch_power.png"><img src="../assets/img/projects/music_box/music_box_sch_power.png" alt="Power generation schematic sheet"></a>
+              <figcaption>Sheet 5, power generation: the BQ25185 with its programming resistors, the reed-switch pads, the three regulators and the charge LED. The yellow note records a cheaper charger family (BQ2407x) that I found for a later revision.</figcaption>
+            </figure>
+            <figure class="narrow">
+              <a href="../assets/img/projects/music_box/music_box_sch_usbc.png"><img src="../assets/img/projects/music_box/music_box_sch_usbc.png" alt="USB-C schematic sheet"></a>
+              <figcaption>Sheet 4, USB-C input with CC resistors, ESD protection and the power LED.</figcaption>
+            </figure>
+
+            <h3 id="battery">Battery and fuel gauge</h3>
+            <p>The battery symbol in the schematic is labelled "21700 5000mah", and the cell connects through a 2-pin JST XH header marked BATTERY with + and − on the silkscreen. The cell's positive terminal reaches the charger through RU71, a 10 mΩ resistor in a 1206 package. A TI BQ27220 fuel gauge measures the voltage across that resistor (pins SRP and SRN) to count charge going in and out of the cell, and reports the result over I²C, a two-wire bus. Its SDA and SCL lines go to RP2040 GPIO0 and GPIO1 with 10 kΩ pull-ups. At the 1 A charge current the drop across the shunt is 1 A × 10 mΩ = 10 mV.</p>
+            <p>In this revision the gauge's GPOUT interrupt pin is tied to ground and is not routed to the processor, and the firmware does not talk to the gauge yet.</p>
+            <figure class="narrow">
+              <a href="../assets/img/projects/music_box/music_box_sch_battery.png"><img src="../assets/img/projects/music_box/music_box_sch_battery.png" alt="Battery and fuel gauge schematic sheet"></a>
+              <figcaption>Sheet 7, battery connector and BQ27220 fuel gauge with the 10 mΩ sense resistor.</figcaption>
+            </figure>
+
+            <h3 id="mcu">Processor, flash and microSD</h3>
+            <p>The processor is an RP2040 in a 56-pin QFN package. It has no program memory of its own, so a W25Q128JVS 16 MB flash chip sits next to it on the QSPI pins. A crystal with two 33 pF load capacitors and a 1 kΩ series resistor provides the clock. There are two push buttons: RESET pulls the RUN pin low, and BOOT pulls the flash chip-select low, which is how an RP2040 is put into its USB bootloader. A three-pin SWD debug header is on the board but marked do-not-fit.</p>
+            <p>The microSD socket is wired with all four data lines, the command line and the clock, each with a 47 kΩ pull-up, plus a card-detect switch on GPIO23. The firmware uses the card in SPI mode; a note on the sheet records that the chip select in that mode is the DAT3 pin.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>RP2040 pin</th><th>Net</th><th>Goes to</th></tr></thead>
+                <tbody>
+                  <tr><td>GPIO0, GPIO1</td><td>SDA, SCL</td><td>BQ27220 fuel gauge (I²C)</td></tr>
+                  <tr><td>GPIO2, GPIO3</td><td>STAT1, STAT2</td><td>BQ25185 charger status</td></tr>
+                  <tr><td>GPIO10</td><td>AUDIO_R</td><td>Audio buffer input 2</td></tr>
+                  <tr><td>GPIO12</td><td>AUDIO_L</td><td>Audio buffer input 1 (the PWM output the firmware uses)</td></tr>
+                  <tr><td>GPIO14</td><td>MUTE</td><td>PAM8302 shutdown pin, 10 kΩ pull-up</td></tr>
+                  <tr><td>GPIO16</td><td>DAT0_MISO</td><td>microSD data out</td></tr>
+                  <tr><td>GPIO18</td><td>SD_CLK</td><td>microSD clock</td></tr>
+                  <tr><td>GPIO19</td><td>CMD_MOSI</td><td>microSD data in</td></tr>
+                  <tr><td>GPIO20, GPIO21</td><td>DAT1, DAT2</td><td>microSD, unused in SPI mode</td></tr>
+                  <tr><td>GPIO22</td><td>DAT3</td><td>microSD chip select in SPI mode</td></tr>
+                  <tr><td>GPIO23</td><td>SD_DET</td><td>microSD card detect</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The other sixteen GPIO pins, including the four ADC inputs, are unconnected in this revision. Thirteen labelled test points on the top side bring out the rails (GND, 5V, 3V3, 2V85, 2V85A, 1V1, VSYS) and the signals STAT1, STAT2, AUDIO_L, AUDIO_R, MUTE and SD_DET.</p>
+            <figure class="wide">
+              <a href="../assets/img/projects/music_box/music_box_sch_mcu.png"><img src="../assets/img/projects/music_box/music_box_sch_mcu.png" alt="MCU schematic sheet"></a>
+              <figcaption>Sheet 6, the RP2040 with its decoupling, flash, crystal, buttons, microSD socket and test points. Click to enlarge. A few block titles and text notes on this sheet are left over from the schematic template I started from.</figcaption>
+            </figure>
+
+            <h3 id="audio">Audio chain</h3>
+            <p>The RP2040 has no analog output, so the audio leaves it as PWM, a fast square wave whose duty cycle follows the audio waveform. Two PWM pins are wired, labelled left and right. Each goes through one half of an NC7WZ16 dual buffer powered from the quiet 2.85 V rail, then through a resistor network that reduces the level and removes the PWM carrier, and then into one input of a PAM8302 mono class-D amplifier. The left channel feeds the amplifier's inverting input and the right channel feeds its non-inverting input.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Audio signal chain" font-family="Open Sans, Arial, sans-serif" font-size="13">
+                <defs><marker id="mb-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="760" height="190" fill="#fff"/>
+                <g fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5">
+                  <rect x="10" y="50" width="96" height="62" rx="6"/>
+                  <rect x="130" y="50" width="92" height="62" rx="6"/>
+                  <rect x="246" y="50" width="118" height="62" rx="6"/>
+                  <rect x="388" y="50" width="100" height="62" rx="6"/>
+                  <rect x="512" y="50" width="96" height="62" rx="6"/>
+                  <rect x="632" y="50" width="118" height="62" rx="6"/>
+                </g>
+                <g fill="#272829" text-anchor="middle">
+                  <text x="58" y="76" font-weight="700">RP2040</text><text x="58" y="94" font-size="11.5">GPIO12 / GPIO10</text>
+                  <text x="176" y="76" font-weight="700">NC7WZ16</text><text x="176" y="94" font-size="11.5">from +2V85A</text>
+                  <text x="305" y="70" font-weight="700">220 Ω / 100 Ω</text><text x="305" y="87" font-size="11.5">divider, with</text><text x="305" y="102" font-size="11.5">100 nF to ground</text>
+                  <text x="438" y="70" font-weight="700">47 µF</text><text x="438" y="87" font-size="11.5">series, 1.8 kΩ</text><text x="438" y="102" font-size="11.5">to ground, 1 µF</text>
+                  <text x="560" y="76" font-weight="700">PAM8302</text><text x="560" y="94" font-size="11.5">IN− / IN+</text>
+                  <text x="691" y="70" font-weight="700">Ferrite bead</text><text x="691" y="87" font-size="11.5">+ 220 pF per leg,</text><text x="691" y="102" font-size="11.5">then speaker pads</text>
+                </g>
+                <g stroke="#173b6c" stroke-width="1.5" fill="none" marker-end="url(#mb-c)">
+                  <path d="M106 81H128"/><path d="M222 81H244"/><path d="M364 81H386"/><path d="M488 81H510"/><path d="M608 81H630"/>
+                </g>
+                <g fill="#5a6570" font-size="11.5" text-anchor="middle">
+                  <text x="58" y="134">PWM, 0 to 2.85 V</text>
+                  <text x="305" y="134">gain 0.31, low-pass near 23 kHz</text>
+                  <text x="438" y="150">blocks DC</text>
+                  <text x="560" y="134">shutdown pin on GPIO14</text>
+                  <text x="380" y="176" fill="#173b6c">The buffer, divider and coupling stages exist twice, once per channel.</text>
+                </g>
+              </svg>
+              <figcaption>Audio chain from the <code>output_audio</code> sheet.</figcaption>
+            </figure>
+            <h4>Filter values</h4>
+            <p>These follow directly from the resistor and capacitor values on the sheet, taking each stage on its own and ignoring the loading of the next one:</p>
             <ul>
-              <li><strong>Board:</strong> 4 layers, heart-shaped, about 60 × 56 mm, 121 components, drawn in KiCad 9.</li>
-              <li><strong>Processor:</strong> RP2040 with 16 MB of QSPI flash.</li>
-              <li><strong>Power:</strong> BQ25185 single-cell charger with power path, a BQ27220 fuel gauge, and USB-C.</li>
-              <li><strong>Audio and storage:</strong> a PAM8302 2.5 W class-D amplifier and a microSD socket.</li>
-              <li><strong>Firmware:</strong> lists every MP3 in the root of the SD card, picks one at random, skips its ID3 tag and streams it to PWM audio using Earle Philhower's BackgroundAudio library.</li>
+              <li><strong>Level:</strong> the 220 Ω series resistor and the 100 Ω resistor to ground form a divider of 100 / (220 + 100) = 0.31, so a 2.85 V PWM swing becomes about 0.89 V.</li>
+              <li><strong>Low-pass:</strong> the 100 nF capacitor sees 220 Ω in parallel with 100 Ω, which is 68.75 Ω. The corner is 1 / (2π × 68.75 Ω × 100 nF) ≈ 23 kHz, just above the audio band.</li>
+              <li><strong>DC blocking:</strong> the 47 µF series capacitor with the 1.8 kΩ resistor to ground gives a high-pass corner of 1 / (2π × 1.8 kΩ × 47 µF) ≈ 1.9 Hz.</li>
             </ul>
-            <h3>Status</h3>
+            <p>The PAM8302 block is titled "PAM8302A 2.5W Class D Amp" and the architecture sheet shows a 1 W speaker. A class-D amplifier switches its output instead of driving it linearly, which keeps heat low on a battery. Each output leg passes through a ferrite bead (600 Ω at 100 MHz) with a 220 pF capacitor to ground before the speaker pads, to keep the switching edges off the speaker wires. The net called MUTE lands on the amplifier's active-low shutdown pin, so a high level turns the amplifier on.</p>
+            <figure class="wide">
+              <a href="../assets/img/projects/music_box/music_box_sch_audio.png"><img src="../assets/img/projects/music_box/music_box_sch_audio.png" alt="Audio output schematic sheet"></a>
+              <figcaption>Sheet 8, audio output: buffer and filter on the left, amplifier and speaker connection on the right. (The sheet's title text still reads "Sensor - Battery" from the sheet it was copied from.)</figcaption>
+            </figure>
+
+            <h3 id="pcb">Board layout and stack-up</h3>
+            <p>The outline is a heart, 60.0 mm wide and 55.9 mm tall, with two grounded mounting holes on the left and right. Every part is on the top side, which keeps assembly to one pass. The USB-C socket sits in the notch at the top of the heart, the microSD socket is rotated 45° into the upper-left lobe, the amplifier and speaker pads are in the upper-right lobe, the RP2040 is in the centre, and the battery connector and charge LED are at the bottom tip.</p>
+            <figure class="wide">
+              <a href="../assets/img/projects/music_box/music_box_top_annotated.jpg"><img src="../assets/img/projects/music_box/music_box_top_annotated.jpg" alt="Annotated render of the top of the board"></a>
+              <figcaption>Top side, rendered from the KiCad board file. 1 USB-C. 2 microSD socket. 3 RP2040. 4 W25Q128 flash. 5 BQ25185 charger. 6 BQ27220 fuel gauge and sense resistor. 7 battery connector. 8 PAM8302 amplifier. 9 speaker pads. 10 NC7WZ16 audio buffer. 11 XC6206 3.3 V regulator. 12 TLV733 for +2V85A. 13 TLV733 for +2V85. 14 reed-switch pads (VSYS and VSYS_T). 15 charge LED.</figcaption>
+            </figure>
+            <div class="fig-row">
+              <figure>
+                <a href="../assets/img/projects/music_box/music_box_bottom.jpg"><img src="../assets/img/projects/music_box/music_box_bottom.jpg" alt="Render of the bottom of the board"></a>
+                <figcaption>Bottom side: no parts, only the board name and "Rev3.1" in silkscreen.</figcaption>
+              </figure>
+              <figure>
+                <a href="../assets/img/projects/music_box/music_box_layers.png"><img src="../assets/img/projects/music_box/music_box_layers.png" alt="The four copper layers"></a>
+                <figcaption>The four copper layers, plotted from the board file. Dark is copper.</figcaption>
+              </figure>
+            </div>
+            <p>The layer plots show how the four layers are used. Almost all routing is on the top layer (609 of the 737 track segments), with 124 segments on the bottom and 4 on an inner layer. Inner layer 1 is an unbroken ground plane. Inner layer 2 is also ground, except for three copper islands near the bottom tip that carry the battery, charger-output and battery-load nets between the battery connector, the sense resistor and the charger. A ground pour fills the unused area of all four layers.</p>
+            <p>Signal tracks are mostly 0.152 mm (6 mil) wide, with 0.2 to 0.25 mm for general routing and 0.5 to 1.0 mm for power. All 173 vias are the same size, 0.61 mm pad with a 0.30 mm hole.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Layer</th><th>Type</th><th>Thickness</th><th>Use</th></tr></thead>
+                <tbody>
+                  <tr><td>F.Cu</td><td>Copper</td><td>0.070 mm</td><td>Parts, signals, local power pours</td></tr>
+                  <tr><td>Dielectric 1</td><td>Prepreg, FR4 7628</td><td>0.10 mm</td><td></td></tr>
+                  <tr><td>In1.Cu</td><td>Copper</td><td>0.035 mm</td><td>Ground plane</td></tr>
+                  <tr><td>Dielectric 2</td><td>Core, FR4</td><td>1.21 mm</td><td></td></tr>
+                  <tr><td>In2.Cu</td><td>Copper</td><td>0.035 mm</td><td>Ground plane with battery-path islands</td></tr>
+                  <tr><td>Dielectric 3</td><td>Prepreg, FR4 7628</td><td>0.10 mm</td><td></td></tr>
+                  <tr><td>B.Cu</td><td>Copper</td><td>0.070 mm</td><td>Signals, VSYS and 5 V pours</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The table is the stack-up as entered in the KiCad board setup, which totals 1.66 mm with solder mask. The production files in <code>jlcpcb/</code> are a Gerber set for the four copper layers plus a bill of materials and a placement file for machine assembly. The bill of materials has 42 lines, and every line carries an LCSC part number.</p>
+
+            <h3 id="firmware">Firmware</h3>
+            <p>The firmware is a PlatformIO project for the Arduino-Pico core. It is a short adaptation of the <em>NotSoSimpleMP3Shuffle</em> example that ships with Earle Philhower's BackgroundAudio library: I set the pins for this board, sized the decoder buffer at 128 KB with 16 KB reads, and added control of the amplifier's shutdown pin. The ID3 tag parser (<code>ID3.cpp</code>, <code>ID3Callback.cpp</code>) is his code, unchanged in purpose: it reads the tag block at the start of an MP3 file so that playback can start at the audio data.</p>
+            <figure class="wide">
+              <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Firmware flow" font-family="Open Sans, Arial, sans-serif" font-size="13">
+                <defs><marker id="mb-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs>
+                <rect width="760" height="250" fill="#fff"/>
+                <text x="14" y="24" fill="#173b6c" font-weight="700">setup()</text>
+                <text x="14" y="146" fill="#173b6c" font-weight="700">loop()</text>
+                <g fill="#f5f8fd" stroke="#173b6c" stroke-width="1.5">
+                  <rect x="14" y="36" width="160" height="58" rx="6"/><rect x="204" y="36" width="160" height="58" rx="6"/><rect x="394" y="36" width="160" height="58" rx="6"/><rect x="584" y="36" width="162" height="58" rx="6"/>
+                  <rect x="14" y="158" width="160" height="58" rx="6"/><rect x="204" y="158" width="160" height="58" rx="6"/><rect x="394" y="158" width="160" height="58" rx="6"/><rect x="584" y="158" width="162" height="58" rx="6"/>
+                </g>
+                <g fill="#272829" text-anchor="middle" font-size="12.5">
+                  <text x="94" y="60">Seed the random</text><text x="94" y="77">generator from the chip</text>
+                  <text x="284" y="60">Mount the SD card on</text><text x="284" y="77">SPI0; reboot if it fails</text>
+                  <text x="474" y="60">Walk the card and list</text><text x="474" y="77">every .mp3 file</text>
+                  <text x="665" y="60">Start the MP3 decoder</text><text x="665" y="77">with a 128 KB buffer</text>
+                  <text x="94" y="182">No file open: pick a</text><text x="94" y="199">random track, amp on</text>
+                  <text x="284" y="182">Parse the ID3 tag, seek</text><text x="284" y="199">to a 512-byte boundary</text>
+                  <text x="474" y="182">While the buffer has room,</text><text x="474" y="199">read 16 KB and write it</text>
+                  <text x="665" y="182">Short read: end of file,</text><text x="665" y="199">close it, amp pin low</text>
+                </g>
+                <g stroke="#173b6c" stroke-width="1.5" fill="none" marker-end="url(#mb-d)">
+                  <path d="M174 65H202"/><path d="M364 65H392"/><path d="M554 65H582"/>
+                  <path d="M174 187H202"/><path d="M364 187H392"/><path d="M554 187H582"/>
+                  <path d="M665 216V236H94V218"/>
+                </g>
+              </svg>
+              <figcaption>Flow of <code>firmware/mp3-firmware-v2/src/main.cpp</code>.</figcaption>
+            </figure>
+            <p>The library decodes in the background, pulling compressed data from a 128 KB buffer and writing samples to a PWM output on GPIO12. The main loop only has to keep that buffer topped up from the card in 16 KB reads. When a read returns fewer bytes than requested the file is finished, and the next pass through the loop picks another random track. The project builds with <code>-O3</code> against BackgroundAudio 1.3.2 or later, and the last build on my machine is a 218 KB binary dated June 2025.</p>
+            <p>The pin constants at the top of the file match the netlist above:</p>
+<pre><code>// SPI pins for the Pico (SPI0)
+const int _MISO = 16, _MOSI = 19, _CS = 22, _SCK = 18;
+const int _MUTE = 14;
+
+PWMAudio audio(12, false);
+BackgroundAudioMP3Class&lt;RawDataBuffer&lt;128 * 1024&gt;&gt; BMP(audio);</code></pre>
+            <p>What the firmware does not do yet: read the fuel gauge, read the charger status pins, use the card-detect switch, or respond to any button other than reset.</p>
+
+            <h3 id="case">Case</h3>
+            <p>The enclosure is modelled in SolidWorks as an assembly of a case, a base, a switch, a switch latch and the board's 3D model. For printing there is a Bambu Studio project with four plates, set up for a Bambu Lab X1 Carbon at a 0.08 mm layer height, and STL and STEP exports of the case.</p>
+            <figure class="narrow">
+              <img src="../assets/img/projects/music_box/music_box_case_parts.png" alt="Printed case parts as arranged in the slicer project">
+              <figcaption>The heart-shaped case parts, from the plate preview stored in the slicer project (<code>mechanical/cam/mp3_bambu.3mf</code>).</figcaption>
+            </figure>
+
+            <h3 id="timeline">Timeline and versions</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Event (from the git history and file dates)</th></tr></thead>
+                <tbody>
+                  <tr><td>27 Apr 2025</td><td>First commit of the RP2040 design.</td></tr>
+                  <tr><td>12 May 2025</td><td>Commit "pcb done".</td></tr>
+                  <tr><td>14 May 2025</td><td>Commit "sent out": final Gerbers, BOM and placement file.</td></tr>
+                  <tr><td>Jun 2025</td><td>Case CAD, slicer project and the last firmware build.</td></tr>
+                  <tr><td>Sep 2026</td><td>Repository reorganised and documented.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Version</th><th>Hardware</th></tr></thead>
+                <tbody>
+                  <tr><td>v0</td><td>Seeed XIAO ESP32-C3 sending serial commands to a DFPlayer Mini module, which decoded the MP3s and drove the speaker. 2-layer board, 90 × 30 mm, no charger and no battery monitoring.</td></tr>
+                  <tr><td>v2 (Rev 3.1)</td><td>RP2040, BQ25185, BQ27220, PAM8302, heart-shaped 4-layer board. This page.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 id="status">Status</h3>
             <ul>
               <li>Rev 3.1 of the board is routed and was sent for manufacture in May 2025.</li>
               <li>The firmware plays random MP3s from the SD card. It has no buttons and no battery reporting yet.</li>
               <li>The case, base and latch are designed, with print files.</li>
-              <li>The pictures above are renders from the design files; there are no photos of the assembled box here yet.</li>
+              <li>The box was built. The photo and the two videos at the top of the page show the finished unit, closed and with the lid open on the speaker.</li>
             </ul>
-            <h3>My role</h3>
-            <p>I designed the board, the case and the firmware.</p>
+
+            <h3 id="role">My role</h3>
+            <p>I designed the board and the case, and I adapted the firmware from the library example named above.</p>
             <h3>Credits</h3>
-            <p>The firmware uses the Arduino-Pico core and the BackgroundAudio library, both by Earle Philhower.</p>
+            <p>The firmware uses the Arduino-Pico core and the BackgroundAudio library, both by Earle Philhower, and is based on his NotSoSimpleMP3Shuffle example, including its ID3 parser. The PlatformIO platform is Max Gerhardt's <code>platform-raspberrypi</code>.</p>
+            <h3>Tools</h3>
+            <p>KiCad 9 for the schematic and layout, JLCPCB production files, PlatformIO, SolidWorks and Bambu Studio.</p>
           </div>
         </div>
 

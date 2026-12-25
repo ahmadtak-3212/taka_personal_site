@@ -29,16 +29,7 @@
   <!-- Template Main CSS File -->
   <link href="../assets/css/style.css" rel="stylesheet">
 
-  <style>
-    .project-docs { padding-top: 10px; }
-    .project-docs h3 { font-size: 20px; font-weight: 700; margin: 28px 0 10px; color: #173b6c; }
-    .project-docs p, .project-docs li { line-height: 1.75; }
-    .project-docs ul { padding-left: 20px; }
-    .project-docs table { width: 100%; margin: 10px 0 0; }
-    .project-docs th, .project-docs td { padding: 6px 10px; border-bottom: 1px solid #e6ecf2; text-align: left; vertical-align: top; }
-    .project-docs .btn-open { display: inline-block; background: #149ddd; color: #fff; padding: 10px 26px; border-radius: 50px; font-weight: 600; margin-top: 6px; }
-    .project-docs .btn-open:hover { background: #0d7cbf; color: #fff; }
-  </style>
+  <link href="../assets/css/project-docs.css" rel="stylesheet">
   <style>
     .portfolio-details .portfolio-details-slider .swiper-slide { background: transparent; }
     .portfolio-details .portfolio-details-slider .swiper-slide img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
@@ -60,7 +51,7 @@
               <div class="swiper-wrapper align-items-center">
 
                 <div class="swiper-slide">
-                  <img src="../assets/img/projects/opamp/bode_phase_margin.png" alt="Simulated open-loop gain and phase" style="max-width:100%;height:auto">
+                  <img src="../assets/img/projects/opamp/two_stage_opamp_schematic.png" alt="Schematic of the two-stage op amp" style="max-width:100%;height:auto">
                 </div>
               </div>
               <div class="swiper-pagination"></div>
@@ -88,25 +79,128 @@
 
         <div class="row">
           <div class="col-12 portfolio-description project-docs">
-            <h3>What it is</h3>
-            <p>An op amp designed to a fixed set of targets at a 1 V supply and a 0.5 V common-mode level: open-loop gain above 1500, unity-gain bandwidth above 100 MHz into a 1 pF load, phase margin of at least 60°, power below 1 mW and systematic offset below 1 mV.</p>
-            <h3>How it works</h3>
-            <p>The design is a two-stage amplifier with Miller compensation and a nulling resistor. I started from hand calculations: pick the compensation capacitor, then the first-stage transconductance, the branch currents, the mirror ratios and the nulling resistor. I then tuned the sizing in simulation to trade phase margin for bandwidth and to raise the gain.</p>
-            <h3>Status</h3>
-            <p>Simulated only; it has not been fabricated. All targets are met:</p>
-            <table>
-              <tr><th>Quantity</th><th>Target</th><th>Simulated</th></tr>
-              <tr><td>Open-loop gain</td><td>&gt; 1500</td><td>about 4,490</td></tr>
-              <tr><td>Unity-gain bandwidth (1 pF load)</td><td>&gt; 100 MHz</td><td>139.6 MHz</td></tr>
-              <tr><td>Phase margin</td><td>≥ 60°</td><td>63.4°</td></tr>
-              <tr><td>Power</td><td>&lt; 1 mW</td><td>158.1 µW</td></tr>
-              <tr><td>Offset</td><td>&lt; 1 mV</td><td>891.8 µV</td></tr>
-            </table>
-            <p style="margin-top:14px">The op amp is reused as the summing amplifier in my single-slope ADC for a resistive-crossbar compute-in-memory column (May 2026).</p>
-            <h3>My role</h3>
-            <p>I did the hand design, the simulation and the write-up.</p>
-            <h3>Credits</h3>
-            <p>Designed as coursework at MIT, following the design method from the course lectures.</p>
+<div class="toc"><b>Contents</b>
+<ol><li>What it is</li><li>Targets and results</li><li>The circuit</li><li>Why it needs compensation</li><li>Hand design</li><li>First simulation</li><li>Tuning</li><li>Reuse in a single-slope ADC</li><li>Status</li><li>My role</li><li>Credits and tools</li></ol></div>
+
+<h3>What it is</h3>
+<p>An operational amplifier (op amp) is the basic building block of analog circuits: an amplifier with very high gain that is used inside a feedback loop. This one is a two-stage CMOS op amp that runs from a 1 V supply. I designed it in March 2026 to a fixed set of targets, first by hand calculation and then by tuning in Cadence simulation. In May 2026 I reused the same amplifier as the front end of an analog-to-digital converter.</p>
+<p>The page follows the design in order: the targets, the circuit, the hand calculation, what the first simulation showed, and what I changed to meet every target.</p>
+
+<h3>Targets and results</h3>
+<div class="stats">
+<div class="stat"><b>139.6 MHz</b><span>unity-gain bandwidth into a 1 pF load (target: above 100 MHz)</span></div>
+<div class="stat"><b>63.4°</b><span>phase margin (target: at least 60°)</span></div>
+<div class="stat"><b>4,490</b><span>open-loop gain (target: above 1,500)</span></div>
+<div class="stat"><b>158 µW</b><span>power from a 1 V supply (target: below 1 mW)</span></div>
+<div class="stat"><b>0.89 mV</b><span>systematic offset (target: below 1 mV)</span></div>
+</div>
+<div class="table-wrap"><table>
+<tr><th>Quantity</th><th>What it means</th><th>Target</th><th>Simulated</th></tr>
+<tr><td>Open-loop gain</td><td>Amplification at low frequency with no feedback. Higher gain means smaller error in a feedback circuit.</td><td>&gt; 1,500</td><td>4,494</td></tr>
+<tr><td>Unity-gain bandwidth</td><td>The frequency where the gain has fallen to 1. It sets how fast the amplifier can respond.</td><td>&gt; 100 MHz with 1 pF load</td><td>139.6 MHz</td></tr>
+<tr><td>Phase margin</td><td>How far the amplifier is from oscillating when feedback is applied. About 60° gives a fast response with little ringing.</td><td>≥ 60°</td><td>63.44°</td></tr>
+<tr><td>Power</td><td>Supply voltage times total supply current.</td><td>&lt; 1 mW</td><td>158.1 µW</td></tr>
+<tr><td>Systematic offset</td><td>The input voltage difference needed to centre the output, caused by the design itself and not by manufacturing variation.</td><td>|V<sub>OS</sub>| &lt; 1 mV</td><td>891.8 µV</td></tr>
+</table></div>
+<p>The supply is 1 V and the input common-mode level, the average voltage of the two inputs, is 0.5 V.</p>
+
+<h3>The circuit</h3>
+<figure class="wide"><img src="../assets/img/projects/opamp/two_stage_opamp_schematic.png" alt="Schematic of the two-stage op amp"><figcaption>The two-stage op amp. M1 and M2 are the input pair, M3 and M4 their mirror load, M5 the second stage, and M6 to M8 the bias mirrors.</figcaption></figure>
+<p>The amplifier has eight transistors, one resistor and one capacitor.</p>
+<ul>
+<li><strong>First stage (M1 to M4):</strong> M1 and M2 are a PMOS differential pair. They split the current from M7 according to the difference between the two input voltages. M3 and M4 are an NMOS current mirror that turns the two currents into a single output at the drain of M2 and M4.</li>
+<li><strong>Second stage (M5 and M8):</strong> M5 is a common-source amplifier driven by the first-stage output. M8 is its current-source load. This stage provides the rest of the gain and drives the load.</li>
+<li><strong>Bias (M6 to M8):</strong> one reference current flows through M6. M7 and M8 mirror it, scaled by their width-to-length ratios, to set the first-stage and second-stage currents.</li>
+<li><strong>Compensation (R<sub>Z</sub> and C<sub>C</sub>):</strong> a resistor and a capacitor in series, connected from the first-stage output to the amplifier output.</li>
+</ul>
+
+<h3>Why it needs compensation</h3>
+<p>Each stage has an output node with resistance and capacitance, so each one adds a pole: a frequency above which the gain falls and the signal is delayed. Two poles close together add enough delay that an amplifier in a feedback loop rings or oscillates.</p>
+<p>Miller compensation fixes this by connecting a capacitor C<sub>C</sub> across the second stage. The gain of the second stage makes that capacitor look much larger at the first-stage output, which pushes the first pole down in frequency and the second pole up. With the poles far apart, the amplifier behaves like a single-pole system up to its unity-gain frequency. The capacitor also creates an unwanted zero, and the resistor R<sub>Z</sub> in series with it, called a nulling resistor, moves that zero out of the way.</p>
+<figure class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Small-signal view: two gain stages and the compensation path" font-family="Open Sans, Helvetica, Arial, sans-serif"><rect width="760" height="300" fill="#fff"/><text x="20" y="26" font-size="16" font-weight="700" fill="#173b6c">Small-signal view: two gain stages and the compensation path</text><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs><text x="40" y="176" font-size="13" text-anchor="start" fill="#272829" font-style="italic">v<tspan font-size="10" dy="3">in</tspan></text><polyline points="66,170 120,170" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><rect x="120" y="130" width="150" height="80" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.6"/><text x="195" y="167.5" font-size="14" text-anchor="middle" fill="#272829" font-weight="700">Stage 1</text><text x="195" y="184.5" font-size="12" text-anchor="middle" fill="#8a96a3">gain = g<tspan font-size="9" dy="2">m1</tspan><tspan dy="-2"> × R</tspan><tspan font-size="9" dy="2">o1</tspan></text><polyline points="270,170 420,170" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><circle cx="345" cy="170" r="4" fill="#173b6c"/><text x="345" y="196" font-size="12" text-anchor="middle" fill="#8a96a3">first-stage output</text><rect x="420" y="130" width="150" height="80" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.6"/><text x="495" y="167.5" font-size="14" text-anchor="middle" fill="#272829" font-weight="700">Stage 2</text><text x="495" y="184.5" font-size="12" text-anchor="middle" fill="#8a96a3">gain = g<tspan font-size="9" dy="2">m5</tspan><tspan dy="-2"> × R</tspan><tspan font-size="9" dy="2">o2</tspan></text><polyline points="570,170 700,170" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><circle cx="620" cy="170" r="4" fill="#173b6c"/><text x="712" y="176" font-size="13" text-anchor="start" fill="#272829" font-style="italic">v<tspan font-size="10" dy="3">out</tspan></text><polyline points="345,170 345,80 400,80" fill="none" stroke="#149ddd" stroke-width="1.8"/><rect x="400" y="62" width="70" height="36" rx="8" fill="#e9f5fc" stroke="#149ddd" stroke-width="1.6"/><text x="435" y="85" font-size="14" text-anchor="middle" fill="#272829" font-weight="700">R<tspan font-size="10" dy="3">Z</tspan></text><polyline points="470,80 510,80" fill="none" stroke="#149ddd" stroke-width="1.8"/><rect x="510" y="62" width="70" height="36" rx="8" fill="#e9f5fc" stroke="#149ddd" stroke-width="1.6"/><text x="545" y="85" font-size="14" text-anchor="middle" fill="#272829" font-weight="700">C<tspan font-size="10" dy="3">C</tspan></text><polyline points="580,80 620,80 620,170" fill="none" stroke="#149ddd" stroke-width="1.8"/><text x="490" y="50" font-size="12" text-anchor="middle" fill="#149ddd">Miller compensation with nulling resistor</text><polyline points="620,170 620,232" fill="none" stroke="#173b6c" stroke-width="1.8"/><polyline points="604,232 636,232" fill="none" stroke="#173b6c" stroke-width="2.4"/><polyline points="604,240 636,240" fill="none" stroke="#173b6c" stroke-width="2.4"/><polyline points="620,240 620,262" fill="none" stroke="#173b6c" stroke-width="1.8"/><polyline points="608,262 632,262" fill="none" stroke="#173b6c" stroke-width="1.8"/><text x="646" y="242" font-size="12.5" text-anchor="start" fill="#272829">C<tspan font-size="10" dy="3">L</tspan><tspan dy="-3"> = 1 pF</tspan></text></svg><figcaption>The amplifier as two gain stages. The compensation network connects the two stage outputs.</figcaption></figure>
+<p>Three relations from this model drive the hand design:</p>
+<div class="table-wrap"><table>
+<tr><th>Quantity</th><th>Relation</th><th>Use</th></tr>
+<tr><td>Unity-gain frequency</td><td>ω<sub>u</sub> ≈ g<sub>m1</sub> / C<sub>C</sub></td><td>Sets the first-stage transconductance for a chosen C<sub>C</sub></td></tr>
+<tr><td>Second pole</td><td>|p<sub>2</sub>| ≈ g<sub>m5</sub> / C<sub>L</sub></td><td>Placing it at about 2ω<sub>u</sub> gives roughly 60° to 65° of phase margin</td></tr>
+<tr><td>Low-frequency gain</td><td>a<sub>vd</sub> = g<sub>m1</sub> R<sub>o1</sub> g<sub>m5</sub> R<sub>o2</sub></td><td>The product of the two stage gains</td></tr>
+</table></div>
+<p>Here g<sub>m</sub> is transconductance, the change in a transistor's current per volt of change at its gate, and R<sub>o</sub> is the output resistance of a stage.</p>
+
+<h3>Hand design</h3>
+<p>I did the hand design in a fixed order, with M1, M2 and M7 in weak inversion to save voltage headroom on the 1 V supply. Weak inversion is the operating region where a transistor gives the most transconductance for its current.</p>
+<figure class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-label="Hand design order" font-family="Open Sans, Helvetica, Arial, sans-serif"><rect width="760" height="250" fill="#fff"/><text x="20" y="26" font-size="16" font-weight="700" fill="#173b6c">Hand design order</text><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs><rect x="26" y="50" width="158" height="78" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.6"/><text x="105" y="78.5" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">1. Pick C<tspan font-size="10" dy="3">C</tspan></text><text x="105" y="94.5" font-size="12" text-anchor="middle" fill="#8a96a3">0.33 pF, near the</text><text x="105" y="109.5" font-size="12" text-anchor="middle" fill="#8a96a3">1 pF load</text><rect x="210" y="50" width="158" height="78" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.6"/><text x="289" y="78.5" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">2. First-stage g<tspan font-size="10" dy="3">m</tspan></text><text x="289" y="94.5" font-size="12" text-anchor="middle" fill="#8a96a3">from the bandwidth</text><text x="289" y="109.5" font-size="12" text-anchor="middle" fill="#8a96a3">target</text><polyline points="184,89 210,89" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><rect x="394" y="50" width="158" height="78" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.6"/><text x="473" y="78.5" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">3. Branch currents</text><text x="473" y="94.5" font-size="12" text-anchor="middle" fill="#8a96a3">from g<tspan font-size="8" dy="2">m</tspan><tspan dy="-2">/I</tspan><tspan font-size="8" dy="2">D</tspan><tspan dy="-2"> of each</tspan></text><text x="473" y="109.5" font-size="12" text-anchor="middle" fill="#8a96a3">device</text><polyline points="368,89 394,89" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><rect x="578" y="50" width="158" height="78" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.6"/><text x="657" y="78.5" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">4. Second-stage g<tspan font-size="10" dy="3">m</tspan></text><text x="657" y="94.5" font-size="12" text-anchor="middle" fill="#8a96a3">second pole at twice</text><text x="657" y="109.5" font-size="12" text-anchor="middle" fill="#8a96a3">the bandwidth</text><polyline points="552,89 578,89" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><rect x="26" y="158" width="158" height="78" rx="8" fill="#e9f5fc" stroke="#149ddd" stroke-width="1.6"/><text x="105" y="186.5" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">5. Mirror ratios</text><text x="105" y="202.5" font-size="12" text-anchor="middle" fill="#8a96a3">set the currents</text><text x="105" y="217.5" font-size="12" text-anchor="middle" fill="#8a96a3">from one reference</text><rect x="210" y="158" width="158" height="78" rx="8" fill="#e9f5fc" stroke="#149ddd" stroke-width="1.6"/><text x="289" y="194" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">6. Nulling resistor</text><text x="289" y="210" font-size="12" text-anchor="middle" fill="#8a96a3">R<tspan font-size="8" dy="2">Z</tspan><tspan dy="-2"> ≈ 1/g</tspan><tspan font-size="8" dy="2">m5</tspan></text><polyline points="184,197 210,197" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><rect x="394" y="158" width="158" height="78" rx="8" fill="#e9f5fc" stroke="#149ddd" stroke-width="1.6"/><text x="473" y="186.5" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">7. Power check</text><text x="473" y="202.5" font-size="12" text-anchor="middle" fill="#8a96a3">sum of branch</text><text x="473" y="217.5" font-size="12" text-anchor="middle" fill="#8a96a3">currents × supply</text><polyline points="368,197 394,197" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><rect x="578" y="158" width="158" height="78" rx="8" fill="#e9f5fc" stroke="#149ddd" stroke-width="1.6"/><text x="657" y="186.5" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">8. Simulate, tune</text><text x="657" y="202.5" font-size="12" text-anchor="middle" fill="#8a96a3">compare with the</text><text x="657" y="217.5" font-size="12" text-anchor="middle" fill="#8a96a3">targets and adjust</text><polyline points="552,197 578,197" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><polyline points="657,128 657,143 105,143 105,158" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/></svg><figcaption>The order of the hand calculation. Each step uses the result of the one before.</figcaption></figure>
+<h4>Compensation capacitor and first stage</h4>
+<p>I started with C<sub>C</sub> = 0.33 pF, the same order of size as the 1 pF load, and set the bandwidth target at 120 MHz to leave margin above the required 100 MHz. That fixes the first-stage transconductance:</p>
+<p style="text-align:center">g<sub>m1</sub> ≈ 2π × 120 MHz × 0.33 pF ≈ 0.249 mS</p>
+<p>For the input pair in weak inversion I used g<sub>m</sub>/I<sub>D</sub> ≈ 20 V<sup>−1</sup>, which gives I<sub>D1</sub> ≈ 12.45 µA per side and a tail current through M7 of about 24.9 µA.</p>
+<h4>Second stage</h4>
+<p>Putting the second pole at twice the unity-gain frequency with a 1 pF load gives the second-stage transconductance:</p>
+<p style="text-align:center">g<sub>m5</sub> ≈ 2 g<sub>m1</sub> (C<sub>L</sub> / C<sub>C</sub>) = 2 × 0.249 mS × (1.0 / 0.33) ≈ 1.51 mS</p>
+<p>I biased this stage less deep into weak inversion, with g<sub>m</sub>/I<sub>D</sub> ≈ 10 V<sup>−1</sup>, so I<sub>D5</sub> ≈ 151 µA. M8 supplies the same current.</p>
+<h4>Mirrors, nulling resistor and power</h4>
+<ul>
+<li><strong>Mirror ratio:</strong> M8 has to carry 151 µA where M7 carries 24.9 µA, so M8 is about 6.1 times as wide as M7.</li>
+<li><strong>Offset balance:</strong> M5 is sized at about twice that ratio, 12.1, relative to M4, so that the second stage is balanced when the first stage is.</li>
+<li><strong>Reference:</strong> M6 matches M7, so the reference current equals the tail current, 24.9 µA.</li>
+<li><strong>Nulling resistor:</strong> R<sub>Z</sub> ≈ 1 / g<sub>m5</sub> ≈ 660 Ω.</li>
+<li><strong>Power:</strong> 24.9 + 24.9 + 151 ≈ 201 µA from 1 V, so about 201 µW, well under the 1 mW limit.</li>
+</ul>
+<figure class="narrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" role="img" aria-label="Hand-calculated supply current by branch" font-family="Open Sans, Helvetica, Arial, sans-serif"><rect width="560" height="340" fill="#fff"/><text x="20" y="26" font-size="16" font-weight="700" fill="#173b6c">Hand-calculated supply current by branch</text><line x1="78" y1="278.0" x2="536" y2="278.0" stroke="#d5dee8"/><text x="70" y="282.0" font-size="12" text-anchor="end" fill="#8a96a3">0</text><line x1="78" y1="215.3" x2="536" y2="215.3" stroke="#d5dee8"/><text x="70" y="219.3" font-size="12" text-anchor="end" fill="#8a96a3">50</text><line x1="78" y1="152.6" x2="536" y2="152.6" stroke="#d5dee8"/><text x="70" y="156.6" font-size="12" text-anchor="end" fill="#8a96a3">100</text><line x1="78" y1="90.0" x2="536" y2="90.0" stroke="#d5dee8"/><text x="70" y="94.0" font-size="12" text-anchor="end" fill="#8a96a3">150</text><text x="154.3" y="296" font-size="12.5" text-anchor="middle" fill="#272829">Reference</text><text x="154.3" y="311" font-size="12.5" text-anchor="middle" fill="#272829">(M6)</text><rect x="124.3" y="246.8" width="60.0" height="31.2" rx="2" fill="#149ddd"/><text x="154.3" y="241.8" font-size="11.5" text-anchor="middle" fill="#272829">24.9</text><text x="307.0" y="296" font-size="12.5" text-anchor="middle" fill="#272829">First stage</text><text x="307.0" y="311" font-size="12.5" text-anchor="middle" fill="#272829">(M7)</text><rect x="277.0" y="246.8" width="60.0" height="31.2" rx="2" fill="#149ddd"/><text x="307.0" y="241.8" font-size="11.5" text-anchor="middle" fill="#272829">24.9</text><text x="459.7" y="296" font-size="12.5" text-anchor="middle" fill="#272829">Second stage</text><text x="459.7" y="311" font-size="12.5" text-anchor="middle" fill="#272829">(M8, M5)</text><rect x="429.7" y="88.7" width="60.0" height="189.3" rx="2" fill="#149ddd"/><text x="459.7" y="83.7" font-size="11.5" text-anchor="middle" fill="#272829">151</text><line x1="78" y1="278" x2="536" y2="278" stroke="#173b6c" stroke-width="1.5"/><text transform="translate(18 172.0) rotate(-90)" font-size="13" text-anchor="middle" fill="#272829">Current (µA)</text></svg><figcaption>The second stage takes three quarters of the supply current, because it has to drive the load at the second-pole frequency.</figcaption></figure>
+
+<h3>First simulation</h3>
+<p>I built the circuit in Cadence with the hand-calculated values and measured the five quantities with one AC and one DC simulation. The result did not meet the targets:</p>
+<div class="table-wrap"><table>
+<tr><th>Quantity</th><th>Target</th><th>Hand-calculated design</th><th>Met?</th></tr>
+<tr><td>Open-loop gain</td><td>&gt; 1,500</td><td>2,277</td><td>Yes</td></tr>
+<tr><td>Unity-gain bandwidth</td><td>&gt; 100 MHz</td><td>17.7 MHz</td><td>No</td></tr>
+<tr><td>Phase margin</td><td>≥ 60°</td><td>86.05°</td><td>Yes</td></tr>
+<tr><td>Power</td><td>&lt; 1 mW</td><td>180.2 µW</td><td>Yes</td></tr>
+<tr><td>Systematic offset</td><td>&lt; 1 mV</td><td>2.19 mV</td><td>No</td></tr>
+</table></div>
+<p>The bandwidth was about a sixth of the target and the phase margin was far above what was needed. Together those mean the amplifier was overcompensated: it was stable with room to spare, and it had paid for that with speed.</p>
+
+<h3>Tuning</h3>
+<p>The fix was to trade the spare phase margin for bandwidth. I made three kinds of change:</p>
+<ul>
+<li><strong>More transconductance:</strong> I widened the transistors in the input stage and the second stage.</li>
+<li><strong>Lighter compensation:</strong> I reduced the compensation capacitor from 0.33 pF to 0.18 pF and raised the nulling resistor from 660 Ω to 3.3 kΩ.</li>
+<li><strong>More gain:</strong> I lengthened some transistors where extra output resistance helped the gain.</li>
+</ul>
+<p>The reference current stayed at 24.9 µA. After tuning, bandwidth rose from 17.7 MHz to 139.6 MHz, phase margin came down from 86° to 63.4°, gain roughly doubled to 4,494, offset fell from 2.19 mV to 0.89 mV, and power dropped slightly to 158.1 µW.</p>
+<figure class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" role="img" aria-label="Margin to each target (1 = exactly on target, above 1 = met)" font-family="Open Sans, Helvetica, Arial, sans-serif"><rect width="720" height="380" fill="#fff"/><text x="20" y="26" font-size="16" font-weight="700" fill="#173b6c">Margin to each target (1 = exactly on target, above 1 = met)</text><rect x="78" y="39" width="14" height="14" rx="3" fill="#173b6c"/><text x="98" y="51" font-size="13" fill="#272829">Hand-calculated values</text><rect x="274" y="39" width="14" height="14" rx="3" fill="#149ddd"/><text x="294" y="51" font-size="13" fill="#272829">After tuning</text><line x1="78" y1="318.0" x2="696" y2="318.0" stroke="#d5dee8"/><text x="70" y="322.0" font-size="12" text-anchor="end" fill="#8a96a3">0.1</text><line x1="78" y1="192.0" x2="696" y2="192.0" stroke="#d5dee8"/><text x="70" y="196.0" font-size="12" text-anchor="end" fill="#8a96a3">1</text><line x1="78" y1="66.0" x2="696" y2="66.0" stroke="#d5dee8"/><text x="70" y="70.0" font-size="12" text-anchor="end" fill="#8a96a3">10</text><text x="139.8" y="336" font-size="12.5" text-anchor="middle" fill="#272829">Gain</text><rect x="97.3" y="169.2" width="40.5" height="148.8" rx="2" fill="#173b6c"/><text x="117.6" y="164.2" font-size="11.5" text-anchor="middle" fill="#272829">1.52</text><rect x="141.8" y="132.0" width="40.5" height="186.0" rx="2" fill="#149ddd"/><text x="162.0" y="127.0" font-size="11.5" text-anchor="middle" fill="#272829">3</text><text x="263.4" y="336" font-size="12.5" text-anchor="middle" fill="#272829">Bandwidth</text><rect x="220.9" y="286.8" width="40.5" height="31.2" rx="2" fill="#173b6c"/><text x="241.2" y="281.8" font-size="11.5" text-anchor="middle" fill="#272829">0.18</text><rect x="265.4" y="173.7" width="40.5" height="144.3" rx="2" fill="#149ddd"/><text x="285.6" y="168.7" font-size="11.5" text-anchor="middle" fill="#272829">1.4</text><text x="387.0" y="336" font-size="12.5" text-anchor="middle" fill="#272829">Phase margin</text><rect x="344.5" y="172.3" width="40.5" height="145.7" rx="2" fill="#173b6c"/><text x="364.8" y="167.3" font-size="11.5" text-anchor="middle" fill="#272829">1.43</text><rect x="389.0" y="188.9" width="40.5" height="129.1" rx="2" fill="#149ddd"/><text x="409.2" y="183.9" font-size="11.5" text-anchor="middle" fill="#272829">1.06</text><text x="510.6" y="336" font-size="12.5" text-anchor="middle" fill="#272829">Power</text><rect x="468.1" y="98.2" width="40.5" height="219.8" rx="2" fill="#173b6c"/><text x="488.4" y="93.2" font-size="11.5" text-anchor="middle" fill="#272829">5.55</text><rect x="512.6" y="91.1" width="40.5" height="226.9" rx="2" fill="#149ddd"/><text x="532.8" y="86.1" font-size="11.5" text-anchor="middle" fill="#272829">6.33</text><text x="634.2" y="336" font-size="12.5" text-anchor="middle" fill="#272829">Offset</text><rect x="591.7" y="234.9" width="40.5" height="83.1" rx="2" fill="#173b6c"/><text x="612.0" y="229.9" font-size="11.5" text-anchor="middle" fill="#272829">0.46</text><rect x="636.2" y="185.7" width="40.5" height="132.3" rx="2" fill="#149ddd"/><text x="656.4" y="180.7" font-size="11.5" text-anchor="middle" fill="#272829">1.12</text><line x1="78" y1="318" x2="696" y2="318" stroke="#173b6c" stroke-width="1.5"/><text transform="translate(18 192.0) rotate(-90)" font-size="13" text-anchor="middle" fill="#272829">Margin (log scale)</text></svg><figcaption>How far each quantity is from its target, before and after tuning. The hand-calculated design missed on bandwidth and offset; the tuned design is above the line on all five.</figcaption></figure>
+<div class="table-wrap"><table>
+<tr><th>Design value</th><th>Hand calculation</th><th>After tuning</th></tr>
+<tr><td>Compensation capacitor C<sub>C</sub></td><td>0.33 pF</td><td>0.18 pF</td></tr>
+<tr><td>Nulling resistor R<sub>Z</sub></td><td>660 Ω</td><td>3.3 kΩ</td></tr>
+<tr><td>Reference current</td><td>24.9 µA</td><td>24.9 µA</td></tr>
+</table></div>
+
+<h3>Reuse in a single-slope ADC</h3>
+<p>In May 2026 I designed and simulated a single-slope analog-to-digital converter for one column of a resistive crossbar, a memory array that computes by summing currents. I reused this op amp as the summing amplifier at its input, and reused a comparator I had designed earlier as the decision block.</p>
+<figure class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-label="Where the op amp was reused: the front end of a single-slope ADC" font-family="Open Sans, Helvetica, Arial, sans-serif"><rect width="760" height="250" fill="#fff"/><text x="20" y="26" font-size="16" font-weight="700" fill="#173b6c">Where the op amp was reused: the front end of a single-slope ADC</text><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#173b6c"/></marker></defs><rect x="24" y="60" width="130" height="64" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.6"/><text x="89" y="89" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">Column current</text><text x="89" y="105" font-size="12" text-anchor="middle" fill="#8a96a3">−10 to +10 µA</text><rect x="24" y="150" width="130" height="64" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.6"/><text x="89" y="179" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">Ramp</text><text x="89" y="195" font-size="12" text-anchor="middle" fill="#8a96a3">through 10 kΩ</text><rect x="240" y="90" width="170" height="96" rx="8" fill="#e9f5fc" stroke="#149ddd" stroke-width="1.6"/><text x="325" y="127.75" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">Summing amplifier</text><text x="325" y="144.25" font-size="12" text-anchor="middle" fill="#8a96a3">this op amp with a</text><text x="325" y="159.25" font-size="12" text-anchor="middle" fill="#8a96a3">10 kΩ feedback resistor</text><polyline points="154,92 200,92 200,126 240,126" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><polyline points="154,182 200,182 200,150 240,150" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><rect x="470" y="104" width="120" height="68" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.6"/><text x="530" y="135" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">Comparator</text><text x="530" y="151" font-size="12" text-anchor="middle" fill="#8a96a3">zero crossing</text><polyline points="410,138 470,138" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/><rect x="640" y="104" width="100" height="68" rx="8" fill="#f5f8fd" stroke="#173b6c" stroke-width="1.6"/><text x="690" y="135" font-size="13" text-anchor="middle" fill="#272829" font-weight="700">Counter</text><text x="690" y="151" font-size="12" text-anchor="middle" fill="#8a96a3">8 bits, 5 ns steps</text><polyline points="590,138 640,138" fill="none" stroke="#173b6c" stroke-width="1.8" marker-end="url(#ah)"/></svg><figcaption>The converter. The op amp sums the column current and a ramp current; the comparator marks the moment the sum crosses zero, and the counter measures the time.</figcaption></figure>
+<p>The op amp is connected as a transimpedance amplifier, which turns current into voltage, with a 10 kΩ feedback resistor. The column current and a current from a voltage ramp both flow into its input. The comparator trips when the amplifier output crosses zero, and the time from the start of the ramp to that moment is the result: −10 µA maps to zero and +10 µA to 1.28 µs, counted in 256 steps of 5 ns.</p>
+<p>Before reusing the amplifier I checked that it was fast and accurate enough in that role. With a noise gain of 2.5, the gain error is about 0.047% and the closed-loop bandwidth is about 101 MHz, which gives a settling time constant of about 1.58 ns, under one 5 ns step. That check used the amplifier's values in the converter's setup, an open-loop gain of about 5,330 and a unity-gain bandwidth of about 253 MHz.</p>
+<div class="table-wrap"><table>
+<tr><th>Converter quantity</th><th>Target</th><th>Simulated</th></tr>
+<tr><td>Gain error</td><td>within ±1%</td><td>+0.156%</td></tr>
+<tr><td>Offset error</td><td>within ±2 steps</td><td>0.40 steps</td></tr>
+<tr><td>Integral nonlinearity</td><td>within ±5 steps</td><td>0.396 steps</td></tr>
+<tr><td>Power</td><td>&lt; 5 mW</td><td>0.308 mW</td></tr>
+</table></div>
+
+<h3>Status</h3>
+<p>Simulated only; it has not been fabricated. The op amp meets all five of its targets in simulation, and the converter built around it meets its four.</p>
+
+<h3>My role</h3>
+<p>I did the hand design, the simulation, the tuning and the write-up for both the op amp and the converter.</p>
+
+<h3>Credits and tools</h3>
+<ul>
+<li>Designed as coursework in an analog circuits class at MIT. The design method, including the relations for bandwidth, the second pole and the mirror ratios, follows the course lectures.</li>
+<li>The counter block in the converter was provided by the course.</li>
+<li>Tools: Cadence for schematics and simulation; Python for processing the exported simulation data.</li>
+</ul>
           </div>
         </div>
 
